@@ -1,0 +1,82 @@
+name: Nightly
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  references:
+    name: 120 эталонов + content + digest php:8.5
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: php_ex
+          POSTGRES_PASSWORD: php_ex_dev
+          POSTGRES_DB: php_ex
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U php_ex -d php_ex"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+    env:
+      DATABASE_URL: postgresql://php_ex:php_ex_dev@127.0.0.1:5432/php_ex?schema=public
+      REDIS_URL: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate --schema packages/db/prisma/schema.prisma
+      - run: npm run content:check
+      - name: Build runner and pin upstream digest
+        run: |
+          docker build -f apps/judge/Dockerfile.runner -t php-ex-runner:8.5 apps/judge
+          docker buildx imagetools inspect php:8.5-cli-alpine --format '{{json .Manifest.Digest}}' > php85-digest.txt || echo "unavailable" > php85-digest.txt
+          cat php85-digest.txt
+      - run: npx prisma migrate deploy --schema packages/db/prisma/schema.prisma
+      - run: npm run seed
+      - run: npm run judge:test:all
+      - name: Deploy gate marker
+        run: echo "nightly green — deploy allowed" > deploy-gate.txt
+      - name: Upload gate artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-gate
+          path: |
+            php85-digest.txt
+            deploy-gate.txt
+
+  on-failure:
+    name: блокировка деплоя и issue
+    needs: references
+    if: failure()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create blocking issue
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Nightly red: deploy blocked (${new Date().toISOString().slice(0,10)})`,
+              body: '120 эталонов PHP 8.5 или content:check упали. Деплой заблокирован до зелёного повторного прогона. См. артефакт nightly-gate.',
+              labels: ['ci', 'deploy-blocked'],
+            });

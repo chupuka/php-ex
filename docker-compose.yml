@@ -1,0 +1,83 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-php_ex}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-php_ex_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-php_ex}
+    ports:
+      - "55432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-php_ex} -d ${POSTGRES_DB:-php_ex}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "11025:1025"
+      - "18025:8025"
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: 1
+      MP_SMTP_AUTH_ALLOW_INSECURE: 1
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: npm run dev -w @php-ex/web
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-php_ex}:${POSTGRES_PASSWORD:-php_ex_dev}@postgres:5432/${POSTGRES_DB:-php_ex}?schema=public
+      REDIS_URL: redis://redis:6379
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      AUTH_SECRET: ${AUTH_SECRET:-local-dev-secret}
+      GITHUB_ID: ${GITHUB_ID:-}
+      GITHUB_SECRET: ${GITHUB_SECRET:-}
+      ENABLE_DEV_LOGIN: ${ENABLE_DEV_LOGIN:-0}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      MAIL_FROM: ${MAIL_FROM:-noreply@php-ex.local}
+    ports:
+      - "3000:3000"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: npm run worker
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-php_ex}:${POSTGRES_PASSWORD:-php_ex_dev}@postgres:5432/${POSTGRES_DB:-php_ex}?schema=public
+      REDIS_URL: redis://redis:6379
+      JUDGE_IMAGE: php-ex-runner:8.5
+      JUDGE_WORKDIR: /tmp/php-ex-runs
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pgdata:

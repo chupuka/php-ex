@@ -1,0 +1,24 @@
+{
+  "name": "@php-ex/judge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "judge:test": "tsx src/selftest.ts"
+  },
+  "dependencies": {
+    "@php-ex/db": "*",
+    "@php-ex/shared": "*",
+    "bullmq": "^5.34.0",
+    "dockerode": "^4.0.4",
+    "ioredis": "^5.6.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/dockerode": "^3.3.40",
+    "@types/node": "^22.14.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

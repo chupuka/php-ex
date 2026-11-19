@@ -1,0 +1,94 @@
+import { randomUUID } from "node:crypto";
+import { prisma } from "@php-ex/db";
+import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { z } from "zod";
+import { createSession, sessionCookieMaxAge } from "@/lib/auth-core";
+import { nickSchema } from "@/lib/auth-validation";
+import { GITHUB_COOKIE, githubConfig } from "@/lib/github";
+
+const profileSchema = z.object({
+  id: z.number().int().positive(),
+  login: z.string().min(1),
+  email: z.string().email().nullable().optional(),
+});
+
+/** Обмен кода на токен и получение профиля. API-база переопределяется в smoke. */
+async function fetchProfile(code: string, config: NonNullable<ReturnType<typeof githubConfig>>) {
+  const tokenResponse = await fetch(config.token, {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ client_id: config.id, client_secret: config.secret, code }),
+  });
+  if (!tokenResponse.ok) return null;
+  const tokenBody = (await tokenResponse.json()) as { access_token?: string };
+  if (!tokenBody.access_token) return null;
+
+  const userResponse = await fetch(`${config.apiBase}/user`, {
+    headers: { Authorization: `Bearer ${tokenBody.access_token}`, Accept: "application/json" },
+  });
+  if (!userResponse.ok) return null;
+  return profileSchema.safeParse(await userResponse.json()).data ?? null;
+}
+
+export async function GET(request: Request) {
+  const config = githubConfig();
+  if (!config) return NextResponse.json({ error: { code: "NOT_FOUND", message: "GitHub недоступен" } }, { status: 404 });
+
+  const params = new URL(request.url).searchParams;
+  const code = params.get("code");
+  const state = params.get("state");
+  const store = await cookies();
+  const expected = store.get(GITHUB_COOKIE)?.value;
+  if (!code || !state || !expected || state !== expected) {
+    return NextResponse.json({ error: { code: "BAD_STATE", message: "Неверный state OAuth" } }, { status: 400 });
+  }
+
+  const profile = await fetchProfile(code, config);
+  if (!profile) {
+    return NextResponse.json({ error: { code: "OAUTH_FAILED", message: "Не удалось получить профиль GitHub" } }, { status: 400 });
+  }
+
+  const providerId = String(profile.id);
+  const linked = await prisma.user.findUnique({ where: { oauthGithubId: providerId } });
+  if (linked && !linked.isGuest) {
+    const token = await createSession(linked.id);
+    const response = NextResponse.redirect(`${process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}/track`);
+    response.cookies.set("php_ex_session", token, {
+      httpOnly: true, sameSite: "lax", secure: config.callback.startsWith("https"), path: "/", maxAge: sessionCookieMaxAge(),
+    });
+    response.cookies.delete(GITHUB_COOKIE);
+    return response;
+  }
+
+  // Email занят другим аккаунтом — автослияние запрещено, требуется подтверждение.
+  if (profile.email) {
+    const byEmail = await prisma.user.findUnique({ where: { email: profile.email } });
+    if (byEmail && !byEmail.isGuest && byEmail.oauthGithubId !== providerId) {
+      const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+      return NextResponse.redirect(`${base}/auth/link?provider_id=${encodeURIComponent(providerId)}&email=${encodeURIComponent(profile.email)}`);
+    }
+  }
+
+  // Новый аккаунт: ник из login, при коллизии добавляем суффикс.
+  let nick = nickSchema.safeParse(profile.login.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 24))?.data ?? `gh_${providerId}`;
+  if (nick.length < 3) nick = `gh_${providerId}`;
+  while (await prisma.user.findUnique({ where: { nick }, select: { id: true } })) {
+    nick = `${nick.slice(0, 18)}_${randomUUID().slice(0, 4)}`;
+  }
+  const user = await prisma.user.create({
+    data: {
+      nick,
+      email: profile.email ?? `github-${providerId}@php-ex.local`,
+      oauthGithubId: providerId,
+      emailVerified: new Date(),
+    },
+  });
+  const token = await createSession(user.id);
+  const response = NextResponse.redirect(`${process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}/track`);
+  response.cookies.set("php_ex_session", token, {
+    httpOnly: true, sameSite: "lax", secure: config.callback.startsWith("https"), path: "/", maxAge: sessionCookieMaxAge(),
+  });
+  response.cookies.delete(GITHUB_COOKIE);
+  return response;
+}

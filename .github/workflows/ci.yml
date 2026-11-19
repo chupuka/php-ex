@@ -1,0 +1,148 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    name: lint + typecheck + build + unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate --schema packages/db/prisma/schema.prisma
+      - run: npx tsc --noEmit -p apps/web/tsconfig.json
+      - run: npm run content:check
+      - run: npm run build
+
+  judge-gate:
+    name: content + all 120 reference solutions
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: php_ex
+          POSTGRES_PASSWORD: php_ex_dev
+          POSTGRES_DB: php_ex
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U php_ex -d php_ex"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+    env:
+      DATABASE_URL: postgresql://php_ex:php_ex_dev@127.0.0.1:5432/php_ex?schema=public
+      REDIS_URL: redis://127.0.0.1:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate --schema packages/db/prisma/schema.prisma
+      - run: npm run content:check
+      - run: docker build -f apps/judge/Dockerfile.runner -t php-ex-runner:8.5 apps/judge
+      - run: npx prisma migrate deploy --schema packages/db/prisma/schema.prisma
+      - run: npm run seed
+      - run: npm run judge:test:all
+
+  smokes-e2e:
+    name: smokes + Playwright e2e + a11y
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: php_ex
+          POSTGRES_PASSWORD: php_ex_dev
+          POSTGRES_DB: php_ex
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U php_ex -d php_ex"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+      mailpit:
+        image: axllent/mailpit:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
+    env:
+      DATABASE_URL: postgresql://php_ex:php_ex_dev@127.0.0.1:5432/php_ex?schema=public
+      REDIS_URL: redis://127.0.0.1:6379
+      NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
+      ENABLE_DEV_LOGIN: "1"
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: "1025"
+      MAIL_FROM: noreply@php-ex.local
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate --schema packages/db/prisma/schema.prisma
+      - run: docker build -f apps/judge/Dockerfile.runner -t php-ex-runner:8.5 apps/judge
+      - run: npx prisma migrate deploy --schema packages/db/prisma/schema.prisma
+      - run: npm run seed
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Start web and judge worker
+        run: |
+          npm run start -w @php-ex/web > web.log 2>&1 &
+          npm run worker > worker.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/api/auth/github/enabled >/dev/null; then break; fi
+            sleep 1
+          done
+      - name: Unit + smoke suite
+        run: |
+          npm run sound:test
+          npx tsx scripts/api-smoke.ts
+          npx tsx scripts/rating-smoke.ts
+          npx tsx scripts/hints-smoke.ts
+          npx tsx scripts/streak-smoke.ts
+          npx tsx scripts/catalog-smoke.ts
+          npx tsx scripts/theory-smoke.ts
+          npx tsx scripts/sandbox-smoke.ts
+          npx tsx scripts/track-smoke.ts
+          npx tsx scripts/auth-smoke.ts
+          npx tsx scripts/guest-smoke.ts
+          npx tsx scripts/auth-a11y-smoke.ts
+          npx tsx scripts/contrast-report.ts
+          npx tsx scripts/a11y-audit.ts
+          npx tsx scripts/responsive-smoke.ts
+          npx tsx scripts/keyboard-smoke.ts
+      - name: Playwright e2e (retry 0)
+        run: npx playwright test --reporter=list
+      - name: GitHub OAuth smoke (mock provider, prod-gate; перезаписывает .next — запускать после e2e)
+        run: npx tsx scripts/oauth-smoke.ts
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-and-screenshots
+          path: |
+            screenshots/
+            playwright-report/
+            test-results/
+            web.log
+            worker.log

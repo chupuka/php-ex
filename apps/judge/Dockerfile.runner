@@ -1,0 +1,12 @@
+FROM php:8.5-cli-alpine
+
+# mbstring — задача 27; pdo_sqlite — фикстура PDO для задачи 40.
+RUN apk add --no-cache oniguruma-dev sqlite-dev \
+ && docker-php-ext-install -j"$(nproc)" mbstring pdo_sqlite \
+ && apk del oniguruma-dev sqlite-dev
+
+COPY harness.php /runner/harness.php
+
+USER 65534:65534
+WORKDIR /code
+CMD ["php", "-d", "display_errors=stderr", "/runner/harness.php"]

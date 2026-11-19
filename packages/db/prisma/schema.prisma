@@ -1,0 +1,262 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             Int              @id @default(autoincrement())
+  nick           String           @unique
+  email          String           @unique
+  passwordHash   String?          @map("password_hash")
+  oauthGithubId  String?          @unique @map("oauth_github_id")
+  emailVerified  DateTime?        @map("email_verified")
+  isGuest        Boolean          @default(false) @map("is_guest")
+  guestToken     String?          @unique @map("guest_token")
+  image          String?
+  role           String           @default("user")
+  rating         Int              @default(0)
+  streak         Int              @default(0)
+  lastAcDate     DateTime?        @map("last_ac_date")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  accounts       Account[]
+  sessions       Session[]
+  submissions    Submission[]
+  ratingEvents   RatingEvent[]
+  hintPurchases  HintPurchase[]
+  progress       TaskProgress[]
+  drafts         Draft[]
+  theoryProgress TheoryProgress[]
+
+  @@map("users")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            Int     @map("user_id")
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  token     String   @id
+  userId    Int      @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model GuestMigration {
+  guestUserId Int      @id @map("guest_user_id")
+  targetUserId Int     @map("target_user_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("guest_migrations")
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+  type       String   @default("password_reset")
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}
+
+model Module {
+  id        Int    @id @default(autoincrement())
+  slug      String @unique
+  title     String
+  ord       Int
+  theoryMd  String? @map("theory_md")
+  sketchSvg    String? @map("sketch_svg")
+  tasks        Task[]
+  theoryScreens TheoryScreen[]
+
+  @@map("modules")
+}
+
+model TheoryScreen {
+  id           Int              @id @default(autoincrement())
+  moduleId     Int              @map("module_id")
+  idx          Int
+  title        String
+  bodyMd       String           @map("body_md")
+  exampleCode  String           @map("example_code")
+  sketchSvg    String?          @map("sketch_svg")
+  module       Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress     TheoryProgress[]
+
+  @@unique([moduleId, idx])
+  @@map("theory_screens")
+}
+
+model TheoryProgress {
+  id        Int          @id @default(autoincrement())
+  userId    Int          @map("user_id")
+  screenId  Int          @map("screen_id")
+  viewedAt  DateTime     @default(now()) @map("viewed_at")
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  screen    TheoryScreen @relation(fields: [screenId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, screenId])
+  @@map("theory_progress")
+}
+
+model Task {
+  id            Int            @id
+  moduleId      Int            @map("module_id")
+  title         String
+  difficulty    Int
+  statementMd   String         @map("statement_md")
+  signature     String
+  template      String
+  entrypoint    String
+  timeLimitMs   Int            @default(2000) @map("time_limit_ms")
+  memoryLimitMb Int            @default(128) @map("memory_limit_mb")
+  startedCount  Int            @default(0) @map("started_count")
+  solvedCount   Int            @default(0) @map("solved_count")
+  module        Module         @relation(fields: [moduleId], references: [id])
+  tests         Test[]
+  hints         Hint[]
+  solutions     Solution[]
+  submissions   Submission[]
+  ratingEvents  RatingEvent[]
+  progress      TaskProgress[]
+  drafts        Draft[]
+
+  @@index([moduleId])
+  @@map("tasks")
+}
+
+model Test {
+  id          Int   @id @default(autoincrement())
+  taskId      Int   @map("task_id")
+  n           Int
+  inputJson   Json  @map("input_json")
+  expectedJson Json @map("expected_json")
+  isOpen      Boolean @default(false) @map("is_open")
+  task        Task  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, n])
+  @@map("tests")
+}
+
+model Hint {
+  id        Int            @id @default(autoincrement())
+  taskId    Int            @map("task_id")
+  level     Int
+  cost      Int
+  text      String
+  task      Task           @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  purchases HintPurchase[]
+
+  @@unique([taskId, level])
+  @@map("hints")
+}
+
+model Solution {
+  id     Int    @id @default(autoincrement())
+  taskId Int    @map("task_id")
+  title  String
+  code   String
+  note   String
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@map("solutions")
+}
+
+model Submission {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @map("user_id")
+  taskId          Int      @map("task_id")
+  code            String
+  codeHash        String   @map("code_hash")
+  status          String   @default("queued")
+  verdict         String?
+  ms              Int?
+  ratingDelta     Int?     @map("rating_delta")
+  testResultsJson Json?    @map("test_results_json")
+  message         String?  @map("message")
+  createdAt       DateTime @default(now()) @map("created_at")
+  user            User     @relation(fields: [userId], references: [id])
+  task            Task     @relation(fields: [taskId], references: [id])
+
+  @@index([userId, taskId])
+  @@index([codeHash, taskId])
+  @@index([createdAt])
+  @@map("submissions")
+}
+
+model RatingEvent {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  delta     Int
+  reason    String
+  migratedFromGuest Boolean @default(false) @map("migrated_from_guest")
+  taskId    Int?     @map("task_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id])
+  task      Task?    @relation(fields: [taskId], references: [id])
+
+  @@index([userId, createdAt])
+  @@map("rating_events")
+}
+
+model HintPurchase {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  hintId    Int      @map("hint_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id])
+  hint      Hint     @relation(fields: [hintId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, hintId])
+  @@map("hint_purchases")
+}
+
+model TaskProgress {
+  id        Int       @id @default(autoincrement())
+  userId    Int       @map("user_id")
+  taskId    Int       @map("task_id")
+  status    String    @default("new")
+  attempts  Int       @default(0)
+  firstAcAt DateTime? @map("first_ac_at")
+  user      User      @relation(fields: [userId], references: [id])
+  task      Task      @relation(fields: [taskId], references: [id])
+
+  @@unique([userId, taskId])
+  @@map("task_progress")
+}
+
+model Draft {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  taskId    Int      @map("task_id")
+  code      String
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id])
+  task      Task     @relation(fields: [taskId], references: [id])
+
+  @@unique([userId, taskId])
+  @@map("drafts")
+}
