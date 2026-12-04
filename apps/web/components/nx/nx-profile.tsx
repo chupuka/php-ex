@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Award, BookOpen, Flame, Target, TrendingUp } from "lucide-react";
+import { Award, BookOpen, Check, Flame, Target, TrendingUp } from "lucide-react";
+import { useEffect, useState } from "react";
 import { NxShell } from "@/components/nx/nx-shell";
 import { NxTable } from "@/components/nx/nx-table";
+import { ActivityHeatmap } from "@/components/magic/activity-heatmap";
+import { OFFLINE_TASKS } from "@/lib/offline";
 
 interface HistoryItem {
   key: string;
@@ -25,6 +28,53 @@ interface Props {
 
 const REASON_LABEL: Record<string, string> = { ac: "решено", hint: "подсказка", already_solved: "уже решено" };
 const DATE_FORMAT: Intl.DateTimeFormatOptions = { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" };
+
+function RecentSolves() {
+  const [items, setItems] = useState<Array<{ id: number; title: string; date: string }>>([]);
+
+  useEffect(() => {
+    const refresh = () => {
+      try {
+        const raw = window.localStorage.getItem("php-ex:offline:solved");
+        const store = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+        const next = Object.entries(store)
+          .map(([id, date]) => {
+            const task = OFFLINE_TASKS.find((item) => item.id === Number(id));
+            return task ? { id: task.id, title: task.title, date } : null;
+          })
+          .filter((item): item is { id: number; title: string; date: string } => item !== null)
+          .sort((a, b) => b.date.localeCompare(a.date))
+          .slice(0, 5);
+        setItems(next);
+      } catch {
+        setItems([]);
+      }
+    };
+    refresh();
+    window.addEventListener("php-ex:auth-changed", refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener("php-ex:auth-changed", refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, []);
+
+  if (items.length === 0) {
+    return <p className="nx-profile-side-text">Пока нет решённых задач в этом браузере.</p>;
+  }
+
+  return (
+    <ul className="nx-recent-solves">
+      {items.map((item) => (
+        <li key={item.id}>
+          <Check size={13} aria-hidden="true" />
+          <span>{item.title}</span>
+          <small>#{item.id}</small>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function NxProfile({ nick, rating, solved, streak, solvedTotal, mapCells, history }: Props) {
   const fmtDate = (value: string) => new Date(value).toLocaleDateString("ru-RU", DATE_FORMAT);
@@ -92,6 +142,16 @@ export function NxProfile({ nick, rating, solved, streak, solvedTotal, mapCells,
           <div className="nx-aside-rule"><span>Решено</span><b>{solved}</b></div>
           <div className="nx-aside-rule"><span>Рейтинг</span><b>{rating > 0 ? `+${rating}` : rating}</b></div>
           <div className="nx-aside-rule"><span>Место</span><b>—</b></div>
+
+          <div className="nx-profile-heat">
+            <h2>Активность</h2>
+            <ActivityHeatmap compact />
+          </div>
+
+          <div className="nx-profile-recent">
+            <h2>Последние решённые</h2>
+            <RecentSolves />
+          </div>
         </aside>
         </div>
       </section>

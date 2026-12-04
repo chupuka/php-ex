@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ActivityHeatmap } from "@/components/magic/activity-heatmap";
+import { HomeCta, HomeModuleProgress } from "@/components/magic/home-progress";
 import { OFFLINE_LEADERS, OFFLINE_MODULES, OFFLINE_TASKS } from "@/lib/offline";
 
 /**
@@ -52,11 +53,10 @@ export default function HomePage() {
 
         <section className="home-tui__hero" aria-label="Начать обучение">
           <div className="home-tui__lead">
-            <p className="home-tui__mono">PHP 8.6 · {OFFLINE_TASKS.length} задач · judge 2 с</p>
             <h1>Учись PHP, решая задачи</h1>
             <p>{OFFLINE_TASKS.length} задач с автопроверкой: пишешь функцию и получаешь вердикт за 2 секунды.</p>
             <div className="home-tui__actions">
-              <Link className="home-tui__btn home-tui__btn--primary" href="/tasks/20">Решить задачу 20</Link>
+              <HomeCta />
               <Link className="home-tui__btn" href="/track">Карта модулей</Link>
             </div>
           </div>
@@ -105,8 +105,7 @@ export default function HomePage() {
                   <div className="home-tui__modulecard" key={item.slug}>
                     <span className="home-tui__modulecode">{item.slug}</span>
                     <strong className="home-tui__moduletitle">{item.title}</strong>
-                    <span className="home-tui__modulepct">{item.percent}%</span>
-                    <i className="home-tui__modulemeter" aria-hidden="true"><em style={{ width: `${item.percent}%` }} /></i>
+                    <HomeModuleProgress slug={item.slug} basePercent={item.percent} />
                   </div>
                 ))}
               </div>

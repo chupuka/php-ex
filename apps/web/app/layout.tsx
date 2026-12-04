@@ -16,6 +16,7 @@ import "./styles/app-shell.css";
 import "./styles/app-pages.css";
 import "./styles/app-catalog.css";
 import "./styles/app-learn-rating.css";
+import "./styles/app-auth.css";
 import "./styles/app-task-split.css";
 import "./styles/magic-logo.css";
 import "./styles/magic-command.css";

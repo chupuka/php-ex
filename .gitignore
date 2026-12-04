@@ -1,20 +1,35 @@
+# Dependencies / build output
 node_modules/
 .next/
 apps/web/out/
 dist/
 build/
+*.tsbuildinfo
+
+# Tests / reports
+playwright-report/
+test-results/
+blob-report/
+coverage/
+.playwright/
+
+# Screenshots / temporary artifacts
+screenshots/
+AUDIT_REPORT.md
+.impeccable/review-test/
+apps/web/.impeccable/review-test/
+
+# Environment / secrets
 .env
-.env.local
-.env.*.local
+.env*.local
+
+# Logs / OS
 *.log
 npm-debug.log*
 .DS_Store
-coverage/
-.playwright/
-test-results/
-playwright-report/
-*.tsbuildinfo
-prisma/*.db
-# Общие tmp-корни песочницы/judge (compose создаёт их рядом с репо; runtime-артефакты)
+Thumbs.db
+
+# Sandbox runtime
 .judge-tmp/
 .sandbox-tmp/
+prisma/*.db

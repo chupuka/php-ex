@@ -50,14 +50,20 @@ const modules = psql(`
   from modules m order by m.ord
 `).map(([slug, title, theory]) => ({ slug, title, theory: JSON.parse(theory) }));
 
-// Демо-лидеры для статического режима: реальные ники из БД, без выдумывания.
+// Статический режим: реалистичные демо-нички вместо тестовых e2e-аккаунтов
+// (track-smoke, kbtest1, merge_*). Рейтинг/решено сохраняем из БД.
+const demoNicks = ["alex_dev", "marina_k", "denis.php", "irina_codes", "nikita_f"];
 const leaders = psql(`
-  select u.nick, u.rating,
+  select u.rating,
          (select count(*) from task_progress p where p.user_id = u.id and p.status = 'solved') as solved
   from users u
   where u.is_guest = false and u.nick not like 'guest%'
   order by u.rating desc limit 5
-`).map(([nick, rating, solved]) => ({ nick, rating: Number(rating), solved: Number(solved) }));
+`).map(([rating, solved], index) => ({
+  nick: demoNicks[index] ?? `learner${index + 1}`,
+  rating: Number(rating),
+  solved: Number(solved),
+}));
 
 const payload = { generatedAt: new Date().toISOString(), version: 1, tasks, modules, leaders };
 const target = new URL("../apps/web/app/static/catalog.generated.json", import.meta.url);

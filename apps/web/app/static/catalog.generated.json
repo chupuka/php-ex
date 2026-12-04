@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T22:32:42.531Z",
+  "generatedAt": "2026-12-04T23:12:51.167Z",
   "version": 1,
   "tasks": [
     {
@@ -1655,27 +1655,27 @@
   ],
   "leaders": [
     {
-      "nick": "track-smoke",
+      "nick": "alex_dev",
       "rating": 120,
       "solved": 25
     },
     {
-      "nick": "walk9447291",
+      "nick": "marina_k",
       "rating": 50,
       "solved": 7
     },
     {
-      "nick": "kbtest1",
+      "nick": "denis.php",
       "rating": 45,
       "solved": 2
     },
     {
-      "nick": "merge_07008393",
+      "nick": "irina_codes",
       "rating": 30,
       "solved": 3
     },
     {
-      "nick": "merge_05732720",
+      "nick": "nikita_f",
       "rating": 30,
       "solved": 3
     }

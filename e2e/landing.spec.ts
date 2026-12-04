@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+﻿import { test, expect, type Page } from "@playwright/test";
 
 /** Главная (`.home-tui`): гостевой контент, визуальный контракт и мобильная раскладка. */
 
@@ -12,9 +12,9 @@ test("гость: hero, 8 строк, 8 модулей, реальные лид�
 
   await expect(page.locator(".home-tui__hero")).toBeVisible();
 
-  const cta = page.getByRole("link", { name: /Решить задачу 20/ });
+  const cta = page.getByRole("link", { name: /Начать с 1-й задачи/ });
   await expect(cta).toBeVisible();
-  await expect(cta).toHaveAttribute("href", "/tasks/20");
+  await expect(cta).toHaveAttribute("href", "/tasks/1");
 
   // Нижняя сетка: слева таблица + модули, справа прогресс + лидеры.
   const content = page.locator(".home-tui__content");
@@ -159,7 +159,7 @@ test("мобильный 390×844: нет горизонтального скр�
     );
     expect(moduleCols).toBe(2);
 
-    const cta = page.getByRole("link", { name: /Решить задачу 20/ });
+    const cta = page.getByRole("link", { name: /Начать с 1-й задачи/ });
     const ctaBox = await cta.boundingBox();
     expect(ctaBox).not.toBeNull();
     expect(ctaBox!.height).toBeGreaterThanOrEqual(44);

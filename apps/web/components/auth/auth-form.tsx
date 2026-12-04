@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { emailSchema, passwordSchema, nickSchema } from "@/lib/auth-validation";
+import { NxShell } from "@/components/nx/nx-shell";
 
 type Mode = "login" | "register" | "forgot" | "reset";
 
@@ -133,9 +134,14 @@ export function AuthForm({ mode, resetToken }: Props) {
   };
 
   return (
-    <div className="auth-shell">
-      <form className="auth-form sheet" onSubmit={(event) => void submit(event)} noValidate aria-labelledby="auth-title">
-        <h1 id="auth-title" className="auth-title">{titles[mode]}</h1>
+    <NxShell>
+      <section className="nx-page nx-auth-page auth-page" aria-label={titles[mode]}>
+        <header className="nx-page-head">
+          <span className="nx-page-kicker">PHP-EX · аккаунт</span>
+          <h1 id="auth-title" className="nx-page-title">{titles[mode]}</h1>
+          <p className="nx-page-lede">Прогресс и решения сохраняются в вашем профиле.</p>
+        </header>
+      <form className="auth-form nx-paper" onSubmit={(event) => void submit(event)} noValidate aria-labelledby="auth-title">
 
         {mode === "register" ? (
           <div className="field">
@@ -207,7 +213,8 @@ export function AuthForm({ mode, resetToken }: Props) {
         </div>
         {mode === "login" || mode === "register" ? <GitHubButton /> : null}
       </form>
-    </div>
+      </section>
+    </NxShell>
   );
 }
 
