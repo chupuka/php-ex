@@ -2,6 +2,130 @@ import { classTemplate, fnTemplate, sol, t, type SeedTask } from "./types";
 
 /** ID 21–40: модули M4–M7. Контент author-generated по PRD §5.3/§5.4. */
 export const TASKS_1: SeedTask[] = [
+  // (41+) — PHP 8.6 — новые задания (PRD §5.3 дополнение, 20.11.2026)
+  // ─── M6 — ООП: длительности, enums, readonly-defaults ─────────────────────
+  {
+    id: 41, module: "M6", title: "Duration: сумма длительностей", difficulty: 3,
+    statement: "Складывайте длительности с помощью фабрики `Time\\Duration::fromSeconds()`. Функция принимает два целых числа (секунды) и возвращает объект `Time\\Duration` — результат сложения. Класс содержит readonly-свойства `$seconds`, `$nanoseconds` и `$negative` (флаг отрицательного значения).",
+    signature: "function durationSum(int $secondsA, int $secondsB): Time\\Duration",
+    template: fnTemplate("function durationSum(int $secondsA, int $secondsB): Time\\Duration"),
+    entrypoint: "durationSum",
+    tests: [
+      t([1, 2], { seconds: 3, nanoseconds: 0, negative: false }, true),
+      t([10, 0], { seconds: 10, nanoseconds: 0, negative: false }),
+      t([0, 0], { seconds: 0, nanoseconds: 0, negative: false }, true),
+      t([2, 0], { seconds: 2, nanoseconds: 0, negative: false }),
+      t([3, 3], { seconds: 6, nanoseconds: 0, negative: false }),
+      t([7, 2], { seconds: 9, nanoseconds: 0, negative: false }),
+    ],
+    hints: [
+      "Фабрика: `return Time\\Duration::fromSeconds($secondsA + $secondsB);`",
+      "Свойства `seconds`/`nanoseconds` — readonly — чтение только.",
+    ],
+    solutions: [
+      sol("Фабрика fromSeconds", "<?php\nfunction durationSum(int $secondsA, int $secondsB): Time\\Duration {\n    return Time\\Duration::fromSeconds($secondsA + $secondsB);\n}\n", "Базовый вариант — фабрика fromSeconds."),
+      sol("Через fromNanoseconds", "<?php\nfunction durationSum(int $secondsA, int $secondsB): Time\\Duration {\n    return Time\\Duration::fromNanoseconds(($secondsA + $secondsB) * 1_000_000_000);\n}\n", "Переводим в наносекунды через фабрику."),
+      sol("Через add()", "<?php\nfunction durationSum(int $secondsA, int $secondsB): Time\\Duration {\n    return Time\\Duration::fromSeconds($secondsA)->add(Time\\Duration::fromSeconds($secondsB));\n}\n", "Иммутабельное сложение: `add()` возвращает новый объект Duration."),
+    ],
+  },
+  {
+    id: 43, module: "M6", title: "Enum Direction + label()", difficulty: 3,
+    statement: "Объявите `enum Direction: string` с кейсами `Ascending` и `Descending` (бэковые значения `'Ascending'` и `'Descending'`) и функцию `label(Direction $d): string`, возвращающую `'ASC'` или `'DESC'`.",
+    signature: "enum Direction: string + label(Direction $d): string",
+    template: classTemplate("enum Direction: string\n{\n    case Ascending = 'Ascending';\n    case Descending = 'Descending';\n}\n\nfunction label(Direction $d): string\n{\n    // допишите решение\n}"),
+    entrypoint: "label",
+    tests: [
+      t(["Ascending"], "ASC", true),
+      t(["Descending"], "DESC", true),
+      t(["Ascending"], "ASC"),
+      t(["Descending"], "DESC"),
+      t(["Ascending"], "ASC"),
+      t(["Descending"], "DESC"),
+    ],
+    hints: [
+      "Функция: `return match ($d) { Direction::Ascending => 'ASC', Direction::Descending => 'DESC' };`",
+      "Прямое сравнение: `$d === Direction::Ascending`.",
+    ],
+    solutions: [
+      sol("match", "<?php\nenum Direction: string\n{\n    case Ascending = 'Ascending';\n    case Descending = 'Descending';\n}\n\nfunction label(Direction $d): string\n{\n    return match ($d) {\n        Direction::Ascending => 'ASC',\n        Direction::Descending => 'DESC',\n    };\n}\n", "Идиоматичный стиль."),
+      sol("Тернарный", "<?php\nenum Direction: string\n{\n    case Ascending = 'Ascending';\n    case Descending = 'Descending';\n}\n\nfunction label(Direction $d): string\n{\n    return $d === Direction::Ascending ? 'ASC' : 'DESC';\n}\n", "Прямое сравнение кейса."),
+      sol("По значению", "<?php\nenum Direction: string\n{\n    case Ascending = 'Ascending';\n    case Descending = 'Descending';\n}\n\nfunction label(Direction $d): string\n{\n    return $d->value === 'Ascending' ? 'ASC' : 'DESC';\n}\n", "Через значение кейса."),
+    ],
+  },
+  {
+    id: 44, module: "M6", title: "Readonly-свойства с default", difficulty: 3,
+    statement: "Объявите `final readonly class SlugRule` с property `public string $parser = 'SlugParser'` — readonly-свойство с default-значением. Функция возвращает имя парсера через `new SlugRule()->parser`.",
+    signature: "class SlugRule { public string $parser = \"SlugParser\"; }",
+    template: classTemplate("final readonly class SlugRule\n{\n    public string $parser = 'SlugParser';\n}"),
+    entrypoint: "SlugRule.parser",
+    tests: [
+      t([], "SlugParser", true),
+      t([], "SlugParser", true),
+      t([], "SlugParser"),
+      t([], "SlugParser"),
+      t([], "SlugParser"),
+      t([], "SlugParser"),
+    ],
+    hints: [
+      "Класс без конструктора — default-значение и так подходит.",
+      "Правило: default считается инициализацией — перезаписать в конструкторе нельзя.",
+    ],
+    solutions: [
+      sol("Readonly default", "<?php\nfinal readonly class SlugRule\n{\n    public string $parser = 'SlugParser';\n}\n", "Эталон — дефолт на readonly-свойстве."),
+      sol("Readonly + конструктор", "<?php\nfinal readonly class SlugRule\n{\n    public string $parser;\n\n    public function __construct()\n    {\n        $this->parser = 'SlugParser';\n    }\n}\n", "То же, но через инициализацию в конструкторе."),
+      sol("Промоушен с default", "<?php\nfinal readonly class SlugRule\n{\n    public function __construct(public readonly string $parser = 'SlugParser') {}\n}\n", "Свойство в конструкторе — promotion с default-значением."),
+    ],
+  },
+  // ─── M3 — функции ─────────────────────────────────────────────────────────
+  {
+    id: 42, module: "M3", title: "clamp — ограничение диапазона", difficulty: 2,
+    statement: "Верните значение `$value`, ограниченное диапазоном `[$min, $max]`. Используйте встроенную функцию `clamp($value, $min, $max)` — возвращает `$min`, если значение ниже минимума; `$max`, если выше; иначе само значение.",
+    signature: "function clampValue(int $value, int $min, int $max): int",
+    template: fnTemplate("function clampValue(int $value, int $min, int $max): int"),
+    entrypoint: "clampValue",
+    tests: [
+      t([5, 0, 10], 5, true),
+      t([-3, 0, 10], 0),
+      t([50, 0, 10], 10, true),
+      t([7, 2, 4], 4),
+      t([0, 0, 10], 0),
+      t([100, 50, 50], 50),
+    ],
+    hints: [
+      "`min()` — только нижняя граница; `clamp` — и верхняя.",
+      "Сравнение — стандартные правила PHP (не строгое).",
+    ],
+    solutions: [
+      sol("clamp()", "<?php\nfunction clampValue(int $value, int $min, int $max): int {\n    return clamp($value, $min, $max);\n}\n", "Эталон."),
+      sol("Через max/min", "<?php\nfunction clampValue(int $value, int $min, int $max): int {\n    return max($min, min($value, $max));\n}\n", "Эквивалентно clamp для int."),
+      sol("Проверка диапазона", "<?php\nfunction clampValue(int $value, int $min, int $max): int {\n    if ($value < $min) return $min;\n    if ($value > $max) return $max;\n    return $value;\n}\n", "Ручная реализация без clamp."),
+    ],
+  },
+  // ─── M7 — данные ───────────────────────────────────────────────────────────
+  {
+    id: 45, module: "M7", title: "pack/unpack: разбор бинарной строки", difficulty: 4,
+    statement: "Функция декодирует упакованную бинарную строку в целое число: `unpack('v', $packed)[1]` — unsigned short (16 бит). `v` — unsigned short (16 бит), всегда little-endian; `S` — machine byte order, `n` — big-endian. Используйте `pack('v', $value)` в тестах-генераторах.",
+    signature: "function unpackInt16(string $packed): int",
+    template: fnTemplate("function unpackInt16(string $packed): int"),
+    entrypoint: "unpackInt16",
+    tests: [
+      t(["\u002C\u0001"], 300, true),   // pack("v", 300)
+      t(["\u000B\u000E"], 3595),        // pack("v", 3595)
+      t(["\u0001\u0001"], 257, true),   // pack("v", 257)
+      t(["\u0034\u0012"], 4660),        // pack("v", 4660)
+      t(["\u000C\u0003"], 780),        // pack("v", 780)
+      t(["\u000A\u0001"], 266),        // pack("v", 266)
+    ],
+    hints: [
+      "`unpack('v', $packed)` — массив; значение — элемент `1`.",
+      "Флаг `v` — unsigned short, 16 бит; `pack` — обратная операция.",
+    ],
+    solutions: [
+      sol("unpack", "<?php\nfunction unpackInt16(string $packed): int {\n    return unpack('v', $packed)[1];\n}\n", "Эталон."),
+      sol("Через substr", "<?php\nfunction unpackInt16(string $packed): int {\n    $hi = ord($packed[0]); $lo = ord($packed[1]);\n    return $lo * 256 + $hi;\n}\n", "Ручной разбор байтов."),
+      sol("Через unpack+array_values", "<?php\nfunction unpackInt16(string $packed): int {\n    [$value] = array_values(unpack('v', $packed));\n    return $value;\n}\n", "Через распаковку в список."),
+    ],
+  },
   {
     id: 21, module: "M4", title: "Второй максимум", difficulty: 2,
     statement: "Верните второй по величине уникальный элемент массива `$nums` или `null`, если таких нет. Повторы не создают новых уровней: `[5,5,3]` → `3`.",
@@ -104,8 +228,8 @@ export const TASKS_1: SeedTask[] = [
     hints: ["`preg_match_all('/[aeiouyаеёиоуыэюя]/iu', $s, $m)` вернёт число совпадений.", "Модификатор `u` обязателен для UTF-8, `i` — для регистра."],
     solutions: [
       sol("Regex", "<?php\nfunction vowelCount(string $s): int {\n    preg_match_all('/[aeiouyаеёиоуыэюя]/iu', $s, $matches);\n    return count($matches[0]);\n}\n", "Эталон."),
-      sol("Через gb_str_split", "<?php\nfunction vowelCount(string $s): int {\n    $vowels = array_flip(mb_str_split('aeiouyаеёиоуыэюя'));\n    $count = 0;\n    foreach (mb_str_split(mb_strtolower($s)) as $ch) {\n        if (isset($vowels[$ch])) $count++;\n    }\n    return $count;\n}\n", "Без регулярных выражений."),
-      sol("Через substr_count", "<?php\nfunction vowelCount(string $s): int {\n    return preg_match_all('/[aeiouyаеёиоуыэюя]/iu', $s);\n}\n", "preg_match_all без выходного параметра возвращает счётчик."),
+      sol("Через mb_str_split", "<?php\nfunction vowelCount(string $s): int {\n    $vowels = array_flip(mb_str_split('aeiouyаеёиоуыэюя'));\n    $count = 0;\n    foreach (mb_str_split(mb_strtolower($s)) as $ch) {\n        if (isset($vowels[$ch])) $count++;\n    }\n    return $count;\n}\n", "Без регулярных выражений."),
+      sol("Через preg_match_all (счётчик)", "<?php\nfunction vowelCount(string $s): int {\n    return preg_match_all('/[aeiouyаеёиоуыэюя]/iu', $s);\n}\n", "preg_match_all без выходного параметра возвращает счётчик."),
     ],
   },
   {
@@ -230,7 +354,7 @@ export const TASKS_1: SeedTask[] = [
     tests: [
       t([[0]], 0, true), t([[18]], 18, true), t([[-5]], 0), t([[150]], 150), t([[1]], 1), t([[99]], 99),
     ],
-    hints: ["В set-хуке новое значение доступно как `$value`.", "`set => max(0, $value);` —getType float вернёт int при приведении."],
+    hints: ["В set-хуке новое значение доступно как `$value`.", "`set => max(0, $value);` — `max()` сохранит тип `int`."],
     solutions: [
       sol("max(0, value)", "<?php\nfinal class User\n{\n    public int $age { set => max(0, $value); }\n\n    public function __construct(int $age)\n    {\n        $this->age = $age;\n    }\n}\n", "Эталон property hooks (PHP 8.4)."),
       sol("Через ternary", "<?php\nfinal class User\n{\n    public int $age { set => $value < 0 ? 0 : $value; }\n\n    public function __construct(int $age)\n    {\n        $this->age = $age;\n    }\n}\n", "Явная проверка знака."),
@@ -282,7 +406,7 @@ export const TASKS_1: SeedTask[] = [
     ],
     hints: ["`str_getcsv($line)` умеет кавычки.", "Разбивайте на строки через `preg_split('/\\R/', trim($csv))`."],
     solutions: [
-      sol("str_getcsv + array_combine", "<?php\nfunction csvRows(string $csv): array {\n    $csv = trim($csv);\n    if ($csv === '') return [];\n    $lines = preg_split('/\\R/u', $csv) ?: [];\n    $header = str_getcsv(array_shift($lines));\n    $rows = [];\n    foreach ($lines as $line) {\n        $values = str_getcsv($line);\n        $rows[] = array_combine($header, array_pad($values, count($header), ''));\n    }\n    return $rows;\n}\n", "Урavit значения по числу колонок."),
+      sol("str_getcsv + array_combine", "<?php\nfunction csvRows(string $csv): array {\n    $csv = trim($csv);\n    if ($csv === '') return [];\n    $lines = preg_split('/\\R/u', $csv) ?: [];\n    $header = str_getcsv(array_shift($lines));\n    $rows = [];\n    foreach ($lines as $line) {\n        $values = str_getcsv($line);\n        $rows[] = array_combine($header, array_pad($values, count($header), ''));\n    }\n    return $rows;\n}\n", "Выравниваем значения по числу колонок."),
       sol("Через fgetcsv", "<?php\nfunction csvRows(string $csv): array {\n    $handle = fopen('php://temp', 'r+');\n    fwrite($handle, $csv);\n    rewind($handle);\n    $header = fgetcsv($handle) ?: [];\n    $rows = [];\n    while (($values = fgetcsv($handle)) !== false) {\n        $rows[] = array_combine($header, array_pad($values, count($header), ''));\n    }\n    fclose($handle);\n    return $rows;\n}\n", "Надёжный разбор через поток."),
       sol("Ручной str_getcsv", "<?php\nfunction csvRows(string $csv): array {\n    $lines = array_values(array_filter(preg_split('/\\R/u', $csv) ?: [], fn($l) => $l !== ''));\n    if (!$lines) return [];\n    $header = str_getcsv($lines[0]);\n    $rows = [];\n    foreach (array_slice($lines, 1) as $line) {\n        $rows[] = array_combine($header, array_pad(str_getcsv($line), count($header), ''));\n    }\n    return $rows;\n}\n", "Простой вариант, предполагает одинаковое число колонок."),
     ],

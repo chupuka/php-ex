@@ -1,0 +1,68 @@
+/* Тепловая карта активности и импульс вердикта AC —living-dark graphite+amber. */
+
+.magic-heat {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline, rgb(255 255 255 / .08));
+}
+.magic-heat__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  font: 400 10px/1.4 var(--mono-font, ui-monospace, Consolas, monospace);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-3, #6E6E77);
+}
+.magic-heat__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-auto-rows: 9px;
+  gap: 3px;
+  overflow: hidden;
+}
+.magic-heat__cell,
+.magic-heat__legend i {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: var(--surface-3, #26262B);
+}
+.magic-heat__cell[data-level="1"],
+.magic-heat__legend i[data-level="1"] { background: rgb(255 166 61 / .28); }
+.magic-heat__cell[data-level="2"],
+.magic-heat__legend i[data-level="2"] { background: rgb(255 166 61 / .58); }
+.magic-heat__cell[data-level="3"],
+.magic-heat__legend i[data-level="3"] {
+  background: var(--accent, #FFA63D);
+  box-shadow: 0 0 7px rgb(255 166 61 / .28);
+}
+.magic-heat__legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  margin-top: 7px;
+  font: 400 10px/1 var(--mono-font, ui-monospace, Consolas, monospace);
+  color: var(--ink-3, #6E6E77);
+}
+.magic-heat__legend i { width: 9px; height: 9px; }
+.magic-heat__legend span { padding: 0 3px; }
+.magic-heat--compact .magic-heat__grid { grid-auto-rows: 7px; gap: 2px; }
+
+/* Импульс при вердикте AC: анимация срабатывает при монтировании баннера. */
+@keyframes magic-ac-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(86 217 163 / .0), inset 0 1px 0 rgb(255 255 255 / .05); }
+  35% { box-shadow: 0 0 0 4px rgb(86 217 163 / .16), 0 0 22px rgb(86 217 163 / .30), inset 0 1px 0 rgb(255 255 255 / .08); }
+  100% { box-shadow: 0 0 0 0 rgb(86 217 163 / .0), inset 0 1px 0 rgb(255 255 255 / .05); }
+}
+.nx-verdict.nx-tone-success {
+  animation: magic-ac-pulse .85s var(--ease-out, cubic-bezier(.215, .61, .355, 1)) 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-verdict.nx-tone-success { animation: none !important; }
+}

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import { prisma } from "@php-ex/db";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
@@ -6,6 +6,19 @@ import { z } from "zod";
 import { createSession, sessionCookieMaxAge } from "@/lib/auth-core";
 import { nickSchema } from "@/lib/auth-validation";
 import { GITHUB_COOKIE, githubConfig } from "@/lib/github";
+
+/** Приглашение на привязку: подписанная HttpOnly cookie вместо provider_id в URL.
+ *  Формат и ключ совпадают с apps/web/app/api/auth/link/route.ts. */
+const LINK_COOKIE = "php_ex_link_pending";
+const LINK_TTL_SECONDS = 600;
+
+function signPendingLink(pid: string, email: string): string {
+  const payload = Buffer.from(
+    JSON.stringify({ pid, email, exp: Math.floor(Date.now() / 1000) + LINK_TTL_SECONDS }),
+  ).toString("base64url");
+  const mac = createHmac("sha256", `php-ex:link:${process.env.GITHUB_SECRET ?? ""}`).update(payload).digest("base64url");
+  return `${payload}.${mac}`;
+}
 
 const profileSchema = z.object({
   id: z.number().int().positive(),
@@ -66,7 +79,14 @@ export async function GET(request: Request) {
     const byEmail = await prisma.user.findUnique({ where: { email: profile.email } });
     if (byEmail && !byEmail.isGuest && byEmail.oauthGithubId !== providerId) {
       const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-      return NextResponse.redirect(`${base}/auth/link?provider_id=${encodeURIComponent(providerId)}&email=${encodeURIComponent(profile.email)}`);
+      const response = NextResponse.redirect(`${base}/auth/link?email=${encodeURIComponent(profile.email)}`);
+      // Подтверждение живёт в подписанной cookie: подделать provider_id нельзя,
+      // потребитель проверит сессию + пароль + email + занятость привязки.
+      response.cookies.set(LINK_COOKIE, signPendingLink(providerId, profile.email), {
+        httpOnly: true, sameSite: "lax", secure: config.callback.startsWith("https"), path: "/", maxAge: LINK_TTL_SECONDS,
+      });
+      response.cookies.delete(GITHUB_COOKIE);
+      return response;
     }
   }
 

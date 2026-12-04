@@ -2,11 +2,14 @@
 
 import dynamic from "next/dynamic";
 import { useRef } from "react";
+import { phpExMonacoTheme } from "@/lib/editor-theme";
 
 export interface CodeEditorProps {
   value: string;
   onChange: (code: string) => void;
   onSubmit: () => void;
+  fontSize?: number;
+  wordWrap?: boolean;
 }
 
 function escapeHtml(value: string): string {
@@ -28,16 +31,17 @@ function highlightLine(line: string): string {
 }
 
 /** Fallback при недоступности Monaco (§14.7): textarea + regex-подсветка. */
-function FallbackEditor({ value, onChange, onSubmit }: CodeEditorProps) {
+function FallbackEditor({ value, onChange, onSubmit, fontSize = 13, wordWrap = false }: CodeEditorProps) {
   return (
     <div className="fallback-editor">
-      <pre className="fallback-highlight" aria-hidden="true">{value.split("\n").map((line, index) => (
+      <pre className="fallback-highlight" aria-hidden="true" style={{ fontSize, whiteSpace: wordWrap ? "pre-wrap" : "pre" }}>{value.split("\n").map((line, index) => (
         <span key={index} dangerouslySetInnerHTML={{ __html: `${highlightLine(line) || " "}\n` }} />
       ))}</pre>
       <textarea
         className="fallback-input"
         value={value}
         spellCheck={false}
+        style={{ fontSize, whiteSpace: wordWrap ? "pre-wrap" : "pre" }}
         aria-label="Редактор PHP-кода"
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
@@ -55,7 +59,7 @@ const MonacoEditor = dynamic<CodeEditorProps>(async () => {
   try {
     const module = await import("@monaco-editor/react");
     const Editor = module.default;
-    return function Wrapped({ value, onChange, onSubmit }: CodeEditorProps) {
+    return function Wrapped({ value, onChange, onSubmit, fontSize = 13, wordWrap = false }: CodeEditorProps) {
       const submitRef = useRef(onSubmit);
       submitRef.current = onSubmit;
 
@@ -66,26 +70,7 @@ const MonacoEditor = dynamic<CodeEditorProps>(async () => {
           value={value}
           theme="php-ex"
           beforeMount={(monaco) => {
-            monaco.editor.defineTheme("php-ex", {
-              base: "vs-dark",
-              inherit: true,
-              rules: [
-                { token: "comment", foreground: "6B7394", fontStyle: "italic" },
-                { token: "string", foreground: "9BE830" },
-                { token: "variable", foreground: "3EE0FF" },
-                { token: "keyword", foreground: "E86BFF" },
-                { token: "number", foreground: "FF9E64" },
-                { token: "predefined", foreground: "82AAFF" },
-                { token: "tag", foreground: "FFB224" },
-              ],
-              colors: {
-                "editor.background": "#0A0D1F",
-                "editor.foreground": "#EEF0FB",
-                "editorLineNumber.foreground": "#7C84AD",
-                "editorCursor.foreground": "#3EE0FF",
-                "editor.selectionBackground": "#20264D",
-              },
-            });
+            monaco.editor.defineTheme("php-ex", phpExMonacoTheme());
           }}
           onMount={(editor, monaco) => {
             editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => submitRef.current());
@@ -98,8 +83,9 @@ const MonacoEditor = dynamic<CodeEditorProps>(async () => {
           onChange={(next) => onChange(next ?? "")}
           options={{
             minimap: { enabled: false },
-            fontSize: 13,
-            lineHeight: 21,
+            fontSize,
+            lineHeight: Math.round(fontSize * 1.6),
+            wordWrap: wordWrap ? "on" : "off",
             tabSize: 2,
             insertSpaces: true,
             automaticLayout: true,

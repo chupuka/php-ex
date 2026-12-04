@@ -8,6 +8,12 @@ const connection = new IORedis(process.env.REDIS_URL ?? "redis://localhost:6379"
   maxRetriesPerRequest: null,
 });
 
+// Аудит-2 (MEDIUM): субмиты в "running" — при краше worker. При подъёме — помечаем done+RE.
+await prisma.submission.updateMany({
+  where: { status: "running" },
+  data: { status: "done", verdict: "RE", message: "Judge перезапущен", ratingDelta: 0, testResultsJson: [] },
+});
+
 const worker = new Worker(
   "submissions",
   async (job) => {
@@ -51,19 +57,33 @@ const worker = new Worker(
       })),
     });
 
-    const progress = await prisma.taskProgress.findUnique({
-      where: { userId_taskId: { userId: submission.userId, taskId: submission.taskId } },
-    });
+    // Аудит-2 (MEDIUM): double-AC race — progress перечитывается внутри транзакции;
+    // для существующей строки — атомарный guard (updateMany c firstAcAt: null),
+    // чтобы параллельные одновременные AC дали +rating и стрик только первому.
     // Гость видит полный вердикт, но не получает рейтинг и не попадает в лидеры.
-    const isGuest = submission.user.isGuest;
-    const firstAc = outcome.verdict === "AC" && !progress?.firstAcAt;
-    const delta = firstAc && !isGuest ? 10 * submission.task.difficulty : 0;
-
-    const streak = firstAc && !isGuest
-      ? nextStreak(submission.user.lastAcDate, submission.user.streak)
-      : submission.user.streak;
-
+    let firstAc = false;
+    let delta = 0;
+    let streak = submission.user.streak;
     await prisma.$transaction(async (tx) => {
+      const isGuest = submission.user.isGuest;
+      if (outcome.verdict === "AC") {
+        const current = await tx.taskProgress.findUnique({
+          where: { userId_taskId: { userId: submission.userId, taskId: submission.taskId } },
+          select: { firstAcAt: true },
+        });
+        firstAc = !current?.firstAcAt;
+        if (current) {
+          firstAc = (await tx.taskProgress.updateMany({
+            where: { userId: submission.userId, taskId: submission.taskId, firstAcAt: null },
+            data: { firstAcAt: new Date() },
+          })).count > 0;
+        }
+      }
+      delta = firstAc && !isGuest ? 10 * submission.task.difficulty : 0;
+      streak = firstAc && !isGuest
+        ? nextStreak(submission.user.lastAcDate, submission.user.streak)
+        : submission.user.streak;
+
       await tx.submission.update({
         where: { id: submissionId },
         data: {
@@ -100,7 +120,6 @@ const worker = new Worker(
         update: {
           status: outcome.verdict === "AC" ? "solved" : "in_progress",
           attempts: { increment: 1 },
-          firstAcAt: firstAc ? new Date() : undefined,
         },
       });
       if (firstAc) {
@@ -117,6 +136,31 @@ const worker = new Worker(
 );
 
 worker.on("completed", (job) => console.log(`job ${job.id} завершён`));
-worker.on("failed", (job, error) => console.error(`job ${job?.id} ошибка:`, error));
+worker.on("failed", async (job, error) => {
+  console.error(`job ${job?.id} ошибка:`, error);
+  if (!job) return;
+  // Ретраит BullMQ (attempts в опциях задачи) — здесь ничего не пере-ставляем.
+  // Не финальная попытка: не трогаем статус, чтобы не отменить будущий ретрай.
+  if (job.attemptsStarted < (job.opts.attempts ?? 1)) return;
+  const submissionId = Number(job.data.submissionId);
+  if (!Number.isInteger(submissionId)) return;
+  // Финальная попытка исчерпана: помечаем терминально, иначе строка навсегда
+  // застревает в queued/running и блокирует повторные отправки (hasPending → 409).
+  // Guard по статусу делает операцию идемпотентной и сохраняет уже готовые done-строки.
+  try {
+    await prisma.submission.updateMany({
+      where: { id: submissionId, status: { in: ["queued", "running"] } },
+      data: {
+        status: "done",
+        verdict: "RE",
+        message: "Judge не смог обработать отправку",
+        ratingDelta: 0,
+        testResultsJson: [],
+      },
+    });
+  } catch (markError) {
+    console.error(`job ${job.id} не удалось пометить отправку ${submissionId} терминально:`, markError);
+  }
+});
 
 console.log("Judge worker готов: очередь submissions, Redis", process.env.REDIS_URL ?? "redis://localhost:6379");

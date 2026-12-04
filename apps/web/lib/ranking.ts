@@ -51,6 +51,7 @@ export async function getRanking(period: RatingPeriod = "all") {
     .sort((a, b) => b.rating - a.rating || a.nick.localeCompare(b.nick))
     .map((row, index) => ({ ...row, place: index + 1 }));
 
+  const taskCount = await prisma.task.count();
   const me = user ? rows.find((row) => row.userId === user.id) ?? null : null;
-  return { period, rows, me, total: rows.length };
+  return { period, rows, me, total: rows.length, totalTasks: taskCount };
 }

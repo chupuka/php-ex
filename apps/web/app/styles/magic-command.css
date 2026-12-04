@@ -1,0 +1,263 @@
+/* ============================================================
+   magic-command.css — плавающий командный док + нативный диалог
+   быстрого перехода. Подключение: import "./styles/magic-command.css"
+   и <CommandDock /> в layout.tsx. Палитра и токены из app-shell.css.
+   ============================================================ */
+
+/* --- Док (под нативным top-layer диалогом) --- */
+.magic-cmd-dock {
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 18px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin-inline: auto;
+  padding: 7px 10px 7px 8px;
+  border: 1px solid var(--hairline, rgb(255 255 255 / .08));
+  border-radius: 999px;
+  background: rgb(23 23 26 / .72);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: var(--block-shadow, 0 24px 48px -28px rgb(0 0 0 / .7));
+  color: var(--ink-2, #A1A1AA);
+  font: 400 12px/1.4 var(--body-font, system-ui, sans-serif);
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease;
+}
+.magic-cmd-dock:hover {
+  border-color: var(--accent-edge, rgb(255 166 61 / .35));
+  color: var(--ink, #F2F2F5);
+}
+
+.magic-cmd-dock__key,
+.magic-cmd-dock__ctrl,
+.magic-cmd kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 1px solid var(--hairline, rgb(255 255 255 / .08));
+  border-radius: 6px;
+  background: var(--surface-3, #26262B);
+  color: var(--ink-2, #A1A1AA);
+  font: 500 11px/1 var(--mono-font, ui-monospace, Consolas, monospace);
+}
+.magic-cmd-dock__key {
+  color: var(--accent, #FFA63D);
+}
+.magic-cmd-dock__hint {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.magic-cmd-dock__ctrl {
+  margin-inline-start: 6px;
+  background: transparent;
+  font-size: 10px;
+  color: var(--ink-3, #6E6E77);
+}
+
+/* --- Нативный диалог: display только в открытом состоянии --- */
+dialog.magic-cmd[open] {
+  display: block;
+}
+
+.magic-cmd {
+  width: min(620px, calc(100vw - 24px));
+  max-height: min(70dvh, 620px);
+  margin: auto;
+  padding: 18px;
+  overflow: auto;
+  border: 1px solid var(--hairline, rgb(255 255 255 / .08));
+  border-radius: 14px;
+  background: var(--surface-1, #17171A);
+  box-shadow: var(--block-shadow, 0 24px 48px -28px rgb(0 0 0 / .7));
+  color: var(--ink, #F2F2F5);
+  font: 400 13px/1.5 var(--body-font, system-ui, sans-serif);
+}
+
+/* Модальные стили: без этой пары жесты прокрутки уходят на страницу. */
+dialog.magic-cmd:modal {
+  overscroll-behavior: contain;
+}
+.magic-cmd::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(5 5 7 / .72);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.magic-cmd__head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-block-end: 12px;
+}
+.magic-cmd__head input[type="search"] {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--hairline, rgb(255 255 255 / .08));
+  border-radius: 10px;
+  background: var(--surface-2, #1E1E22);
+  color: var(--ink, #F2F2F5);
+  font: 400 13px/1.4 var(--body-font, system-ui, sans-serif);
+}
+.magic-cmd__head input[type="search"]::placeholder {
+  color: var(--ink-3, #6E6E77);
+}
+.magic-cmd__head input[type="search"]::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+.magic-cmd__close {
+  flex: 0 0 auto;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--hairline, rgb(255 255 255 / .08));
+  border-radius: 10px;
+  background: var(--surface-2, #1E1E22);
+  color: var(--ink-3, #6E6E77);
+  font: 500 11px/1 var(--mono-font, ui-monospace, Consolas, monospace);
+  cursor: pointer;
+}
+.magic-cmd__close:hover {
+  color: var(--ink, #F2F2F5);
+}
+
+.magic-cmd__results {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.magic-cmd__row {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  color: var(--ink-2, #A1A1AA);
+  text-decoration: none;
+}
+.magic-cmd__row:hover {
+  background: var(--surface-3, #26262B);
+  color: var(--ink, #F2F2F5);
+}
+.magic-cmd__row.is-active {
+  background: var(--surface-3, #26262B);
+  box-shadow: inset 2px 0 0 var(--accent, #FFA63D);
+  color: var(--ink, #F2F2F5);
+}
+.magic-cmd__num {
+  font: 500 12px/1 var(--mono-font, ui-monospace, Consolas, monospace);
+  color: var(--accent, #FFA63D);
+}
+.magic-cmd__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.magic-cmd__module {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--surface-3, #26262B);
+  color: var(--ink-3, #6E6E77);
+  font: 400 11px/1 var(--mono-font, ui-monospace, Consolas, monospace);
+  text-transform: uppercase;
+}
+.magic-cmd__row--module .magic-cmd__num {
+  color: var(--ink-2, #A1A1AA);
+}
+
+.magic-cmd__random {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  margin-block-start: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--accent-edge, rgb(255 166 61 / .35));
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent, #FFA63D);
+  font: 500 12px/1.4 var(--body-font, system-ui, sans-serif);
+  text-align: start;
+  cursor: pointer;
+}
+.magic-cmd__random:hover,
+.magic-cmd__random.is-active {
+  background: var(--surface-3, #26262B);
+  box-shadow: inset 2px 0 0 var(--accent, #FFA63D);
+}
+
+.magic-cmd__empty,
+.magic-cmd__state {
+  margin: 0;
+  padding: 18px 12px;
+  color: var(--ink-3, #6E6E77);
+  font-size: 12px;
+  text-align: center;
+}
+.magic-cmd__state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.magic-cmd__state button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--accent-edge, rgb(255 166 61 / .35));
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent, #FFA63D);
+  font: 500 12px/1.4 var(--body-font, system-ui, sans-serif);
+  cursor: pointer;
+}
+
+/* Видимый фокус — 2px янтаря, без выключения нативного индикатора. */
+.magic-cmd-dock:focus-visible,
+.magic-cmd :is(a, button, input):focus-visible {
+  outline: 2px solid var(--accent, #FFA63D);
+  outline-offset: 2px;
+}
+
+@media (max-width: 620px) {
+  .magic-cmd-dock {
+    inset-block-end: 12px;
+    gap: 8px;
+    padding: 6px 9px 6px 7px;
+    font-size: 11px;
+  }
+  .magic-cmd-dock__ctrl {
+    display: none;
+  }
+  .magic-cmd {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magic-cmd-dock,
+  .magic-cmd-dock__key,
+  .magic-cmd-dock__ctrl,
+  .magic-cmd kbd,
+  .magic-cmd__row,
+  .magic-cmd__close,
+  .magic-cmd__random {
+    transition: none;
+    animation: none;
+  }
+}

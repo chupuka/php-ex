@@ -115,6 +115,8 @@ model TheoryProgress {
   userId    Int          @map("user_id")
   screenId  Int          @map("screen_id")
   viewedAt  DateTime     @default(now()) @map("viewed_at")
+  solvedAt  DateTime?    @map("solved_at")
+  code      String?
   user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   screen    TheoryScreen @relation(fields: [screenId], references: [id], onDelete: Cascade)
 

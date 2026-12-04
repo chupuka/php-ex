@@ -1,0 +1,252 @@
+/* ============================================================
+   magic-sidebar.css — фиксированная левая навигация (ytm-rs style).
+   Подключение: import "./styles/magic-sidebar.css" и <AppSidebar />
+   в layout.tsx. Токены --surface-*, --ink*, --accent*, --hairline
+   приходят из app-shell.css; фолбэки — на случай их отсутствия.
+   ============================================================ */
+
+:root {
+  --sidebar-w: 232px;
+}
+
+.magic-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: var(--sidebar-w);
+  padding: 20px 14px;
+  overflow-y: auto;
+  background: rgb(23 23 26 / .62);
+  border-right: 1px solid var(--hairline, rgb(255 255 255 / .08));
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  color: var(--ink, #F2F2F5);
+  font-family: var(--body-font, system-ui, sans-serif);
+}
+
+/* --- Логотип --- */
+.magic-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 8px;
+  border-radius: 10px;
+  color: var(--ink, #F2F2F5);
+  text-decoration: none;
+  font: 700 15px/1 var(--mono-font, ui-monospace, Consolas, monospace);
+  letter-spacing: -.02em;
+}
+.magic-sidebar__brand-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 1px solid var(--accent-edge, rgb(255 166 61 / .35));
+  border-radius: 8px;
+  background: var(--accent-glow, rgb(255 166 61 / .22));
+  color: var(--accent, #FFA63D);
+  font: 600 11px/1 var(--mono-font, ui-monospace, Consolas, monospace);
+}
+.magic-sidebar__brand-name span { color: var(--accent, #FFA63D); }
+
+/* --- Разделы --- */
+.magic-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.magic-sidebar__link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--ink-2, #A1A1AA);
+  text-decoration: none;
+  font: 500 12px/1 var(--body-font, system-ui, sans-serif);
+  transition: color .15s ease, background-color .15s ease;
+}
+.magic-sidebar__link:hover {
+  background: var(--surface-3, #26262B);
+  color: var(--ink, #F2F2F5);
+}
+.magic-sidebar__link.is-active {
+  background: var(--accent-glow, rgb(255 166 61 / .22));
+  color: var(--accent-hi, #FFC56B);
+}
+.magic-sidebar__link.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent, #FFA63D);
+}
+
+/* --- Модули --- */
+.magic-sidebar__section {
+  margin: 4px 10px 0;
+  color: var(--ink-3, #6E6E77);
+  font: 500 10px/1.4 var(--mono-font, ui-monospace, Consolas, monospace);
+  letter-spacing: .12em;
+}
+.magic-sidebar__modules {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.magic-sidebar__module {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 8px;
+  color: var(--ink-2, #A1A1AA);
+  text-decoration: none;
+  transition: background-color .15s ease, color .15s ease;
+}
+.magic-sidebar__module:hover {
+  background: var(--surface-3, #26262B);
+  color: var(--ink, #F2F2F5);
+}
+.magic-sidebar__module-code {
+  flex: 0 0 auto;
+  color: var(--accent, #FFA63D);
+  font: 500 11px/1 var(--mono-font, ui-monospace, Consolas, monospace);
+}
+.magic-sidebar__module-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 12px/1.3 var(--body-font, system-ui, sans-serif);
+}
+.magic-sidebar__module-meter {
+  display: block;
+  flex: 0 0 28px;
+  height: 3px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--surface-3, #26262B);
+}
+.magic-sidebar__module-meter i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent, #FFA63D);
+  transition: width .3s var(--ease-out, ease);
+}
+.magic-sidebar__module-count {
+  flex: 0 0 auto;
+  min-width: 34px;
+  text-align: right;
+  color: var(--ink-3, #6E6E77);
+  font: 400 10px/1 var(--mono-font, ui-monospace, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Профиль --- */
+.magic-sidebar__user {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline, rgb(255 255 255 / .08));
+}
+.magic-sidebar__user-link {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  color: var(--ink, #F2F2F5);
+  text-decoration: none;
+}
+.magic-sidebar__user-link:hover { background: var(--surface-3, #26262B); }
+.magic-sidebar__avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border-radius: 50%;
+  background: var(--surface-3, #26262B);
+  color: var(--accent, #FFA63D);
+  font: 600 12px/1 var(--mono-font, ui-monospace, Consolas, monospace);
+}
+.magic-sidebar__user-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.magic-sidebar__user-meta strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 12px/1.2 var(--body-font, system-ui, sans-serif);
+}
+.magic-sidebar__user-meta small {
+  color: var(--ink-3, #6E6E77);
+  font: 400 10px/1.2 var(--mono-font, ui-monospace, Consolas, monospace);
+}
+
+/* --- Фокус: 2px янтаря, только для клавиатуры --- */
+.magic-sidebar a:focus-visible {
+  outline: 2px solid var(--accent, #FFA63D);
+  outline-offset: 2px;
+}
+
+/* --- Сдвиг контента под сайдбар (только на десктопе) --- */
+body:has(.magic-sidebar) #content {
+  margin-left: var(--sidebar-w);
+}
+body:has(.magic-sidebar) .nx-global-foot {
+  margin-left: var(--sidebar-w);
+  width: calc(100% - var(--sidebar-w));
+  max-width: 1240px;
+}
+body:has(.magic-sidebar) .nx-topbar {
+  margin-left: var(--sidebar-w);
+  width: calc(100% - var(--sidebar-w));
+}
+/* Абсолютно позиционированные элемены дока/линзы должны смещаться вместе с контентом. */
+body:has(.magic-sidebar) .magic-cmd-dock { margin-left: calc(var(--sidebar-w) / 2); }
+
+/* До 1080px сайдбар скрыт — мобильная навигация уже есть в nx-header. */
+@media (max-width: 1080px) {
+  .magic-sidebar { display: none; }
+  body:has(.magic-sidebar) #content,
+  body:has(.magic-sidebar) .nx-global-foot {
+    margin-left: 0;
+  }
+  body:has(.magic-sidebar) .nx-topbar {
+    margin-left: 0;
+    width: 100%;
+  }
+  body:has(.magic-sidebar) .magic-cmd-dock { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .magic-sidebar__link,
+  .magic-sidebar__module,
+  .magic-sidebar__module-meter i {
+    transition: none;
+  }
+}

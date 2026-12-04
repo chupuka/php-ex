@@ -23,11 +23,24 @@ export interface JudgeCase {
 export interface JudgeTestResult {
   n: number;
   is_open: boolean;
-  input: unknown[];
+  /** Только для открытых тестов. */
+  input?: unknown[];
+  /** Только для открытых тестов. */
   expected?: unknown;
+  /** Только для открытых тестов. */
   got?: unknown;
   status: "OK" | "FAIL" | "skipped";
   ms: number;
+}
+
+/**
+ * Скрытый тест не утекает ни judge→web, ни в `testResultsJson`:
+ * оставляем только `n`, `is_open`, `status`, `ms`; убираем `input`/`expected`/`got`.
+ * (Внутри judge `candidate.tests` по-прежнему содержит всё для сравнения `compareValues`.)
+ */
+function toPublicResult(result: JudgeTestResult): JudgeTestResult {
+  if (result.is_open) return result;
+  return { n: result.n, is_open: false, status: result.status, ms: result.ms };
 }
 
 export interface JudgeOutcome {
@@ -37,8 +50,31 @@ export interface JudgeOutcome {
   tests: JudgeTestResult[];
 }
 
-const IMAGE = process.env.JUDGE_IMAGE ?? "php-ex-runner:8.5";
-const DISABLED = "exec,shell_exec,system,passthru,proc_open,popen,pcntl_exec,dl,putenv";
+const IMAGE = process.env.JUDGE_IMAGE ?? "php-ex-runner:8.6";
+// Аудит-2 (P2): getenv — вернёт env контейнера (PATH и подобные), секретов нет.
+const DISABLED = "exec,shell_exec,system,passthru,proc_open,popen,pcntl_exec,dl,putenv,getenv";
+
+/**
+ * Корни рабочих каталогов и их хост-представление (та же схема, что в
+ * apps/web/lib/sandbox.ts — имена env выровнены между реализациями).
+ * Nested Docker: sibling-контейнер создаётся через тот же daemon, bind-источник
+ * интерпретируется НА ХОСТЕ, поэтому контейнерный путь (/tmp/...) там не существует
+ * (sibling получал пустой /code → «Could not open input file: /code/solution.php»).
+ * - локально (host Node): env не задан → os.tmpdir(), контейнерный путь = хост-путь;
+ * - compose: WORKDIR-переменная = путь внутри общего bind-а, HOST-переменная = тот же
+ *   каталог глазами хоста.
+ * judge() пишет только solution.php → JUDGE_WORKDIR/JUDGE_HOST_WORKDIR;
+ * runSandbox (теория) использует те же имена, что web: SANDBOX_TMP_DIR/SANDBOX_HOST_TMP_DIR.
+ */
+const WORKDIR_ROOT = process.env.JUDGE_WORKDIR?.trim() || os.tmpdir();
+const HOST_WORKDIR_ROOT = process.env.JUDGE_HOST_WORKDIR?.trim() || WORKDIR_ROOT;
+const SANDBOX_TMP_ROOT = process.env.SANDBOX_TMP_DIR?.trim() || os.tmpdir();
+const SANDBOX_HOST_TMP_ROOT = process.env.SANDBOX_HOST_TMP_DIR?.trim() || SANDBOX_TMP_ROOT;
+
+/** Bind-источник для sibling-контейнера: хост-корень + basename(workDir). */
+function hostBindSource(hostRoot: string, workDir: string): string {
+  return path.join(hostRoot, path.basename(workDir)).replace(/\\/g, "/");
+}
 
 function chunksCollector() {
   const chunks: Buffer[] = [];
@@ -101,8 +137,12 @@ export interface SandboxOutcome {
 /** Песочница для теории: те же ограничения, но без тестов и без рейтинга. */
 export async function runSandbox(code: string): Promise<SandboxOutcome> {
   await ensureRunnerImage();
-  const workDir = await fs.mkdtemp(path.join(os.tmpdir(), "php-ex-sandbox-"));
+  await fs.mkdir(SANDBOX_TMP_ROOT, { recursive: true });
+  const workDir = await fs.mkdtemp(path.join(SANDBOX_TMP_ROOT, "php-ex-sandbox-"));
   await fs.writeFile(path.join(workDir, "sandbox.php"), code, "utf8");
+  // mkdtemp создаёт каталог с 0700 — sibling-контейнер работает под 65534 и не смог
+  // бы прочитать /code на нативном Linux-хосте (Docker Desktop/WSL2 пробрасывает иначе).
+  await fs.chmod(workDir, 0o755);
   const seccomp = JSON.stringify(
     JSON.parse(await fs.readFile(fileURLToPath(new URL("../seccomp.json", import.meta.url)), "utf8")),
   );
@@ -123,7 +163,7 @@ export async function runSandbox(code: string): Promise<SandboxOutcome> {
         PidsLimit: 64,
         CapDrop: ["ALL"],
         SecurityOpt: ["no-new-privileges", `seccomp=${seccomp}`],
-        Binds: [`${workDir.replace(/\\/g, "/")}:/code:ro`],
+        Binds: [`${hostBindSource(SANDBOX_HOST_TMP_ROOT, workDir)}:/code:ro`],
       },
     });
     await container.start();
@@ -160,9 +200,12 @@ export async function judge(candidate: JudgeCase): Promise<JudgeOutcome> {
   await ensureRunnerImage();
   const timeLimitMs = candidate.timeLimitMs ?? 2000;
   const memoryLimitMb = candidate.memoryLimitMb ?? 128;
-  const workDir = await fs.mkdtemp(path.join(os.tmpdir(), "php-ex-"));
+  await fs.mkdir(WORKDIR_ROOT, { recursive: true });
+  const workDir = await fs.mkdtemp(path.join(WORKDIR_ROOT, "php-ex-"));
   const codePath = path.join(workDir, "solution.php");
   await fs.writeFile(codePath, candidate.code, "utf8");
+  // mkdtemp создаёт каталог с 0700 — sibling работает под 65534 (см. runSandbox выше).
+  await fs.chmod(workDir, 0o755);
 
   const seccomp = JSON.stringify(
     JSON.parse(await fs.readFile(fileURLToPath(new URL("../seccomp.json", import.meta.url)), "utf8")),
@@ -185,7 +228,7 @@ export async function judge(candidate: JudgeCase): Promise<JudgeOutcome> {
         PidsLimit: 64,
         CapDrop: ["ALL"],
         SecurityOpt: ["no-new-privileges", `seccomp=${seccomp}`],
-        Binds: [`${workDir.replace(/\\/g, "/")}:/code:ro`],
+        Binds: [`${hostBindSource(HOST_WORKDIR_ROOT, workDir)}:/code:ro`],
       },
     });
     await container.start();
@@ -196,7 +239,7 @@ export async function judge(candidate: JudgeCase): Promise<JudgeOutcome> {
         verdict: "CE",
         ms: 0,
         message: (lint.stdout + lint.stderr).trim().slice(0, 2000),
-        tests: candidate.tests.map((test) => ({ ...test, status: "skipped", ms: 0 })),
+        tests: candidate.tests.map((test) => toPublicResult({ ...test, status: "skipped", ms: 0 })),
       };
     }
 
@@ -207,20 +250,26 @@ export async function judge(candidate: JudgeCase): Promise<JudgeOutcome> {
     const timeout = (timeLimitMs / 1000).toFixed(1);
 
     for (const test of candidate.tests) {
-      const requestPath = path.join(workDir, `request_${test.n}.json`);
-      await fs.writeFile(requestPath, JSON.stringify({
-        code_path: "/code/solution.php",
-        entrypoint: candidate.entrypoint,
-        args: test.input,
-      }), "utf8");
-      // Harness по-прежнему читает JSON из stdin (§7.3): конвейер cat внутри контейнера
-      // надёжнее, чем dockerode hijack-stdin на Windows.
+      // Запрос больше не пишется в workDir (он смонтирован как /code:ro — пользователь
+      // мог бы прочитать /code/request_N.json вместе со скрытыми args). JSON уходит
+      // в harness через stdin (§7.3) — heredoc с одинарно-кавыченным делимитером:
+      // тело heredoc по POSIX полностью литерально (без раскрытия $/`` и без
+      // обработки бэкслашей, в отличие от printf %s, который некоторые sh/printf
+      // ломают на `\\`). JSON.stringify всегда однострочный, поэтому совпасть
+      // со строкой-делимитером не может. Без dockerode hijack-stdin — надёжно
+      // на Windows-хосте.
       const run = await runExec(container, [
         "sh", "-c",
-        `cat /code/request_${test.n}.json | timeout -k 0.3 ${timeout} php ` +
+        `cat <<'PHPEX_REQUEST_EOF' | timeout -k 0.3 ${timeout} php ` +
           `-d disable_functions=${DISABLED} ` +
           `-d memory_limit=${memoryLimitMb}M ` +
-          `-d display_errors=stderr /runner/harness.php`,
+          `-d display_errors=stderr /runner/harness.php\n` +
+          `${JSON.stringify({
+            code_path: "/code/solution.php",
+            entrypoint: candidate.entrypoint,
+            args: test.input,
+          })}\n` +
+          `PHPEX_REQUEST_EOF\n`,
       ]);
 
       const failedMemory = run.code === 137 || /Allowed memory size/i.test(run.stderr);
@@ -248,13 +297,21 @@ export async function judge(candidate: JudgeCase): Promise<JudgeOutcome> {
 
       if (!parsed) {
         verdict = "RE";
-        message = (run.stderr || run.stdout || "harness не вернул JSON").trim().slice(0, 2000);
+        // stderr/stdout могут содержать вывод пользователя и детали скрытого теста —
+        // для закрытых тестов сообщение общее, без деталей (номер теста публичен).
+        message = test.is_open
+          ? (run.stderr || run.stdout || "harness не вернул JSON").trim().slice(0, 2000)
+          : `Тест ${test.n}: ошибка во время выполнения`;
         results.push({ ...test, status: "FAIL", ms: 0 });
         break;
       }
       if (!parsed.ok) {
         verdict = "RE";
-        message = parsed.error.slice(0, 2000);
+        // parsed.error — текст исключения, контролируемый пользователем (может
+        // включать скрытые args); для закрытых тестов он не отдаётся наружу.
+        message = test.is_open
+          ? parsed.error.slice(0, 2000)
+          : `Тест ${test.n}: ошибка во время выполнения`;
         results.push({ ...test, status: "FAIL", ms: parsed.ms });
         break;
       }
@@ -281,7 +338,7 @@ export async function judge(candidate: JudgeCase): Promise<JudgeOutcome> {
       results.push({ ...test, status: "skipped", ms: 0 });
     }
 
-    return { verdict, ms: totalMs, message, tests: results };
+    return { verdict, ms: totalMs, message, tests: results.map(toPublicResult) };
   } finally {
     if (container) await container.remove({ force: true }).catch(() => undefined);
     await fs.rm(workDir, { recursive: true, force: true }).catch(() => undefined);

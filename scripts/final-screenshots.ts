@@ -46,8 +46,8 @@ async function main() {
       (window as unknown as { monaco: { editor: { getModels: () => Array<{ setValue: (v: string) => void }> } } })
         .monaco.editor.getModels()[0].setValue(code);
     }, `<?php\nfunction ${id === 1 ? "hello(): string { return 'Hello, PHP!'; }" : id === 2 ? "add(int $a, int $b): int { return $a + $b; }" : "greet(string $n): string { return 'Привет, ' . $n . '!'; }"}`);
-    await guest.getByRole("button", { name: /Проверить/ }).click();
-    await guest.locator(".verdict-banner").filter({ hasText: "принято" }).waitFor({ timeout: 30000 });
+    await guest.getByRole("button", { name: /Отправить решение/ }).click();
+    await guest.locator(".nx-verdict").filter({ hasText: "Решение принято" }).waitFor({ timeout: 30000 });
   }
   await shot(guest, "/tasks/4", "final-09-guest-dialog.jpeg");
 

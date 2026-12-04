@@ -18,6 +18,7 @@ export function AccountMenu() {
 
   const logout = async () => {
     await fetch("/api/auth/logout", { method: "POST" });
+    window.dispatchEvent(new Event("php-ex:auth-changed"));
     window.location.href = "/";
   };
 

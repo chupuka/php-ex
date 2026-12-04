@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 /**
  * Модалка гостевого лимита. Нативный <dialog> + showModal(): браузер даёт
@@ -19,6 +20,8 @@ export function GuestLimitDialog({
   onDismiss?: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const pathname = usePathname();
+  const registerHref = `/auth/register?next=${encodeURIComponent(pathname)}`;
 
   useEffect(() => {
     const dialog = ref.current;
@@ -44,8 +47,8 @@ export function GuestLimitDialog({
           Решено {guestUsed} задачи бесплатно из {guestLimit}. Создайте аккаунт, чтобы сохранить прогресс и рейтинг.
         </p>
         <div className="auth-dialog-actions">
-          <Link className="btn btn-primary" href="/auth/register?next=">Создать аккаунт</Link>
-          <Link className="btn btn-outline" href="/auth/login">Войти</Link>
+          <Link className="btn btn-primary" href={registerHref}>Создать аккаунт</Link>
+          <Link className="btn btn-outline" href={`/auth/login?next=${encodeURIComponent(pathname)}`}>Войти</Link>
           <form method="dialog">
             <button type="submit" className="btn btn-ghost">Позже</button>
           </form>

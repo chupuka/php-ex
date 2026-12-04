@@ -32,7 +32,7 @@ async function main() {
 
     // Регистрация (клавиатура): Tab по полям, Enter на submit.
     const stamp = `${Date.now()}`.slice(-7);
-    await page.goto(`${BASE}/auth/register`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${BASE}/auth/register`, { waitUntil: "networkidle" });
     await page.locator("#nick").fill(`kb${stamp}`);
     await page.locator("#email").fill(`kb${stamp}@php-ex.local`);
     await page.locator("#password").fill("KeyboardPass123!");
@@ -45,7 +45,7 @@ async function main() {
 
     // Каталог → задача через Enter.
     await page.goto(`${BASE}/tasks`, { waitUntil: "domcontentloaded" });
-    await page.locator(".row-link").first().focus();
+    await page.locator(".nx-link").first().focus();
     check("фокус на ссылке задачи", (await active(page)).outline === "2px");
     await page.keyboard.press("Enter");
     await page.waitForFunction(() => /\/tasks\/\d+/.test(location.pathname), { timeout: 20000 });
@@ -66,23 +66,23 @@ async function main() {
     }
     await page.keyboard.press("Control+Enter");
     await page.waitForTimeout(800);
-    const banner = await page.locator(".verdict-banner").textContent();
+    const banner = await page.locator(".nx-verdict").textContent();
     check("вердикт после отправки с клавиатуры", Boolean(banner && banner.length > 10), banner?.slice(0, 60) ?? "");
 
-    // Подсказка: фокус и Enter.
-    const hint = page.locator(".hint-item .btn").first();
+    // Подсказка: фокус и Enter (Nx: nx-hint-trigger → nx-hint-confirm).
+    const hint = page.locator(".nx-hint-trigger").first();
     if (await hint.count()) {
       await hint.focus();
       check("фокус на кнопке подсказки, outline 2px", (await active(page)).outline === "2px");
       await page.keyboard.press("Enter");
       await page.waitForTimeout(250);
-      check("подсказка открыта клавиатурой", await page.locator(".hint-confirm").count() > 0);
+      check("подсказка открыта клавиатурой", await page.locator(".nx-hint-confirm").count() > 0);
     }
 
-    // Рейтинг: фокусируемый scroll-контейнер таблицы.
+    // Рейтинг: фокусируемый scroll-контейнер таблицы (Nx: nx-table-scroll).
     await page.goto(`${BASE}/rating`, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector('.table-scroll[role="region"][tabindex="0"]', { timeout: 15000 });
-    const region = page.locator('.table-scroll[role="region"][tabindex="0"]').first();
+    await page.waitForSelector('.nx-table-scroll[role="region"][tabindex="0"]', { timeout: 15000 });
+    const region = page.locator('.nx-table-scroll[role="region"][tabindex="0"]').first();
     await region.focus();
     check("фокус на scroll-контейнере таблицы", (await active(page)).outline === "2px");
 

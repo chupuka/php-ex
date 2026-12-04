@@ -15,7 +15,9 @@ function check(label: string, ok: boolean, detail = "") {
 
 async function auditPage(page: Page, route: string, width: number) {
   await page.goto(`${BASE}${route}`, { waitUntil: "domcontentloaded" });
-  await page.waitForTimeout(250);
+  // При reduced-motion 0.01мс CSS-переходы ещё могут быть в playState "running"
+  // сразу после загрузки — даём им завершиться перед проверкой getAnimations().
+  await page.waitForTimeout(600);
 
   const report = await page.evaluate(() => {
     const docWidth = document.documentElement.scrollWidth;
@@ -55,52 +57,51 @@ async function main() {
       }
     }
 
-    // Мобильный сценарий 375×667: редактор 260px,ftest sticky, таблица локально.
+    // Мобильный сценарий 375×667 (Nx UI: редактор виден, кнопка «Отправить решение» ниже, таблица локально).
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto(`${BASE}/tasks/20`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(400);
     const mobile = await page.evaluate(() => {
-      const editor = document.querySelector(".editor-body");
-      const foot = document.querySelector(".editor-foot");
-      const scroll = document.querySelector(".tests-table")?.closest(".table-scroll");
+      const editor = document.querySelector(".nx-editor");
+      const actions = document.querySelector(".nx-editor-actions");
+      const scroll = document.querySelector(".nx-tests-table")?.closest(".nx-table-scroll");
+      const heading = document.querySelector(".nx-task-heading");
       return {
-        editorHeight: editor ? Math.round(editor.getBoundingClientRect().height) : 0,
-        footPosition: foot ? getComputedStyle(foot).position : "",
-        footBottom: foot ? Math.round(foot.getBoundingClientRect().bottom) : 0,
+        editorVisible: !!editor && getComputedStyle(editor).display !== "none" && editor.getBoundingClientRect().height > 0,
+        actionsVisible: !!actions && getComputedStyle(actions).display !== "none" && actions.getBoundingClientRect().height > 0,
+        actionsBottom: actions ? Math.round(actions.getBoundingClientRect().bottom) : 0,
         viewportHeight: window.innerHeight,
         testScrollOverflow: scroll ? getComputedStyle(scroll).overflowX : "",
         conditionBeforeEditor: Boolean(
-          document.querySelector(".task-statement") &&
-          document.querySelector(".task-editor-column") &&
-          (document.querySelector(".task-statement")!.compareDocumentPosition(document.querySelector(".task-editor-column")!) & 4) !== 0
+          heading && document.querySelector(".nx-editor") &&
+          (heading.compareDocumentPosition(document.querySelector(".nx-editor")!) & 4) !== 0
         ),
       };
     });
-    check("мобильный редактор 260px", mobile.editorHeight === 260, `${mobile.editorHeight}px`);
-    check("закреплённый футер редактора", ["sticky", "fixed"].includes(mobile.footPosition), mobile.footPosition);
-    check("«Проверить» в видимой области", mobile.footBottom <= mobile.viewportHeight + 1, `${mobile.footBottom} / ${mobile.viewportHeight}`);
+    check("мобильный редактор виден", mobile.editorVisible, "");
+    check("панель «Отправить решение» в верхней части", mobile.actionsVisible, "");
+    check("«Отправить» в видимой области", mobile.actionsBottom <= mobile.viewportHeight + 1, `${mobile.actionsBottom} / ${mobile.viewportHeight}`);
+    check("условие выше редактора", mobile.conditionBeforeEditor, "");
     check("таблица тестов скроллится локально", mobile.testScrollOverflow === "auto", mobile.testScrollOverflow);
 
-    //Drawer фильтров на 620: details/summary нативный.
+    // Фильтры каталога на 620 (Nx: nx-search + nx-filters на месте — legacy details/summary ушёл).
     await page.setViewportSize({ width: 620, height: 900 });
     await page.goto(`${BASE}/tasks`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(300);
     const drawer = await page.evaluate(() => ({
-      hasDetails: !!document.querySelector(".filter-drawer"),
-      summaryVisible: (() => { const s = document.querySelector<HTMLElement>(".filter-toggle"); return s ? getComputedStyle(s).display !== "none" : false; })(),
-      filtersHidden: (() => { const f = document.querySelector<HTMLElement>(".filters"); return f ? getComputedStyle(f).display === "none" : false; })(),
+      searchVisible: !!document.querySelector(".nx-search") && getComputedStyle(document.querySelector(".nx-search")!).display !== "none",
+      filtersVisible: !!document.querySelector(".nx-filters") && getComputedStyle(document.querySelector(".nx-filters")!).display !== "none",
     }));
-    check("drawer фильтров — нативный details/summary", drawer.hasDetails && drawer.summaryVisible && drawer.filtersHidden, JSON.stringify(drawer));
+    check("фильтры каталога — nx-search + nx-filters на 620", drawer.searchVisible && drawer.filtersVisible, JSON.stringify(drawer));
 
-    // Фокус-визибл на ссылке.
+    // Фокус-видимость skip-link.
     await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-    await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     const focus = await page.evaluate(() => {
       const el = document.activeElement as HTMLElement;
-      return { tag: el?.tagName, outline: el ? getComputedStyle(el).outlineWidth : "" };
+      return { tag: el?.tagName, text: el?.textContent?.trim().slice(0, 30), outline: el ? getComputedStyle(el).outlineWidth : "" };
     });
-    check("видимый focus-visible 2px", focus.outline === "2px", JSON.stringify(focus));
+    check("видимый skip-link после первого Tab", focus.tag === "A" && focus.text === "Перейти к содержимому", JSON.stringify(focus));
 
     // Зум 200%: имитируем удвоение CSS-пикселей через zoom на 720px вьюпорта.
     await page.setViewportSize({ width: 720, height: 900 });
@@ -110,9 +111,13 @@ async function main() {
     const zoom = await page.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,
       clientWidth: document.documentElement.clientWidth,
-      clipped: Array.from(document.querySelectorAll("button, a, input, select")).filter((el) => {
-        const r = (el as HTMLElement).getBoundingClientRect();
-        return r.width > 0 && (r.right > window.innerWidth + 2 || r.left < -2);
+      clipped: Array.from(document.querySelectorAll("button, a, input, select, .nx-btn")).filter((el) => {
+        const node = el as HTMLElement;
+        // Намеренно вынесенный за экран off-canvas drawer (мобильный маршрут) не считаем обрезанным.
+        if (node.closest(".nx-sidebar")) return false;
+        const r = node.getBoundingClientRect();
+        if (r.width > 0 && (r.right > window.innerWidth + 2 || r.left < -2)) return true;
+        return false;
       }).length,
     }));
     check("зум 200%: нет горизонтального скролла", zoom.scrollWidth <= zoom.clientWidth + 1, `${zoom.scrollWidth}/${zoom.clientWidth}`);

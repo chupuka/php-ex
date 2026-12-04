@@ -1,12 +1,21 @@
-"use client";
+﻿"use client";
 
-import { Check, Clock, Cpu, Loader2, Play, RotateCcw, X, AlertTriangle, Lightbulb } from "lucide-react";
-import Link from "next/link";
+import { Check, Clock, Cpu, Loader2, Play, AlertTriangle, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CodeEditor } from "@/components/editor/code-editor";
+import { NxTaskLayout } from "@/components/nx/nx-task-layout";
 import { GuestLimitDialog } from "@/components/auth/guest-limit-dialog";
 import { sound } from "@/lib/sound";
 import { useKeyboardInset } from "@/lib/use-keyboard-inset";
+import type { PublicTest } from "@/lib/serialize-task";
+import { mockJudge, offlineSaveTask } from "@/lib/offline";
+
+export interface TaskModuleNav {
+  slug: string;
+  title: string;
+  idx: number;
+  total: number;
+  solved: number;
+}
 
 interface TaskData {
   id: number;
@@ -18,7 +27,7 @@ interface TaskData {
   signature: string;
   template: string;
   initialCode: string;
-  tests: Array<{ n: number; is_open: boolean; input: unknown[]; expected?: unknown }>;
+  tests: PublicTest[];
   limits: string;
   solved: boolean;
   authenticated: boolean;
@@ -28,12 +37,18 @@ interface TaskData {
   guestBlocked: boolean;
   rating: number;
   hints: Array<{ level: number; cost: number; purchased: boolean; text: string | null }>;
+  modules: TaskModuleNav[];
+  totalSolved: number;
+  totalTasks: number;
+  streak: number;
+  profileHref: string;
+  profileNick: string;
 }
 
 interface TestResult {
   n: number;
   is_open: boolean;
-  input: unknown[];
+  input?: unknown[];
   expected?: unknown;
   got?: unknown;
   status: "pending" | "running" | "OK" | "FAIL" | "skipped";
@@ -73,6 +88,9 @@ const VERDICT_UI: Record<string, { title: string; icon: typeof Check; tone: stri
 
 const formatValue = (value: unknown) => (value === undefined ? "—" : JSON.stringify(value));
 
+/** Конечный дедлайн REST-fallback: не крутим спиннер вечно, если SSE недоступен. */
+const POLL_DEADLINE_MS = 60_000;
+
 export function TaskWorkspace({ data }: { data: TaskData }) {
   useKeyboardInset();
   const [code, setCode] = useState(data.initialCode);
@@ -83,6 +101,8 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
   const [error, setError] = useState<string | null>(null);
   const [solutions, setSolutions] = useState<Solution[]>([]);
   const [solved, setSolved] = useState(data.solved);
+  const [totalSolved, setTotalSolved] = useState(data.totalSolved);
+  const [streak, setStreak] = useState(data.streak);
   const [rating, setRating] = useState(data.rating);
   const [hints, setHints] = useState<HintState[]>(data.hints);
   const [confirmLevel, setConfirmLevel] = useState<number | null>(null);
@@ -131,7 +151,13 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
     finishedRef.current = true;
     setRunning(false);
     lockRef.current = false;
-    if (verdict === "AC") setSolved(true);
+    if (verdict === "AC") {
+      setSolved(true);
+      if (!data.solved) {
+        setTotalSolved((current) => current + 1);
+        setStreak((current) => Math.max(1, current + 1));
+      }
+    }
     if (verdict === "AC") {
       try {
         const response = await fetch(`/api/tasks/${data.id}/solutions`);
@@ -143,16 +169,16 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
         setSolutions([]);
       }
     }
-  }, [data.id]);
+  }, [data.id, data.solved]);
 
   useEffect(() => {
     if (submissionId === null) return;
     let source: EventSource | null = null;
     let pollTimer: number | null = null;
+    let stopped = false;
 
     const apply = (payload: SubmissionPayload) => {
       setResult(payload);
-      // Звук только на экране задачи: тик по каждому новому пройденному тесту.
       for (const test of payload.tests ?? []) {
         if (test.status === "OK" && !tickedRef.current.has(test.n)) {
           tickedRef.current.add(test.n);
@@ -164,19 +190,49 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
         setRating((current) => current + payload.rating_delta!);
       }
       if (payload.status === "done") {
-        source?.close();
-        if (pollTimer) window.clearInterval(pollTimer);
+        stopped = true;
+        stopChannels();
         if (payload.verdict === "AC") sound.success();
         else if (payload.verdict === "WA" || payload.verdict === "CE") sound.failure();
         void finish(payload.verdict);
       }
     };
 
+    const stopChannels = () => {
+      source?.close();
+      source = null;
+      if (pollTimer) {
+        window.clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    };
+
+    // Терминальный сбой проверки: гасим спиннер, снимаем блокировку отправки.
+    const fail = (message: string) => {
+      if (stopped) return;
+      stopped = true;
+      stopChannels();
+      setError(message);
+      setRunning(false);
+      lockRef.current = false;
+    };
+
+    // Fallback при обрыве SSE: REST-опрос с конечным дедлайном. Один активный
+    // канал за раз — SSE закрывается до старта опроса, дублей apply не будет.
     const startPolling = () => {
-      if (pollTimer) return;
+      if (pollTimer !== null || stopped) return;
+      const deadline = Date.now() + POLL_DEADLINE_MS;
       pollTimer = window.setInterval(async () => {
+        if (Date.now() >= deadline) {
+          fail("Проверка не завершилась, обновите страницу позже");
+          return;
+        }
         try {
           const response = await fetch(`/api/submissions/${submissionId}`);
+          if (response.status === 404) {
+            fail("Отправка не найдена");
+            return;
+          }
           if (response.ok) apply((await response.json()) as SubmissionPayload);
         } catch {
           // следующий тик повторит запрос
@@ -187,14 +243,30 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
     source = new EventSource(`/api/submissions/${submissionId}/stream`);
     source.addEventListener("test_done", (event) => apply(JSON.parse((event as MessageEvent).data) as SubmissionPayload));
     source.addEventListener("verdict", (event) => apply(JSON.parse((event as MessageEvent).data) as SubmissionPayload));
+    // SSE `event: error` от сервера приходит как MessageEvent с data; родная
+    // сетевая ошибка EventSource — Event без data. Второе — повод для polling,
+    // первое — терминальный сбой, который нельзя игнорировать.
+    source.addEventListener("error", (event) => {
+      const data = (event as MessageEvent).data as string | undefined;
+      if (typeof data !== "string" || data.length === 0) return;
+      let message = "Ошибка проверки";
+      try {
+        message = (JSON.parse(data) as { message?: string }).message ?? message;
+      } catch {
+        // не-JSON — оставляем общий текст
+      }
+      fail(message);
+    });
     source.onerror = () => {
+      if (stopped) return;
       source?.close();
+      source = null;
       startPolling();
     };
 
     return () => {
-      source?.close();
-      if (pollTimer) window.clearInterval(pollTimer);
+      stopped = true;
+      stopChannels();
     };
   }, [submissionId, finish]);
 
@@ -204,18 +276,30 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
     finishedRef.current = false;
     deltaAppliedRef.current = false;
     tickedRef.current.clear();
-    sound.unlock(); // жест пользователя — единственное место создания AudioContext
+    sound.unlock();
     sound.submit();
     setRunning(true);
     setError(null);
     setResult(null);
     setSolutions([]);
     try {
-      const response = await fetch("/api/submissions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ task_id: data.id, code }),
-      });
+      let response: Response;
+      try {
+        response = await fetch("/api/submissions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ task_id: data.id, code }),
+        });
+      } catch {
+        // GitHub Pages: бэкенда нет — локальная имитация проверки.
+        const verdict = await mockJudge(code);
+        if (verdict.verdict === "AC") offlineSaveTask(data.id);
+        window.dispatchEvent(new Event("php-ex:auth-changed"));
+        await finish(verdict.verdict);
+        return;
+      }
+      const contentType = response.headers.get("content-type") ?? "";
+      if (!contentType.includes("application/json")) throw new Error("API недоступен");
       const body = (await response.json()) as { submission_id?: number; error?: { code?: string; message?: string }; guestUsed?: number };
       if (response.status === 403 && body.error?.code === "GUEST_LIMIT") {
         setGuestDialog(true);
@@ -298,7 +382,16 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
   });
 
   const verdict = result?.verdict ?? null;
+
+  // Фон мягко подстраивается под вердикт (изумруд при AC, янтарь по умолчанию).
+  useEffect(() => {
+    document.body.dataset.verdict = verdict ?? "";
+    return () => { delete document.body.dataset.verdict; };
+  }, [verdict]);
+
   const verdictUi = verdict ? VERDICT_UI[verdict] : undefined;
+  // Реальное число пройденных тестов из payload, а не хардкод.
+  const okCount = (result?.tests ?? []).filter((test) => test.status === "OK").length;
   const BannerIcon = running ? Loader2 : verdictUi?.icon ?? Play;
   const bannerTone = running ? "running" : verdictUi?.tone ?? "idle";
   const bannerTitle = running
@@ -309,7 +402,7 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
     : running
       ? `Задача ${data.id} · ${data.limits}`
       : verdict === "AC"
-        ? `6 из ${data.tests.length} тестов пройдено${
+        ? `${okCount} из ${data.tests.length} тестов пройдено${
             data.isGuest || !result?.rating_delta ? "" : ` · +${result.rating_delta} рейтинга`
           }`
         : verdict
@@ -317,166 +410,54 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
           : "Отправьте решение: Ctrl+Enter или кнопка ниже.";
 
   return (
-    <div className="container page-grid task-page" style={{ paddingBlockStart: "calc(var(--nav-h) + 24px)", paddingBlockEnd: 48 }}>
-      <div>
-        <div className="meta">
-          <Link href="/tasks" style={{ color: "var(--muted)" }}>Задачи</Link>
-          <span className="sep">/</span>
-          <span>{data.module}</span>
-          <span className="sep">/</span>
-          <span>№ {data.id}</span>
-        </div>
-        <h1 style={{ fontSize: 28, marginBlock: "10px 6px" }}>{data.title}</h1>
-        <p className="meta">сложность {data.difficulty} · решено {data.solvedPercent}% · {data.limits}</p>
-
-        <div className="task-columns">
-          <section className="task-statement" aria-label="Условие задачи">
-            <div className="panel-title">Условие</div>
-            <div className="markdown" dangerouslySetInnerHTML={{ __html: data.statementHtml }} />
-            <div className="panel-title" style={{ marginBlockStart: 18 }}>Сигнатура</div>
-            <pre className="signature mono">{data.signature}</pre>
-            <div className="panel-title" style={{ marginBlockStart: 18 }}>Открытые тесты</div>
-            <table className="task-table">
-              <caption className="sr-only">Открытые тесты с входом и ожидаемым результатом</caption>
-              <thead><tr><th scope="col">№</th><th scope="col">Вход</th><th scope="col">Ожидание</th></tr></thead>
-              <tbody>
-                {data.tests.filter((test) => test.is_open).map((test) => (
-                  <tr key={test.n}>
-                    <td className="num">{test.n}</td>
-                    <td className="mono">{formatValue(test.input)}</td>
-                    <td className="mono">{formatValue(test.expected)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="panel-title" style={{ marginBlockStart: 18 }}>Подсказки</div>
-            {data.isGuest ? (
-              <p className="meta">Подсказки доступны после входа в аккаунт.</p>
-            ) : (
-              <div className="hint-list" style={{ marginBlockStart: 8 }}>
-              {hints.map((hint) => (
-                <div className="hint-item" key={hint.level}>
-                  <button type="button" className="btn btn-outline" onClick={() => openHint(hint)} disabled={hintBusy}>
-                    <Lightbulb aria-hidden="true" />
-                    Подсказка {hint.level} · {hint.purchased ? "открыта" : `−${hint.cost}`}
-                  </button>
-                  {hint.text ? <p className="hint-text">{hint.text}</p> : null}
-                </div>
-              ))}
-              {confirmLevel !== null ? (
-                <div className="hint-confirm" role="group" aria-label="Подтверждение списания">
-                  <span>Списать {hints.find((item) => item.level === confirmLevel)?.cost} очков?</span>
-                  <button type="button" className="btn btn-primary" onClick={confirmHint} disabled={hintBusy}>Да, показать</button>
-                  <button type="button" className="btn btn-ghost" onClick={() => setConfirmLevel(null)} disabled={hintBusy}>Отмена</button>
-                </div>
-              ) : null}
-              </div>
-            )}
-            <p className="meta" style={{ marginBlockStart: 14 }}>{data.limits}</p>
-          </section>
-
-          <section className="task-editor-column" aria-label="Решение и проверка">
-            <div className="editor-shell">
-              <div className="editor-head">
-                <span className="mono">task_{data.id}.php</span>
-                <span className="meta" style={{ marginInlineStart: "auto" }}>{draftState}</span>
-              </div>
-              <div className="editor-body">
-                <CodeEditor value={code} onChange={setCode} onSubmit={submit} />
-              </div>
-              <div className="editor-foot">
-                <button type="button" className="btn btn-primary" onClick={submit} disabled={running}>
-                  {running ? <Loader2 aria-hidden="true" /> : <Play aria-hidden="true" />}
-                  {data.guestBlocked ? "Нужен аккаунт" : running ? "Проверка…" : "Проверить"}
-                </button>
-                <button type="button" className="btn btn-outline" onClick={reset}>
-                  <RotateCcw aria-hidden="true" />Сброс
-                </button>
-                <span className="rating-chip">рейтинг {rating > 0 ? `+${rating}` : rating}</span>
-                <span className="meta">Ctrl+Enter — проверить · Ctrl+M — выйти из редактора Tab-ом</span>
-              </div>
-            </div>
-
-            <div className={`verdict-banner tone-${bannerTone}`} aria-live="polite" role="status">
-              <span className="verdict-banner-icon"><BannerIcon aria-hidden="true" /></span>
-              <div>
-                <strong>{bannerTitle}{verdict ? ` · ${verdict}` : ""}</strong>
-                <span>{bannerText}</span>
-              </div>
-            </div>
-
-            <div className="table-panel" style={{ marginBlockStart: 12 }}>
-              <div className="table-scroll" role="region" aria-label="Результаты тестов" tabIndex={0}>
-                <table className="task-table tests-table">
-                  <caption className="sr-only">Результаты тестов</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">№</th><th scope="col">Вход</th><th scope="col">Ожидание</th>
-                      <th scope="col">Получено</th><th scope="col">Статус</th><th scope="col">мс</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row) => {
-                      const hidden = !row.is_open && verdict !== "AC";
-                      const showDiff = row.status === "FAIL" && row.is_open;
-                      return (
-                        <tr key={row.n}>
-                          <td className="num">{row.n}</td>
-                          <td className="mono">{formatValue(row.input)}</td>
-                          <td className={`mono ${showDiff ? "diff-expected" : ""}`}>
-                            {hidden ? "•••" : formatValue(row.expected)}
-                          </td>
-                          <td className={`mono ${showDiff ? "diff-got" : ""}`}>
-                            {hidden ? "•••" : formatValue(row.got)}
-                          </td>
-                          <td>
-                            <span className={`test-status status-${row.status.toLowerCase()}`}>
-                              {row.status === "pending" ? "ожидает" : row.status === "running" ? "выполняется" : row.status === "skipped" ? "пропущен" : row.status === "OK" ? "OK" : "FAIL"}
-                            </span>
-                          </td>
-                          <td className="num">{row.ms ?? "—"}</td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {verdict === "AC" ? (
-              <section className="solutions-block" aria-label="Решения сообщества">
-                <div className="panel-title" style={{ marginBlockStart: 20 }}>Решения</div>
-                {solutions.length === 0 ? <p className="meta">Загрузка эталонов…</p> : solutions.map((solution) => (
-                  <article className="solution-item" key={solution.title}>
-                    <h3 style={{ fontSize: 14 }}>{solution.title}</h3>
-                    <p className="meta">{solution.note}</p>
-                    <pre className="signature mono">{solution.code}</pre>
-                  </article>
-                ))}
-              </section>
-            ) : null}
-          </section>
-        </div>
-      </div>
-
-      <aside aria-label="Сводка по задаче">
-        <div className="card card-pad">
-          <div className="sidebar-title">Прогресс</div>
-          <ul className="sidebar-list">
-            <li><span>Задача</span><span>{data.id} / 40</span></li>
-            <li><span>Модуль</span><span>{data.module}</span></li>
-            <li><span>Решили</span><span>{data.solvedPercent}%</span></li>
-            <li><span>Статус</span><span>{solved ? "решена" : "не решена"}</span></li>
-          </ul>
-        </div>
-      </aside>
-
+    <>
+      <NxTaskLayout
+        id={data.id}
+        title={data.title}
+        module={data.module}
+        difficulty={data.difficulty}
+        solvedPercent={data.solvedPercent}
+        statementHtml={data.statementHtml}
+        signature={data.signature}
+        limits={data.limits}
+        code={code}
+        onCode={setCode}
+        modules={data.modules}
+        totalSolved={totalSolved}
+        totalTasks={data.totalTasks}
+        streak={streak}
+        profileHref={data.profileHref}
+        profileNick={data.profileNick}
+        guest={data.isGuest}
+        draftState={draftState}
+        running={running}
+        verdict={verdict}
+        bannerTitle={bannerTitle}
+        bannerText={bannerText}
+        BannerIcon={BannerIcon}
+        bannerTone={bannerTone}
+        error={error}
+        onReset={reset}
+        onSubmit={submit}
+        guestBlocked={data.guestBlocked}
+        hints={hints}
+        confirmLevel={confirmLevel}
+        hintBusy={hintBusy}
+        onOpenHint={openHint}
+        onConfirmHint={() => void confirmHint()}
+        onCancelHint={() => setConfirmLevel(null)}
+        tests={rows}
+        solutions={solutions}
+        rating={rating}
+        solved={solved}
+        formatValue={formatValue}
+      />
       <GuestLimitDialog
         open={guestDialog}
         guestUsed={data.guestUsed}
         guestLimit={data.guestLimit}
         onDismiss={() => setGuestDialog(false)}
       />
-    </div>
+    </>
   );
 }

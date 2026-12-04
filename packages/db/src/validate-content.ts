@@ -1,11 +1,14 @@
 /** Проверка author-контента без БД — можно гнать в CI до поднимания инфраструктуры. */
 import { TASKS_0 } from "../prisma/seed/tasks-0";
 import { TASKS_1 } from "../prisma/seed/tasks-1";
+import { TASKS_2 } from "../prisma/seed/tasks-2";
+import { TASKS_3 } from "../prisma/seed/tasks-3";
+import { TASKS_4 } from "../prisma/seed/tasks-4";
 
-const tasks = [...TASKS_0, ...TASKS_1];
+const tasks = [...TASKS_0, ...TASKS_1, ...TASKS_2, ...TASKS_3, ...TASKS_4];
 const problems: string[] = [];
 
-if (tasks.length !== 40) problems.push(`expected 40 tasks, got ${tasks.length}`);
+if (tasks.length !== 100) problems.push(`expected 100 tasks, got ${tasks.length}`);
 
 for (const task of tasks) {
   if (task.tests.length !== 6) problems.push(`task ${task.id}: ${task.tests.length} tests`);
@@ -18,7 +21,7 @@ for (const task of tasks) {
     problems.push(`task ${task.id}: solution without PHP tag`);
   }
   const ids = new Set(tasks.map((item) => item.id));
-  if (ids.size !== 40) problems.push("duplicate task ids");
+  if (ids.size !== 100) problems.push("duplicate task ids");
 }
 
 if (problems.length) {

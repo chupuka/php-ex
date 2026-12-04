@@ -67,7 +67,7 @@ function sumEven(array $nums): int {
   check(" while(true) → TLE", infinite.verdict === "TLE", `${infinite.verdict}: ${infinite.message}`);
 
   if (process.argv.includes("--all")) {
-    for (let id = 1; id <= 40; id++) {
+    for (let id = 1; id <= 100; id++) {
       const current = await loadTask(id);
       for (const solution of current.solutions) {
         const outcome = await judge(toCase(current, solution.code));

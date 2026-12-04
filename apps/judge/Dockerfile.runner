@@ -1,9 +1,11 @@
-FROM php:8.5-cli-alpine
+﻿FROM php:8.6-cli-alpine
 
-# mbstring — задача 27; pdo_sqlite — фикстура PDO для задачи 40.
+# mbstring — задачи 26/27/30; pdo_sqlite — фикстура PDO для задачи 40.
+# ВАЖНО (PHP 8.6 / Alpine 3.24): НЕ удаляем oniguruma-dev после сборки —
+# oniguruma-dev тянет runtime-пакет oniguruma (libonig.so.5), который нужен для загрузки mbstring.
+# `apk del oniguruma-dev` убирает libonig.so.5 → "Unable to load dynamic library 'mbstring'".
 RUN apk add --no-cache oniguruma-dev sqlite-dev \
- && docker-php-ext-install -j"$(nproc)" mbstring pdo_sqlite \
- && apk del oniguruma-dev sqlite-dev
+  && docker-php-ext-install -j"$(nproc)" mbstring pdo_sqlite
 
 COPY harness.php /runner/harness.php
 

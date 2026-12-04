@@ -34,6 +34,19 @@ services:
       MP_SMTP_AUTH_ACCEPT_ANY: 1
       MP_SMTP_AUTH_ALLOW_INSECURE: 1
 
+  # Одноразовый сервис-заглушка: нужен только чтобы compose собрал образ runner-а
+  # php-ex-runner:8.6 ДО старта web/worker (иначе первый запрос песочницы упирался
+  # бы в on-demand `docker build` ~1-2 минуты или "spawn docker ENOENT").
+  # Контейнер запускается как `true` и сразу завершается (exit 0). Перезапускать
+  # его вручную не нужно; образ можно собрать и отдельно: docker compose build runner-image.
+  runner-image:
+    build:
+      context: ./apps/judge
+      dockerfile: Dockerfile.runner
+    image: php-ex-runner:8.6
+    entrypoint: ["true"]
+    restart: "no"
+
   web:
     build:
       context: .
@@ -47,19 +60,43 @@ services:
       GITHUB_ID: ${GITHUB_ID:-}
       GITHUB_SECRET: ${GITHUB_SECRET:-}
       ENABLE_DEV_LOGIN: ${ENABLE_DEV_LOGIN:-0}
-      SMTP_HOST: ${SMTP_HOST:-mailpit}
-      SMTP_PORT: ${SMTP_PORT:-1025}
+      # Аудит-2 (MEDIUM): для compose — отдельные переменные, чтобы .env
+      # (SMTP_HOST=127.0.0.1, SMTP_PORT=11025 — для хост-разработки) не ломал сеть web→mailpit.
+      SMTP_HOST: ${SMTP_HOST_COMPOSE:-mailpit}
+      SMTP_PORT: ${SMTP_PORT_COMPOSE:-1025}
       MAIL_FROM: ${MAIL_FROM:-noreply@php-ex.local}
+      # Sandbox (apps/web/lib/sandbox.ts): образ runner-а и якорь корня проекта
+      # (без PROJECT_ROOT корень ищется подъёмом от cwd/import.meta.url по маркеру
+      # apps/judge/seccomp.json — в compose и так найдётся, переменная для явности).
+      JUDGE_IMAGE: php-ex-runner:8.6
+      PROJECT_ROOT: /app
+      # Временный корень песочницы: /app/.sandbox-tmp лежит под bind-ом .:/app, поэтому
+      # один и тот же каталог виден и в web, и на хосте. SANDBOX_HOST_TMP_DIR — хост-путь:
+      # sibling-контейнер создаётся через host-daemon и bind-источник интерпретируется НА
+      # ХОСТЕ, где контейнерный путь (тем более /tmp внутри web) не существует — sibling
+      # получал пустой /code → «Could not open input file: /code/sandbox.php».
+      # COMPOSE_PROJECT_DIR compose v5 в интерполяцию не отдаёт — fallback на
+      # композ-инжектируемый PWD (корректен при запуске compose из корня репозитория).
+      SANDBOX_TMP_DIR: /app/.sandbox-tmp
+      SANDBOX_HOST_TMP_DIR: ${COMPOSE_PROJECT_DIR:-${PWD}}/.sandbox-tmp
     ports:
       - "3000:3000"
     volumes:
       - .:/app
       - /app/node_modules
+      # Аудит-2 (HIGH): sandbox в web требует Docker daemon → монтируем сокет хоста.
+      # SECURITY TRADEOFF: сокет = полный контроль над host-daemon (root-эквивалент);
+      # допустимо ТОЛЬКО в локальном dev-compose. В проде judge должен жить отдельным
+      # сервисом/хостом, а web — без доступа к daemon (см. комментарий в Dockerfile).
+      # Хардening самих контейнеров песочницы не ослаблен (см. apps/web/lib/sandbox.ts).
+      - /var/run/docker.sock:/var/run/docker.sock
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+      runner-image:
+        condition: service_completed_successfully
 
   worker:
     build:
@@ -69,15 +106,32 @@ services:
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-php_ex}:${POSTGRES_PASSWORD:-php_ex_dev}@postgres:5432/${POSTGRES_DB:-php_ex}?schema=public
       REDIS_URL: redis://redis:6379
-      JUDGE_IMAGE: php-ex-runner:8.5
-      JUDGE_WORKDIR: /tmp/php-ex-runs
+      JUDGE_IMAGE: php-ex-runner:8.6
+      # judge (apps/judge/src/runner.ts) создаёт рабочие каталоги в общем bind-е
+      # (схема и комментарий — в web): JUDGE_WORKDIR — путь внутри worker,
+      # JUDGE_HOST_WORKDIR — тот же каталог глазами хоста, он идёт в bind-источник
+      # sibling-контейнера (/code:ro). Прежнее /tmp/php-ex-runs существовало только
+      # внутри worker и на хосте → sibling видел пустой /code
+      # («Could not open input file: /code/solution.php»).
+      JUDGE_WORKDIR: /app/.judge-tmp
+      JUDGE_HOST_WORKDIR: ${COMPOSE_PROJECT_DIR:-${PWD}}/.judge-tmp
+      # Песочница теории (runner.runSandbox) — те же имена env, что в web.
+      SANDBOX_TMP_DIR: /app/.sandbox-tmp
+      SANDBOX_HOST_TMP_DIR: ${COMPOSE_PROJECT_DIR:-${PWD}}/.sandbox-tmp
     volumes:
+      # Общие каталоги песочницы/judge: у worker нет bind-а .:/app (в отличие от web),
+      # поэтому монтируем их явно; compose создаёт отсутствующие каталоги на хосте.
+      # Содержимое синхронизируется через хост-путь из JUDGE_HOST_WORKDIR/SANDBOX_HOST_TMP_DIR.
+      - ./.judge-tmp:/app/.judge-tmp
+      - ./.sandbox-tmp:/app/.sandbox-tmp
       - /var/run/docker.sock:/var/run/docker.sock
     depends_on:
       postgres:
         condition: service_healthy
       redis:
         condition: service_healthy
+      runner-image:
+        condition: service_completed_successfully
 
 volumes:
   pgdata:

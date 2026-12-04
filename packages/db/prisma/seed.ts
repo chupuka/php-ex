@@ -5,18 +5,22 @@ import { PrismaClient } from "../src/index";
 import { SEED_MODULES, type SeedTask } from "./seed/types";
 import { TASKS_0 } from "./seed/tasks-0";
 import { TASKS_1 } from "./seed/tasks-1";
+import { TASKS_2 } from "./seed/tasks-2";
+import { TASKS_3 } from "./seed/tasks-3";
+import { TASKS_4 } from "./seed/tasks-4";
 import { THEORY_SCREENS, theorySketch } from "./seed/theory";
+import { THEORY_MORE } from "./seed/theory-more";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 config({ path: path.resolve(here, "../../../.env") });
 
 const prisma = new PrismaClient();
-const ALL_TASKS: SeedTask[] = [...TASKS_0, ...TASKS_1];
+const ALL_TASKS: SeedTask[] = [...TASKS_0, ...TASKS_1, ...TASKS_2, ...TASKS_3, ...TASKS_4];
 
 function validate(tasks: SeedTask[]): void {
-  if (tasks.length !== 40) throw new Error(`expected 40 tasks, got ${tasks.length}`);
+  if (tasks.length !== 100) throw new Error(`expected 100 tasks, got ${tasks.length}`);
   const ids = tasks.map((task) => task.id);
-  for (let id = 1; id <= 40; id++) {
+  for (let id = 1; id <= 100; id++) {
     if (!ids.includes(id)) throw new Error(`missing task id ${id}`);
   }
   for (const task of tasks) {
@@ -111,7 +115,7 @@ async function main() {
     });
   }
 
-  for (const screen of THEORY_SCREENS) {
+  for (const screen of [...THEORY_SCREENS, ...THEORY_MORE]) {
     const moduleId = moduleBySlug.get(screen.module);
     if (!moduleId) throw new Error(`unknown theory module ${screen.module}`);
     const bodyMd = `${screen.body}\n\n${screen.points.map((point) => `- ${point}`).join("\n")}`;

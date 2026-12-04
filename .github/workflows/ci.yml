@@ -53,7 +53,7 @@ jobs:
       - run: npm ci
       - run: npx prisma generate --schema packages/db/prisma/schema.prisma
       - run: npm run content:check
-      - run: docker build -f apps/judge/Dockerfile.runner -t php-ex-runner:8.5 apps/judge
+      - run: docker build -f apps/judge/Dockerfile.runner -t php-ex-runner:8.6 apps/judge
       - run: npx prisma migrate deploy --schema packages/db/prisma/schema.prisma
       - run: npm run seed
       - run: npm run judge:test:all
@@ -100,7 +100,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx prisma generate --schema packages/db/prisma/schema.prisma
-      - run: docker build -f apps/judge/Dockerfile.runner -t php-ex-runner:8.5 apps/judge
+      - run: docker build -f apps/judge/Dockerfile.runner -t php-ex-runner:8.6 apps/judge
       - run: npx prisma migrate deploy --schema packages/db/prisma/schema.prisma
       - run: npm run seed
       - run: npm run build

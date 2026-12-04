@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   references:
-    name: 120 эталонов + content + digest php:8.5
+    name: 300 эталонов + content + digest php:8.6
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -45,8 +45,8 @@ jobs:
       - run: npm run content:check
       - name: Build runner and pin upstream digest
         run: |
-          docker build -f apps/judge/Dockerfile.runner -t php-ex-runner:8.5 apps/judge
-          docker buildx imagetools inspect php:8.5-cli-alpine --format '{{json .Manifest.Digest}}' > php85-digest.txt || echo "unavailable" > php85-digest.txt
+          docker build -f apps/judge/Dockerfile.runner -t php-ex-runner:8.6 apps/judge
+          docker buildx imagetools inspect php:8.6-cli-alpine --format '{{json .Manifest.Digest}}' > php86-digest.txt || echo "unavailable" > php86-digest.txt
           cat php85-digest.txt
       - run: npx prisma migrate deploy --schema packages/db/prisma/schema.prisma
       - run: npm run seed
@@ -77,6 +77,6 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               title: `Nightly red: deploy blocked (${new Date().toISOString().slice(0,10)})`,
-              body: '120 эталонов PHP 8.5 или content:check упали. Деплой заблокирован до зелёного повторного прогона. См. артефакт nightly-gate.',
+              body: '300 эталонов PHP 8.6 или content:check упали. Деплой заблокирован до зелёного повторного прогона. См. артефакт nightly-gate.',
               labels: ['ci', 'deploy-blocked'],
             });

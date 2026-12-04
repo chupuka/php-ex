@@ -13,6 +13,16 @@ interface Props {
   resetToken?: string;
 }
 
+/** Возврат только на локальный путь — защита от open redirect через ?next= (WHATWG URL-нормализация). */
+function safeNext(value: string | null): string {
+  if (!value) return "/track";
+  try {
+    return new URL(value, window.location.origin).origin === window.location.origin ? value : "/track";
+  } catch {
+    return "/track";
+  }
+}
+
 /** Формы auth: labels + aria-describedby для ошибок, 'aria-invalid' после ввода. */
 export function AuthForm({ mode, resetToken }: Props) {
   const router = useRouter();
@@ -23,6 +33,20 @@ export function AuthForm({ mode, resetToken }: Props) {
   const [formError, setFormError] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  /** Статический экспорт: ?token= доступен только в браузере. */
+  const [urlToken, setUrlToken] = useState("");
+  /** ?link=1 — подтверждение привязки GitHub после входа (читаем в клиенте, только UI-статус). */
+  const [linkIntent, setLinkIntent] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setUrlToken(new URLSearchParams(window.location.search).get("token") ?? "");
+    }
+  }, []);
+
+  useEffect(() => {
+    setLinkIntent(Boolean(new URLSearchParams(window.location.search).get("link")));
+  }, []);
 
   const validate = () => {
     const next: Record<string, string> = {};
@@ -42,8 +66,8 @@ export function AuthForm({ mode, resetToken }: Props) {
     return Object.keys(next).length === 0;
   };
 
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const submit = async (event?: React.SyntheticEvent) => {
+    event?.preventDefault();
     setFormError("");
     setNotice("");
     if (!validate()) return;
@@ -59,7 +83,7 @@ export function AuthForm({ mode, resetToken }: Props) {
         mode === "login" ? { email, password }
         : mode === "register" ? { nick, email, password }
         : mode === "forgot" ? { email }
-        : { token: resetToken, password };
+        : { token: resetToken || urlToken, password };
       const response = await fetch(endpoints[mode], {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -71,7 +95,23 @@ export function AuthForm({ mode, resetToken }: Props) {
         return;
       }
       if (mode === "login" || mode === "register") {
-        router.push("/track");
+        window.dispatchEvent(new Event("php-ex:auth-changed"));
+        const search = new URLSearchParams(window.location.search);
+        // Потребитель привязки вызывается только после успешной аутентификации:
+        // сервер заново проверит пароль и подписанное приглашение из cookie.
+        if (mode === "login" && linkIntent) {
+          const linkResponse = await fetch("/api/auth/link", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password }),
+          });
+          const linkBody = (await linkResponse.json().catch(() => null)) as { error?: { message?: string } } | null;
+          if (!linkResponse.ok) {
+            setFormError(linkBody?.error?.message ?? "Не удалось привязать GitHub. Войдите через GitHub заново.");
+            return;
+          }
+        }
+        router.push(safeNext(search.get("next")));
         router.refresh();
       } else if (mode === "forgot") {
         setNotice(body.message ?? "Если аккаунт существует, письмо отправлено");
@@ -94,7 +134,7 @@ export function AuthForm({ mode, resetToken }: Props) {
 
   return (
     <div className="auth-shell">
-      <form className="auth-form card card-pad" onSubmit={submit} noValidate aria-labelledby="auth-title">
+      <form className="auth-form sheet" onSubmit={(event) => void submit(event)} noValidate aria-labelledby="auth-title">
         <h1 id="auth-title" className="auth-title">{titles[mode]}</h1>
 
         {mode === "register" ? (
@@ -141,6 +181,11 @@ export function AuthForm({ mode, resetToken }: Props) {
           </div>
         ) : null}
 
+        {mode === "login" && linkIntent ? (
+          <p className="form-notice" role="status">
+            Подтверждение привязки GitHub: после входа аккаунт будет привязан к вашему профилю.
+          </p>
+        ) : null}
         {formError ? <p className="form-error" role="alert">{formError}</p> : null}
         {notice ? <p className="form-notice" role="status">{notice}</p> : null}
 

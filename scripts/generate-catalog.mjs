@@ -1,0 +1,66 @@
+/**
+ * Один раз: снять снимок справочных данных БД в static/catalog.generated.json.
+ * Запуск: node scripts/generate-catalog.mjs
+ *
+ * Снимок содержит ТОЛЬКО общедоступные справочные данные (задачи/модули/теория).
+ * Прогресс пользователей намеренно НЕ попадает в статику.
+ */
+import { mkdir, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+
+/** psql → массив строк, разделитель колонок — \u001f. */
+function psql(sql) {
+  const out = execFileSync(
+    "docker",
+    ["exec", "php-ex-postgres-1", "psql", "-U", "php_ex", "-d", "php_ex", "-t", "-A", "-F", "\u001f", "-c", sql],
+    { encoding: "utf8", maxBuffer: 10_000_000 },
+  );
+  return out.trim().split("\n").filter(Boolean).map((line) => line.split("\u001f"));
+}
+
+/** Короткое однострочное описание: до первой точки, но не обрезая `0..20` и т.п. */
+function shortDescription(text) {
+  const flat = text.replace(/\s+/g, " ").trim();
+  let depth = 0;
+  for (let i = 0; i < flat.length; i += 1) {
+    const ch = flat[i];
+    if (ch === "`") depth = 1 - depth;
+    if (ch === "." && depth === 0) return flat.slice(0, i + 1);
+  }
+  return flat.length > 96 ? `${flat.slice(0, 96).trimEnd()}…` : flat;
+}
+
+const tasks = psql(`
+  select t.id, t.title, t.difficulty, m.slug, t.statement_md, t.started_count, t.solved_count
+  from tasks t join modules m on m.id = t.module_id
+  order by t.id
+`).map(([id, title, difficulty, module, statement, startedCount, solvedCount]) => ({
+  id: Number(id),
+  title,
+  module,
+  difficulty: Number(difficulty),
+  description: shortDescription(statement),
+  startedCount: Number(startedCount),
+  solvedCount: Number(solvedCount),
+}));
+
+const modules = psql(`
+  select m.slug, m.title,
+         coalesce((select json_agg(json_build_object('id', s.id, 'idx', s.idx, 'title', s.title, 'bodyMd', s.body_md, 'exampleCode', s.example_code) order by s.idx) from theory_screens s where s.module_id = m.id), '[]'::json)
+  from modules m order by m.ord
+`).map(([slug, title, theory]) => ({ slug, title, theory: JSON.parse(theory) }));
+
+// Демо-лидеры для статического режима: реальные ники из БД, без выдумывания.
+const leaders = psql(`
+  select u.nick, u.rating,
+         (select count(*) from task_progress p where p.user_id = u.id and p.status = 'solved') as solved
+  from users u
+  where u.is_guest = false and u.nick not like 'guest%'
+  order by u.rating desc limit 5
+`).map(([nick, rating, solved]) => ({ nick, rating: Number(rating), solved: Number(solved) }));
+
+const payload = { generatedAt: new Date().toISOString(), version: 1, tasks, modules, leaders };
+const target = new URL("../apps/web/app/static/catalog.generated.json", import.meta.url);
+await mkdir(new URL("./", target), { recursive: true });
+await writeFile(target, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+console.log(`Static catalog snapshot: ${tasks.length} tasks, ${modules.length} modules → ${target.pathname}`);

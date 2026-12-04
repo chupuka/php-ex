@@ -20,9 +20,10 @@ test("гость: 3 AC без рейтинга → 4-я модалка → ре�
   for (const taskId of [1, 2, 3]) {
     await page.goto(`/tasks/${taskId}`);
     await setEditor(page, SOLUTIONS[taskId]);
-    await page.getByRole("button", { name: /Проверить/ }).click();
-    await expect(page.locator(".verdict-banner")).toContainText("Решение принято", { timeout: 30_000 });
-    await expect(page.locator(".verdict-banner")).not.toContainText("+");
+    await page.getByRole("button", { name: /Отправить решение/ }).click();
+    await expect(page.locator(".nx-verdict")).toContainText("Решение принято", { timeout: 30_000 });
+    // Гость: вердикт виден, но нет "+" рядом (нет рейтинга).
+    await expect(page.locator(".nx-legal")).toContainText("Войди, чтобы сохранить прогресс");
   }
 
   // 4-я задача: модалка нативного dialog (может открыться сразу при загрузке).
@@ -33,7 +34,7 @@ test("гость: 3 AC без рейтинга → 4-я модалка → ре�
     await expect(dialog).toBeHidden();
   }
   await setEditor(page, SOLUTIONS[4]);
-  await page.getByRole("button", { name: /Проверить|Нужен аккаунт/ }).click();
+  await page.getByRole("button", { name: /Отправить решение|Нужен аккаунт/ }).click();
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText("Создайте аккаунт, чтобы сохранить прогресс и рейтинг");
   // «Позже» не снимает блок.
@@ -50,10 +51,12 @@ test("гость: 3 AC без рейтинга → 4-я модалка → ре�
   await page.locator("#password").fill("E2eStrongPass123!");
   await page.locator('button[type="submit"]').click();
   await expect(page).toHaveURL(/\/track$/);
-  await expect(page.locator(".sidebar-list")).toContainText("+30");
+  // Перенесённые AC — +30 в рейтинге (Nx: строка «Рейтинг» в сайдбаре /track).
+  const trackRating = page.locator(".nx-aside-rule").filter({ hasText: "Рейтинг" });
+  await expect(trackRating).toContainText("+30");
 
   await page.goto("/rating");
-  await expect(page.locator("tr.me-row")).toContainText("+30");
+  await expect(page.locator("tr.nx-me")).toContainText("+30");
 
   // Повторный login не дублирует очки.
   const email = `guest${stamp}@php-ex.local`;
@@ -62,6 +65,7 @@ test("гость: 3 AC без рейтинга → 4-я модалка → ре�
   await page.locator("#password").fill("E2eStrongPass123!");
   await page.locator('button[type="submit"]').click();
   await expect(page).toHaveURL(/\/track$/);
-  await expect(page.locator(".sidebar-list")).toContainText("+30");
-  await expect(page.locator(".sidebar-list")).not.toContainText("+60");
+  const trackRatingAfterLogin = page.locator(".nx-aside-rule").filter({ hasText: "Рейтинг" });
+  await expect(trackRatingAfterLogin).toContainText("+30");
+  await expect(trackRatingAfterLogin).not.toContainText("+60");
 });

@@ -1,6 +1,6 @@
 # PHP-EX — блок обучения PHP в портале CodeEx
 
-Реализация PRD `PRD_PHP-EX_Bortnikov_v1.0.md` с патчем визуала v1.1. Стек: Next.js 15, Prisma/PostgreSQL, Redis/BullMQ, Docker-раннер PHP 8.5.
+Реализация PRD `PRD_PHP-EX_Bortnikov_v1.0.md` с патчем визуала v1.1. Стек: Next.js 15, Prisma/PostgreSQL, Redis/BullMQ, Docker-раннер PHP 8.6.
 
 ## Быстрый старт
 
@@ -21,7 +21,7 @@ npm run dev          # отдельный терминал
 
 ```
 Браузер (Next.js 15, React 19) → API (Zod + Origin-check + cookie/argon2id)
-  → PostgreSQL/Prisma → Redis/BullMQ → judge worker → Docker php-ex-runner:8.5
+  → PostgreSQL/Prisma → Redis/BullMQ → judge worker → Docker php-ex-runner:8.6
   → вердикт (SSE + polling) → UI + rating_event + стрик UTC
 ```
 
@@ -30,13 +30,13 @@ npm run dev          # отдельный терминал
 ## CI/CD
 
 - `ci.yml` (push/PR): `tsc --noEmit`, `content:check`, `build`, `judge:test:all`, все smoke/a11y-скрипты, Playwright e2e (retry 0); runner собирается в CI, сервисы postgres/redis/mailpit; артефакты screenshots/playwright-report.
-- `nightly.yml` (cron `17 3 * * *` + dispatch): `content:check` + 120 эталонов, digest `php:8.5-cli-alpine`; падение создаёт issue `deploy-blocked` и блокирует деплой.
+- `nightly.yml` (cron `17 3 * * *` + dispatch): `content:check` + 300 эталонов, digest `php:8.6-cli-alpine`; падение создаёт issue `deploy-blocked` и блокирует деплой.
 
 ## E2E и контент
 
 `npx playwright test --reporter=list` — 7 сценариев (§15, гость, подсказка, черновик, CE/TLE, теория, мобильный 375×667), retry 0, реальный judge. Эталоны для e2e — `e2e/fixtures.ts` (API решений открывается только после AC). `oauth-smoke` запускать после e2e: он поднимает `next dev` и перезаписывает `.next`.
 
-40 задач / 240 тестов / 80 подсказок / 120 эталонов; 8 модулей; 48 экранов теории. PHP 8.5.12: `clone($obj, ['prop' => value])` работает в методе readonly-класса (задача 33); из глобальной области — `Cannot modify protected(set) readonly property ... from global scope`. Pipe `|>` доступен (M3).
+100 задач / 600 тестов / 200 подсказок / 300 эталонов; 8 модулей; 100 экранов теории. PHP 8.6.0: `clamp` (M3), `Time\Duration` (M6), `Direction` (M6), readonly-defaults (M6), pack/unpack (M7); `clone($obj, ['prop' => value])` работает в методе readonly-класса (задача 33); из глобальной области — `Cannot modify protected(set) readonly property ... from global scope`. Pipe `|>` доступен (M3).
 
 ## Визуал v1.1 и тач-цели
 
@@ -49,15 +49,15 @@ npm run dev          # отдельный терминал
 ## Проверки:
 
 ```sh
-npm run content:check        # 40 задач × 6 тестов × 2 подсказки × 3 эталона
+npm run content:check        # 100 задач × 6 тестов × 2 подсказки × 3 эталона
 npm run judge:test           # смоуки: AC / WA / CE / RE / TLE
-npx tsx apps/judge/src/selftest.ts --all  # все 120 эталонов → AC
+npx tsx apps/judge/src/selftest.ts --all  # все 300 эталонов → AC
 npx tsx scripts/api-smoke.ts       # POST → verdict → рейтинг (11 проверок)
 npx tsx scripts/rating-smoke.ts    # рейтинг, «уже решено», строка «вы» вне топ-50
 npx tsx scripts/hints-smoke.ts     # подсказки, минусы, double-click
 npx tsx scripts/streak-smoke.ts    # стрик с подменой дат
 npx tsx scripts/catalog-smoke.ts   # фильтры, сортировка, статусы, solved_percent
-npx tsx scripts/theory-smoke.ts    # 48 примеров теории → exit 0 и непустой stdout
+npx tsx scripts/theory-smoke.ts    # 100 примеров теории → exit 0 и непустой stdout
 npx tsx scripts/sandbox-smoke.ts   # CE и TLE через /api/sandbox
 npm run sound:test                 # звуковой менеджер: 7 проверок (unit)
 npm run track:smoke                # карта модулей, статусы, сайдбар, лендинг (14 проверок)
@@ -73,11 +73,11 @@ npm run contrast:report            # контраст токенов ≥4.5:1 (�
 
 ## Теория
 
-8 модулей × 6 экранов = 48 экранов в `theory_screens`; прогресс — в `theory_progress`. `/learn/[module]` сохраняет просмотр через 1 с или по кнопке «Далее». `/api/sandbox` запускает пример в том же контейнере, что и judge (default seccomp, `network=none`, `read-only`, tmpfs, 128 МБ, 2 с, user 65534), без тестов и рейтинга; вывод ограничен 16 КБ, лимит 20 запусков/мин. `PaperSketch` грузит rough.js через lazy import; при недоступности библиотеки остаётся статичный SVG (`?no_rough=1` — тестовый переключатель fallback).
+8 модулей: 100 экранов теории (M0 — 11, M1/M2/M3/M4/M5 — по 12, M6 — 16, M7 — 13) в `theory_screens`; прогресс — в `theory_progress`. `/learn/[module]` сохраняет просмотр через 1 с или по кнопке «Далее». `/api/sandbox` запускает пример в том же контейнере, что и judge (default seccomp, `network=none`, `read-only`, tmpfs, 128 МБ, 2 с, user 65534), без тестов и рейтинга; вывод ограничен 16 КБ, лимит 20 запусков/мин. `PaperSketch` грузит rough.js через lazy import; при недоступности библиотеки остаётся статичный SVG (`?no_rough=1` — тестовый переключатель fallback).
 
 ## Карта модулей и лендинг
 
-`/track` — навигация и прогресс, не жёсткий гейт: все задачи доступны, иконка lock означает «не пройден», а не запрет. Статусы модулей из `task_progress`: `solved` (все задачи с AC), `current` (первый модуль с нерешёнными задачами), `ahead` (остальные); подсветка текущего статичная, без пульсации. Сайдбар: решено N/40, рейтинг, стрик (lucide flame), место в `/rating`. Лендинг: hero — таблица задач, топ-5 рейтинга из БД, блок «Как это работает» из трёх шагов; CTA ведут в `/tasks/20` и `/track`. Расчёт рейтинта вынесен в `lib/ranking.ts` и используется `/api/rating`, `/track` и лендингом.
+`/track` — навигация и прогресс, не жёсткий гейт: все задачи доступны, иконка lock означает «не пройден», а не запрет. Статусы модулей из `task_progress`: `solved` (все задачи с AC), `current` (первый модуль с нерешёнными задачами), `ahead` (остальные); подсветка текущего статичная, без пульсации. Сайдбар: решено N/100, рейтинг, стрик (lucide flame), место в `/rating`. Лендинг: hero — таблица задач, топ-5 рейтинга из БД, блок «Как это работает» из трёх шагов; CTA ведут в `/tasks/20` и `/track`. Расчёт рейтинта вынесен в `lib/ranking.ts` и используется `/api/rating`, `/track` и лендингом.
 
 ## Аккаунты и гостевой режим (FR-7)
 
@@ -120,4 +120,4 @@ GET  /api/submissions/:id/stream   # SSE: test_done, verdict; в payload ест�
 
 Базовый seccomp-профиль взят из `moby/profiles` (`seccomp/default.json`, upstream-источник дефолтного профиля Docker): `defaultAction: SCMP_ACT_ERRNO` с allowlist разрешённых syscall. Локальный файл `apps/judge/seccomp.json` — копия этого профиля, без самописного deny-list. Дополнительные ограничения контейнера заданы в `runner.ts`: `network=none`, `read-only`, tmpfs 32 МБ, 128 МБ памяти, 0.5 CPU, 64 PID, `cap-drop=ALL`, `no-new-privileges`.
 
-Проверено на `php:8.5-cli-alpine` (PHP 8.5.12): pipe-оператор `|>` работает; `clone with` работает в синтаксисе `clone($obj, ['prop' => value])` внутри метода readonly-класса (эталон задачи 33). Попытка изменить readonly-свойство из глобальной области даёт ошибку `Cannot modify protected(set) readonly property ... from global scope` — это семантика readonly, а не отсутствие фичи.
+Проверено на `php:8.6-cli-alpine` (PHP 8.6.0): pipe-оператор `|>` работает; `clone with` работает в синтаксисе `clone($obj, ['prop' => value])` внутри метода readonly-класса (эталон задачи 33). Попытка изменить readonly-свойство из глобальной области даёт ошибку `Cannot modify protected(set) readonly property ... from global scope` — это семантика readonly, а не отсутствие фичи.

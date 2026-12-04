@@ -1,6 +1,7 @@
 import { prisma } from "@php-ex/db";
 import { NextResponse } from "next/server";
 import { getActor } from "@/lib/guest";
+import { sanitizeTestResultsForClient } from "@/lib/serialize-task";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     ms: submission.ms,
     rating_delta: submission.ratingDelta,
     msg: submission.message,
-    tests: submission.testResultsJson ?? [],
+    // Скрытые тесты: без `input`/`expected`/`got` для клиента.
+    tests: sanitizeTestResultsForClient(submission.testResultsJson ?? []),
   });
 }

@@ -1,0 +1,199 @@
+/* ============================================================
+   mesh-glass.css — «живой» фон и стеклянные поверхности.
+   Подключается в layout.tsx ПОСЛЕ всех прочих стилей.
+   Токены --ht-* и --bg-canvas/--surface-* НЕ переопределяются:
+   они заданы в app-shell.css / home-tui.css и читаются старыми стилями.
+
+   Производительность: один-единственный blur(60px) на фоновом слое,
+   анимация только transform/opacity (композитор), backdrop-filter только
+   на трёх элементах, без анимации layout-свойств.
+   ============================================================ */
+
+/* --- Живой многоцветный mesh-фон -------------------------------
+   body остаётся глубоким графитом (--bg-canvas), чтобы не было flash
+   до отрисовки слоя. Слой — один fixed pseudo-элемент с radial-
+   градиентами indigo/violet/amber поверх графита. --mesh-extra
+   добавляет verifying-оттенок по data-verdict. */
+body {
+  --mesh-extra: none;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+
+  background-color: transparent;
+  background-image:
+    var(--mesh-extra),
+    radial-gradient(60% 55% at 18% 22%, rgb(33 26 74 / .55), transparent 70%),
+    radial-gradient(55% 50% at 82% 16%, rgb(58 36 86 / .42), transparent 72%),
+    radial-gradient(50% 45% at 70% 82%, rgb(122 74 20 / .30), transparent 72%),
+    radial-gradient(45% 40% at 12% 88%, rgb(33 26 74 / .32), transparent 72%),
+    radial-gradient(40% 40% at 50% 50%, rgb(58 36 86 / .18), transparent 70%);
+
+  opacity: .82;
+  filter: blur(48px);
+  contain: strict;
+  will-change: transform;
+  animation: mesh-drift 28s ease-in-out infinite;
+}
+
+/* Слой фона Above body background, но под содержимым страницы.
+   НЕ трогаем .nx-topbar/.magic-sidebar — у них своё position. */
+#content, .nx-global-foot, .magic-cmd-dock { position: relative; z-index: 1; }
+
+/* На страницах с плотными панелями фон должен просвечивать мягким
+   тёплым янтарно-графитовым переливом, а не быть плоским. */
+body:has(.nx-track-page) .nx-root,
+body:has(.nx-learn-page) .nx-root,
+body:has(.nx-rating-page) .nx-root,
+body:has(.nx-track-page) .nx-page,
+body:has(.nx-learn-page) .nx-page,
+body:has(.nx-rating-page) .nx-page {
+  background:
+    radial-gradient(60% 45% at 12% 8%, rgb(122 74 20 / .14), transparent 70%),
+    radial-gradient(55% 50% at 88% 92%, rgb(58 36 86 / .16), transparent 72%),
+    transparent;
+}
+body:has(.nx-track-page) .nx-paper,
+body:has(.nx-learn-page) .nx-paper,
+body:has(.nx-rating-page) .nx-paper {
+  background:
+    linear-gradient(rgb(255 255 255 / .045), rgb(255 255 255 / .02)),
+    rgb(23 23 26 / .52);
+}
+
+@keyframes mesh-drift {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(2%, -1.5%, 0) scale(1.06); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* --- Тон вердикта: один слой, без вложенных body --------------- */
+body[data-verdict="AC"] {
+  --mesh-extra: radial-gradient(55% 50% at 50% 40%, rgb(86 217 163 / .18), transparent 70%);
+}
+body[data-verdict="AC"]::before {
+  filter: blur(60px) hue-rotate(-18deg) saturate(1.25);
+}
+body[data-verdict="WA"] {
+  --mesh-extra: radial-gradient(55% 50% at 50% 40%, rgb(250 88 106 / .14), transparent 70%);
+}
+body[data-verdict="WA"]::before,
+body[data-verdict="RE"]::before {
+  filter: blur(60px) hue-rotate(10deg) saturate(1.12);
+}
+body[data-verdict="RE"] {
+  --mesh-extra: radial-gradient(55% 50% at 50% 40%, rgb(250 88 106 / .10), transparent 70%);
+}
+
+/* --- Стеклянные поверхности на «живых» тёмных страницах -------
+   Опак-фолбэк --glass-base остаётся непрозрачным графитом, чтобы
+   вычисленный backgroundColor панелей оставался rgb(23,23,26)
+   (контракт e2e: panelBg isGraphite). Иллюзия стекла даётся
+   слоем полупрозрачных градиентов + 1px светлой границы. */
+body:has(.home-tui),
+body:has(.nx-page),
+body:has(.tui-tasks),
+body:has(.tui-task) {
+  --glass-base: #17171A;
+  --glass-sheen: linear-gradient(rgb(255 255 255 / .04), rgb(255 255 255 / .02));
+  --glass-edge: 1px solid rgb(255 255 255 / .08);
+}
+
+body:has(.home-tui) .home-tui__block,
+body:has(.home-tui) .home-tui__hero,
+body:has(.home-tui) .home-tui__stats,
+body:has(.home-tui) .home-tui__progress,
+body:has(.home-tui) .home-tui__leaders,
+body:has(.home-tui) .home-tui__modulecard,
+body:has(.nx-page) .nx-paper,
+body:has(.nx-page) .nx-card,
+body:has(.nx-page) .nx-aside-card,
+body:has(.nx-page) .nx-lesson-card,
+body:has(.nx-page) .nx-editor,
+body:has(.nx-page) .nx-tests-card,
+body:has(.nx-page) .nx-settings-pop,
+body:has(.nx-page) .magic-cmd,
+body:has(.nx-page) .magic-heat,
+body:has(.tui-tasks) .nx-paper,
+body:has(.tui-tasks) .nx-card,
+body:has(.tui-tasks) .magic-heat,
+body:has(.tui-task) .nx-paper,
+body:has(.tui-task) .nx-card,
+body:has(.tui-task) .nx-aside-card,
+body:has(.tui-task) .nx-lesson-card,
+body:has(.tui-task) .nx-editor,
+body:has(.tui-task) .nx-tests-card,
+body:has(.tui-task) .nx-settings-pop,
+body:has(.tui-task) .magic-heat {
+  background: var(--glass-sheen), var(--glass-base);
+  border: var(--glass-edge);
+  border-radius: 16px;
+  /* inset-блик из --block-shadow сохраняется в унаследованном box-shadow. */
+}
+
+/* Плотные строки/кнопки остаются 14px — не разрушаем сетку. */
+body:has(.home-tui) .home-tui__modulecard,
+body:has(.tui-task) .nx-editor,
+body:has(.tui-task) .nx-tests-card {
+  border-radius: 14px;
+}
+
+/* --- Единственные три backdrop-filter на странице --------------
+   Hero — самый крупный «стеклянный» блок; диалог в top-layer;
+   topbar уже имеет blur в home-tui.css — здесь его НЕ трогаем. */
+@supports ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) {
+  /* Hero сохраняет янтарный catch-light поверх стекла. */
+  body:has(.home-tui) .home-tui__hero {
+    background:
+      radial-gradient(120% 140% at 0% 0%, var(--accent-glow, rgb(255 166 61 / .22)), transparent 60%),
+      radial-gradient(90% 120% at 100% 100%, rgb(255 166 61 / .10), transparent 60%),
+      rgb(30 30 34 / .72);
+  }
+  /* dialog.magic-cmd — ребёнок body, поэтому селектор глобальный. */
+  dialog.magic-cmd {
+    background: var(--glass-sheen), rgb(23 23 26 / .82);
+  }
+  body:has(.home-tui) .home-tui__hero,
+  dialog.magic-cmd {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+}
+
+/* --- Читаемость: текст не бледнеет, строки таблицы — графитовые */
+body:has(.home-tui) .home-tui__table-wrap,
+body:has(.tui-tasks) .home-tui__table-wrap {
+  background: rgb(23 23 26 / .35);
+}
+body:has(.home-tui) .home-tui__table tbody tr:hover,
+body:has(.tui-tasks) .home-tui__table tbody tr:hover {
+  background: rgb(255 255 255 / .04);
+}
+
+/* --- Мобильный: меньше blur и прозрачности ради производительности */
+@media (max-width: 620px) {
+  body::before {
+    filter: blur(36px);
+    opacity: .4;
+  }
+  body[data-verdict="AC"]::before {
+    filter: blur(36px) hue-rotate(-18deg) saturate(1.25);
+  }
+  body[data-verdict="WA"]::before,
+  body[data-verdict="RE"]::before {
+    filter: blur(36px) hue-rotate(10deg) saturate(1.12);
+  }
+}
+
+/* --- Уважение prefers-reduced-motion: статика, без анимации ------ */
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+    transform: none;
+  }
+}

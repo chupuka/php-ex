@@ -1,5 +1,6 @@
 node_modules/
 .next/
+apps/web/out/
 dist/
 build/
 .env
@@ -12,4 +13,8 @@ coverage/
 .playwright/
 test-results/
 playwright-report/
+*.tsbuildinfo
 prisma/*.db
+# Общие tmp-корни песочницы/judge (compose создаёт их рядом с репо; runtime-артефакты)
+.judge-tmp/
+.sandbox-tmp/

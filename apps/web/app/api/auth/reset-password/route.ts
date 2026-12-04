@@ -19,9 +19,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: { code: "INVALID_TOKEN", message: "Ссылка недействительна или истекла" } }, { status: 400 });
   }
 
+  // AUTH-01: определяем пользователя по токену, чтобы в транзакции
+  // инвалидировать все его сессии (и только его).
+  const user = await prisma.user.findUnique({ where: { email: found.identifier }, select: { id: true } });
+  if (!user) {
+    return NextResponse.json({ error: { code: "INVALID_TOKEN", message: "Ссылка недействительна или истекла" } }, { status: 400 });
+  }
+
   const passwordHash = await hashPassword(parsed.data.password);
   await prisma.$transaction([
-    prisma.user.update({ where: { email: found.identifier }, data: { passwordHash } }),
+    prisma.user.update({ where: { id: user.id }, data: { passwordHash } }),
+    prisma.session.deleteMany({ where: { userId: user.id } }),
     prisma.verificationToken.delete({ where: { identifier_token: { identifier: found.identifier, token: found.token } } }),
   ]);
   return NextResponse.json({ ok: true });

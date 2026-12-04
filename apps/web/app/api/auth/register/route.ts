@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cookies } from "next/headers";
 import { prisma } from "@php-ex/db";
 import { NextResponse } from "next/server";
@@ -5,7 +6,13 @@ import { z } from "zod";
 import { hashPassword, createSession, sessionCookieMaxAge, GUEST_COOKIE } from "@/lib/auth-core";
 import { registerSchema, toPublicUser } from "@/lib/auth-validation";
 import { forbidden, originAllowed } from "@/lib/csrf";
+import { allow } from "@/lib/rate-limit";
 import { migrateGuest } from "@/lib/guest-migration";
+
+function clientIpHash(request: Request): string {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  return createHash("sha256").update(ip).digest("hex");
+}
 
 export async function POST(request: Request) {
   if (!originAllowed(request)) return forbidden();
@@ -17,6 +24,12 @@ export async function POST(request: Request) {
     );
   }
   const { nick, email, password } = parsed.data;
+
+  // Аудит-2 (HIGH): нет rate-limit на регистрацию — ограничиваем IP.
+  const registerLimit = Number(process.env.REGISTER_RATE_LIMIT ?? 5);
+  if (!(await allow("register", `ip:${clientIpHash(request)}`, registerLimit))) {
+    return NextResponse.json({ error: { code: "RATE_LIMIT", message: "Слишком много регистраций" } }, { status: 429 });
+  }
 
   const exists = await prisma.user.findFirst({ where: { OR: [{ email }, { nick }] }, select: { id: true } });
   if (exists) {

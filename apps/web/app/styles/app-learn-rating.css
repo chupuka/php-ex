@@ -1,0 +1,730 @@
+/* php-ex — /learn/[module] и /rating в living-dark graphite+amber.
+   Только переопределения: DOM, классы и e2e-селекторы не меняются.
+   Палитка берётся из токенов app-shell.css (body:has(.nx-page)), не переопределяется. */
+
+/* ── Шапка: зеркало home-tui.css:49-76, но только для theory/rating,
+   чтобы не конфликтовать с правилами .tui-tasks другого воркера. ── */
+body:has(.nx-learn-page) .nx-topbar,
+body:has(.nx-rating-page) .nx-topbar {
+  background: rgb(23 23 26 / .96);
+  border-bottom-color: var(--hairline);
+  color: var(--ink);
+}
+@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  body:has(.nx-learn-page) .nx-topbar,
+  body:has(.nx-rating-page) .nx-topbar {
+    background: rgb(23 23 26 / .72);
+    -webkit-backdrop-filter: blur(16px) saturate(220%);
+    backdrop-filter: blur(16px) saturate(220%);
+  }
+}
+body:has(.nx-learn-page) .nx-brand-name span,
+body:has(.nx-rating-page) .nx-brand-name span { color: var(--accent); }
+body:has(.nx-learn-page) .nx-nav a,
+body:has(.nx-rating-page) .nx-nav a {
+  color: var(--ink-2);
+  font-family: var(--mono-font);
+  font-size: 11px;
+  letter-spacing: .04em;
+}
+body:has(.nx-learn-page) .nx-nav a:hover,
+body:has(.nx-rating-page) .nx-nav a:hover { color: var(--ink); }
+body:has(.nx-learn-page) .nx-nav a[aria-current="page"],
+body:has(.nx-rating-page) .nx-nav a[aria-current="page"] {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+body:has(.nx-learn-page) .nx-brand-divider,
+body:has(.nx-rating-page) .nx-brand-divider { background: var(--hairline); }
+body:has(.nx-learn-page) .nx-streak,
+body:has(.nx-learn-page) .nx-chip,
+body:has(.nx-rating-page) .nx-streak,
+body:has(.nx-rating-page) .nx-chip { color: var(--ink-2); }
+body:has(.nx-learn-page) .nx-streak strong,
+body:has(.nx-rating-page) .nx-streak strong { color: var(--ink); }
+body:has(.nx-learn-page) .nx-user,
+body:has(.nx-rating-page) .nx-user { border-left-color: var(--hairline); }
+body:has(.nx-learn-page) .nx-logout,
+body:has(.nx-rating-page) .nx-logout { color: var(--ink-3); transition: color .15s ease; }
+body:has(.nx-learn-page) .nx-logout:hover,
+body:has(.nx-rating-page) .nx-logout:hover { color: var(--ink); }
+body:has(.nx-learn-page) .nx-avatar,
+body:has(.nx-rating-page) .nx-avatar { background: var(--accent); color: var(--on-accent); }
+body:has(.nx-learn-page) .nx-menu-btn,
+body:has(.nx-rating-page) .nx-menu-btn { color: var(--ink); }
+body:has(.nx-learn-page) .nx-mobile-nav,
+body:has(.nx-rating-page) .nx-mobile-nav {
+  background: var(--surface-1);
+  border-bottom-color: var(--hairline);
+}
+body:has(.nx-learn-page) .nx-mobile-nav a,
+body:has(.nx-rating-page) .nx-mobile-nav a { color: var(--ink-2); transition: color .15s ease; }
+body:has(.nx-learn-page) .nx-mobile-nav a[aria-current="page"],
+body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+
+/* ── Общая база страниц ── */
+.nx-learn-page,
+.nx-rating-page {
+  color-scheme: dark;
+  color: var(--ink);
+  background: var(--bg-canvas);
+  font-family: var(--body-font);
+  min-width: 0;
+  max-width: 100%;
+}
+.nx-learn-page .nx-page-head,
+.nx-rating-page .nx-page-head { margin-bottom: 20px; }
+.nx-learn-page .nx-page-kicker,
+.nx-rating-page .nx-page-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  border: 1px solid var(--accent-edge);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--accent);
+  font: 600 10px/1.3 var(--mono-font);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.nx-learn-page .nx-page-kicker::before,
+.nx-rating-page .nx-page-kicker::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.nx-learn-page .nx-page-title,
+.nx-rating-page .nx-page-title {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font: 800 clamp(28px, 4vw, 40px)/1.06 var(--display);
+  letter-spacing: -.02em;
+  max-width: 24ch;
+}
+.nx-learn-page .nx-page-lede,
+.nx-rating-page .nx-page-lede {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 62ch;
+}
+.nx-learn-page .nx-paper,
+.nx-rating-page .nx-paper {
+  min-width: 0;
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  box-shadow: var(--block-shadow);
+}
+.nx-learn-page .nx-paper::after,
+.nx-rating-page .nx-paper::after { display: none; }
+
+/* Фокус только внутри этих страниц — акцентный, 2px, внутрь. */
+.nx-learn-page :focus-visible,
+.nx-rating-page :focus-visible,
+.nx-learn-page .nx-table-scroll:focus-visible,
+.nx-rating-page .nx-table-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.nx-learn-page ::selection,
+.nx-rating-page ::selection { background: var(--accent-glow); color: var(--ink); }
+.nx-learn-page a,
+.nx-rating-page a { text-decoration: none; }
+
+/* ── /learn: настоящая двухколоночная сетка на существующих обёртках ── */
+.nx-learn-page .nx-paper {
+  display: grid;
+  grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+  gap: 22px;
+  padding: 22px 24px 24px;
+}
+.nx-learn-page .nx-screens {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  position: sticky;
+  top: 20px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.nx-learn-page .nx-screen-dot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font: 500 12px/1.3 var(--mono-font);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.nx-learn-page .nx-screen-dot:hover {
+  border-color: var(--accent-edge);
+  color: var(--accent-hi);
+}
+.nx-learn-page .nx-screen-dot.active {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  color: var(--accent-hi);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.nx-learn-page .nx-screen-dot.done {
+  border-color: rgb(86 217 163 / .35);
+  color: var(--success);
+}
+.nx-learn-page .nx-screen-num {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  background: var(--surface-1);
+  color: inherit;
+  font: 600 11px/1 var(--mono-font);
+}
+.nx-learn-page .nx-screen-label {
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nx-learn-page .nx-screen-dot.active .nx-screen-num {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.nx-learn-page .nx-theory-body {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.65;
+  max-width: 72ch;
+}
+.nx-learn-page .nx-theory-body h1,
+.nx-learn-page .nx-theory-body h2 {
+  margin: 0 0 10px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+.nx-learn-page .nx-theory-body h1 { font-size: 24px; }
+.nx-learn-page .nx-theory-body h2 { font-size: 18px; margin-top: 18px; }
+.nx-learn-page .nx-theory-body h3 {
+  margin: 16px 0 6px;
+  color: var(--ink);
+  font: 700 15px/1.3 var(--body-font);
+}
+.nx-learn-page .nx-theory-body p { margin: 8px 0; }
+.nx-learn-page .nx-theory-body ul,
+.nx-learn-page .nx-theory-body ol { padding-left: 22px; margin: 8px 0; }
+.nx-learn-page .nx-theory-body li { margin: 4px 0; }
+.nx-learn-page .nx-theory-body a { color: var(--accent); }
+.nx-learn-page .nx-theory-body a:hover { color: var(--accent-hi); }
+.nx-learn-page .nx-theory-body strong { color: var(--ink); }
+.nx-learn-page .nx-theory-body blockquote {
+  margin: 14px 0;
+  padding: 8px 14px;
+  border-left: 2px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.nx-learn-page .nx-theory-body code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--surface-3);
+  color: var(--accent-hi);
+  font: 400 12px/1.6 var(--mono-font);
+  font-variant-numeric: tabular-nums;
+}
+.nx-learn-page .nx-theory-body pre {
+  margin: 12px 0;
+  padding: 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--accent-hi);
+  font: 400 12px/1.65 var(--mono-font);
+  overflow-x: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.nx-learn-page .nx-theory-body pre code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--accent-hi);
+  font: inherit;
+}
+/* Подсветка PHP-ключевых слов, если markdown разметил их classes. */
+.nx-learn-page .nx-theory-body .token.keyword,
+.nx-learn-page .nx-theory-body .k,
+.nx-learn-page .nx-theory-body .php-keyword { color: var(--accent-hi); font-weight: 600; }
+.nx-learn-page .nx-theory-body .token.string,
+.nx-learn-page .nx-theory-body .s { color: var(--success); }
+.nx-learn-page .nx-theory-body .token.comment,
+.nx-learn-page .nx-theory-body .c { color: var(--ink-3); font-style: italic; }
+.nx-learn-page .nx-theory-body .token.number,
+.nx-learn-page .nx-theory-body .n { color: var(--accent); }
+
+/* Редактор примера — тёмная код-панель. */
+.nx-learn-page .nx-theory-editor {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--surface-2);
+  box-shadow: var(--block-shadow);
+  overflow: hidden;
+}
+.nx-learn-page .nx-theory-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface-3);
+}
+.nx-learn-page .nx-theory-name {
+  color: var(--ink);
+  font: 600 11px/1.4 var(--mono-font);
+  overflow-wrap: anywhere;
+}
+.nx-learn-page .nx-theory-tools,
+.nx-learn-page .nx-theory-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-3);
+  font: 400 11px/1.4 var(--mono-font);
+}
+.nx-learn-page .nx-mono { font-family: var(--mono-font); }
+.nx-learn-page .nx-theory-status { color: var(--ink-2); }
+.nx-learn-page .nx-theory-code { background: var(--surface-2); position: relative; }
+/* Редактируемый практический шаг: зачёт только после AC. */
+.nx-learn-page .nx-theory-input {
+  display: block;
+  width: 100%;
+  min-height: 170px;
+  max-height: 340px;
+  resize: vertical;
+  padding: 16px 18px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 13px/1.6 var(--mono-font);
+  font-variant-numeric: tabular-nums;
+  tab-size: 2;
+  white-space: pre;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--ink-3) var(--surface-2);
+}
+.nx-learn-page .nx-theory-input:focus-visible { outline: 2px solid var(--accent, #FFA63D); outline-offset: -2px; }
+.nx-learn-page .nx-theory-verdict-ac { color: var(--success, #56D9A3); }
+.nx-learn-page .nx-theory-verdict-wa,
+.nx-learn-page .nx-theory-verdict-re { color: var(--danger, #FA586A); }
+.nx-learn-page .nx-out-expected { color: var(--ink-2); }
+.nx-learn-page .nx-theory-code pre {
+  margin: 0;
+  padding: 16px 18px;
+  color: var(--ink);
+  font: 400 13px/1.6 var(--mono-font);
+  font-variant-numeric: tabular-nums;
+  tab-size: 2;
+  white-space: pre;
+  max-height: 340px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--ink-3) var(--surface-2);
+}
+.nx-learn-page .nx-theory-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-top: 1px solid var(--hairline);
+  background: var(--surface-3);
+}
+.nx-learn-page .nx-theory-output {
+  padding: 12px 16px;
+  border-top: 1px solid var(--hairline);
+  border-radius: 0 0 10px 10px;
+  background: var(--surface-3);
+}
+.nx-learn-page .nx-theory-output-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-2);
+  font: 600 11px/1.4 var(--mono-font);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.nx-learn-page .nx-theory-out-label { color: var(--accent); }
+.nx-learn-page .nx-theory-output pre {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-1);
+  color: var(--ink);
+  font: 400 12px/1.6 var(--mono-font);
+  overflow-x: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.nx-learn-page .nx-theory-output .nx-out-err {
+  margin-top: 8px;
+  color: var(--danger);
+  border: 1px solid rgb(250 88 106 / .3);
+}
+.nx-learn-page .nx-theory-foot {
+  grid-column: 2;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  min-width: 0;
+}
+.nx-learn-page .nx-theory-foot .nx-btn-primary { margin-left: auto; }
+.nx-learn-page .nx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--surface-3);
+  color: var(--ink);
+  font: 600 13px/1 var(--body-font);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.nx-learn-page .nx-btn:hover { border-color: var(--accent-edge); color: var(--accent-hi); }
+.nx-learn-page .nx-btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.nx-learn-page .nx-btn-primary:hover {
+  border-color: var(--accent-hi);
+  background: var(--accent-hi);
+  color: var(--on-accent);
+}
+.nx-learn-page .nx-btn-secondary { background: var(--surface-2); color: var(--ink-2); }
+.nx-learn-page .nx-btn:disabled { opacity: .45; cursor: not-allowed; }
+.nx-learn-page .nx-btn svg { width: 15px; height: 15px; flex: 0 0 auto; }
+
+/* ── /rating: основная колонка + сайдбар ── */
+.nx-rating-page .nx-page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.nx-rating-page .nx-page-grid > .nx-paper { padding: 20px; }
+.nx-rating-page .nx-paper-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.nx-rating-page .nx-paper-head h2 {
+  margin: 0;
+  color: var(--ink);
+  font: 600 15px/1.3 var(--body-font);
+  letter-spacing: -.01em;
+}
+.nx-rating-page .nx-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.nx-rating-page .nx-tab {
+  padding: 7px 12px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 500 11px/1.3 var(--mono-font);
+  cursor: pointer;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+}
+.nx-rating-page .nx-tab:hover { color: var(--ink); }
+.nx-rating-page .nx-tab.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+.nx-rating-page .nx-tab.active::after { display: none; }
+.nx-rating-page .nx-empty {
+  gap: 12px;
+  padding: 48px 16px;
+  color: var(--ink-2);
+  font-size: 13px;
+  text-align: center;
+}
+.nx-rating-page .nx-empty p { margin: 0; }
+.nx-rating-page .nx-empty .nx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: 600 13px/1 var(--body-font);
+  cursor: pointer;
+}
+.nx-rating-page .nx-empty .nx-btn:hover { background: var(--accent-hi); border-color: var(--accent-hi); }
+.nx-rating-page .nx-table-scroll {
+  min-width: 0;
+  max-inline-size: 100%;
+  margin-top: 0;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface-2);
+  overflow-x: auto;
+  container-type: inline-size;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--ink-3) var(--surface-2);
+}
+.nx-rating-page .nx-rating-table {
+  width: 100%;
+  min-width: 560px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+.nx-rating-page .nx-rating-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--surface-2);
+}
+.nx-rating-page .nx-rating-table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink-3);
+  font: 400 11px/1.4 var(--mono-font);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+}
+.nx-rating-page .nx-rating-table th.nx-th-sm { text-align: center; }
+.nx-rating-page .nx-rating-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink-2);
+}
+.nx-rating-page .nx-rating-table tbody tr:last-child td { border-bottom: 0; }
+.nx-rating-page .nx-rating-table tbody tr { transition: background-color .15s ease; }
+.nx-rating-page .nx-rating-table tbody tr:hover { background: rgb(255 255 255 / .03); }
+.nx-rating-page .nx-rating-table .nx-num {
+  font-family: var(--mono-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nx-rating-page .nx-rating-table .nx-nick-cell {
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.nx-rating-page .nx-rating-table .nx-of { color: var(--ink-3); font-weight: 400; }
+.nx-rating-page .nx-rating-table .nx-date-cell { color: var(--ink-3); font-size: 11px; }
+.nx-rating-page .nx-place {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font: 600 12px/1 var(--mono-font);
+  font-variant-numeric: tabular-nums;
+}
+.nx-rating-page .nx-place.p1 {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  color: var(--accent-hi);
+}
+.nx-rating-page .nx-place.p2 {
+  border-color: var(--accent-edge);
+  background: rgb(255 198 107 / .08);
+  color: var(--accent);
+}
+.nx-rating-page .nx-place.p3 {
+  border-color: var(--accent-edge);
+  background: rgb(255 198 107 / .05);
+  color: var(--ink);
+}
+.nx-rating-page .nx-rating-val {
+  font-family: var(--mono-font);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.nx-rating-page .nx-rating-val.pos { color: var(--success); }
+.nx-rating-page .nx-rating-val.neg { color: var(--danger); }
+.nx-rating-page .nx-me-tag {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 3px 6px;
+  border: 1px solid var(--accent-edge);
+  border-radius: 6px;
+  background: var(--accent-glow);
+  color: var(--accent-hi);
+  font: 700 9px/1 var(--mono-font);
+  vertical-align: middle;
+}
+/* Своя строка подсвечена акцентом: фон + левая акцентная полоса. */
+.nx-rating-page .nx-rating-table tbody tr.nx-me {
+  background: rgb(255 166 61 / .08);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.nx-rating-page .nx-rating-table tbody tr.nx-me:hover { background: rgb(255 166 61 / .12); }
+.nx-rating-page .nx-rating-table tbody tr.nx-me td { color: var(--ink); font-weight: 600; }
+.nx-rating-page .nx-rating-table tbody tr.nx-me .nx-num { color: var(--accent-hi); }
+
+/* Сайдбар «Правила». */
+.nx-rating-page .nx-aside-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--surface-1);
+  box-shadow: var(--block-shadow);
+}
+.nx-rating-page .nx-aside-card h2 {
+  margin: 0 0 14px;
+  color: var(--ink);
+  font: 700 15px/1.3 var(--display);
+}
+.nx-rating-page .nx-aside-rule {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+.nx-rating-page .nx-aside-rule:last-child { border-bottom: 0; }
+.nx-rating-page .nx-aside-rule b {
+  color: var(--ink);
+  font: 600 13px/1.4 var(--mono-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nx-rating-page .nx-aside-rule.neg b { color: var(--danger); }
+/* Убираем нативную «бумажную» подложку .nx-card из nx.css. */
+.nx-rating-page .nx-aside-card.nx-card {
+  border-color: var(--hairline);
+  background: var(--surface-1);
+  box-shadow: var(--block-shadow);
+}
+
+/* ── Адаптив ── */
+@media (max-width: 900px) {
+  .nx-learn-page .nx-paper { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .nx-learn-page .nx-screens {
+    grid-column: 1;
+    grid-row: auto;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+  .nx-learn-page .nx-screen-dot { width: auto; min-width: 44px; max-width: 100%; }
+  .nx-learn-page .nx-screen-dot .nx-screen-label { max-width: 22ch; }
+  .nx-learn-page .nx-theory-body,
+  .nx-learn-page .nx-theory-editor,
+  .nx-learn-page .nx-theory-foot { grid-column: 1; grid-row: auto; }
+  .nx-learn-page .nx-theory-foot .nx-btn-primary { margin-left: 0; }
+}
+@media (max-width: 760px) {
+  .nx-rating-page .nx-page-grid { grid-template-columns: minmax(0, 1fr); }
+  .nx-rating-page .nx-aside-card { position: static; }
+  /* Данные в td не дублируем через ::before: в DOM нет data-label.
+     Оставляем горизонтальный скролл — aria-регион остаётся доступным. */
+  .nx-rating-page .nx-rating-table { min-width: 520px; }
+}
+@media (max-width: 620px) {
+  .nx-learn-page .nx-paper { padding: 16px 14px 18px; }
+  .nx-learn-page .nx-page-title,
+  .nx-rating-page .nx-page-title { font-size: 28px; }
+  .nx-rating-page .nx-page-grid > .nx-paper { padding: 16px 14px; }
+  .nx-rating-page .nx-paper-head { align-items: flex-start; }
+  .nx-rating-page .nx-tabs { width: 100%; }
+  .nx-rating-page .nx-tab { flex: 1 1 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-learn-page *,
+  .nx-learn-page *::before,
+  .nx-learn-page *::after,
+  .nx-rating-page *,
+  .nx-rating-page *::before,
+  .nx-rating-page *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

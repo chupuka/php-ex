@@ -17,7 +17,7 @@ content-check:
 	npm run content:check
 
 judge-image:
-	docker build -f apps/judge/Dockerfile.runner -t php-ex-runner:8.5 apps/judge
+	docker build -f apps/judge/Dockerfile.runner -t php-ex-runner:8.6 apps/judge
 
 judge-test:
 	npm run judge:test

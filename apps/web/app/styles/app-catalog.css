@@ -1,0 +1,722 @@
+/* php-ex — /tasks и /track под living-dark graphite+amber (как лендинг).
+   Только переопределения CSS: все .nx-* классы и DOM остаются нетронутыми.
+   Токены --ht-* и глобальные токены не переопределяются — читаем --bg-canvas,
+   --surface-*, --hairline, --ink*, --accent*, --success, --display, --mono-font и т.д.
+   Селекторы с body:has(...) имеют запас specificity над tui-tasks.css и nx.css. */
+
+/* ── База страниц ─────────────────────────────────────────────── */
+body:has(.tui-tasks) .tui-tasks,
+body:has(.tui-tasks) .nx-root,
+body:has(.nx-track-page) .nx-root {
+  color-scheme: dark;
+  background: var(--bg-canvas);
+  color: var(--ink);
+  font-family: var(--body-font);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body:has(.tui-tasks) .nx-root ::selection,
+body:has(.nx-track-page) .nx-root ::selection { background: var(--accent-glow); color: var(--ink); }
+
+body:has(.tui-tasks) .nx-page,
+body:has(.nx-track-page) .nx-page {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+  padding: 24px 24px 56px;
+  color: var(--ink);
+  min-width: 0;
+}
+
+/* ── Шапка: зеркало home-tui.css (49-76) для всех nx-страниц ─── */
+body:has(.tui-tasks) .nx-topbar,
+body:has(.nx-page) .nx-topbar {
+  background: rgb(23 23 26 / .96);
+  border-bottom-color: var(--hairline);
+  color: var(--ink);
+}
+@supports ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  body:has(.tui-tasks) .nx-topbar,
+  body:has(.nx-page) .nx-topbar {
+    background: rgb(23 23 26 / .72);
+    -webkit-backdrop-filter: blur(16px) saturate(220%);
+    backdrop-filter: blur(16px) saturate(220%);
+  }
+}
+body:has(.tui-tasks) .nx-brand-name span,
+body:has(.nx-page) .nx-brand-name span { color: var(--accent); }
+body:has(.tui-tasks) .nx-nav a,
+body:has(.nx-page) .nx-nav a {
+  color: var(--ink-2);
+  font-family: var(--mono-font);
+  font-size: 11px;
+  letter-spacing: .04em;
+}
+body:has(.tui-tasks) .nx-nav a:hover,
+body:has(.nx-page) .nx-nav a:hover { color: var(--ink); }
+body:has(.tui-tasks) .nx-nav a[aria-current="page"],
+body:has(.nx-page) .nx-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+body:has(.tui-tasks) .nx-brand-divider,
+body:has(.nx-page) .nx-brand-divider { background: var(--hairline); }
+body:has(.tui-tasks) .nx-streak,
+body:has(.tui-tasks) .nx-chip,
+body:has(.nx-page) .nx-streak,
+body:has(.nx-page) .nx-chip { color: var(--ink-2); }
+body:has(.tui-tasks) .nx-streak strong,
+body:has(.nx-page) .nx-streak strong { color: var(--ink); }
+body:has(.tui-tasks) .nx-user,
+body:has(.nx-page) .nx-user { border-left-color: var(--hairline); }
+body:has(.tui-tasks) .nx-logout,
+body:has(.nx-page) .nx-logout { color: var(--ink-3); transition: color .15s ease; }
+body:has(.tui-tasks) .nx-logout:hover,
+body:has(.nx-page) .nx-logout:hover { color: var(--ink); }
+body:has(.tui-tasks) .nx-avatar,
+body:has(.nx-page) .nx-avatar { background: var(--accent); color: var(--on-accent); }
+body:has(.tui-tasks) .nx-menu-btn,
+body:has(.nx-page) .nx-menu-btn { color: var(--ink); }
+body:has(.tui-tasks) .nx-mobile-nav,
+body:has(.nx-page) .nx-mobile-nav { background: var(--surface-1); border-bottom-color: var(--hairline); }
+body:has(.tui-tasks) .nx-mobile-nav a,
+body:has(.nx-page) .nx-mobile-nav a { color: var(--ink-2); transition: color .15s ease; }
+body:has(.tui-tasks) .nx-mobile-nav a[aria-current="page"],
+body:has(.nx-page) .nx-mobile-nav a[aria-current="page"] { background: var(--surface-3); color: var(--ink); }
+
+/* ── Фокус: опционал 2px, жёлтый акцент во всех скоупах ──────── */
+body:has(.tui-tasks) .nx-root :focus-visible,
+body:has(.nx-track-page) .nx-root :focus-visible,
+body:has(.tui-tasks) .nx-topbar :focus-visible,
+body:has(.nx-page) .nx-topbar :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+body:has(.tui-tasks) .nx-root .nx-filters select:focus-visible {
+  border-color: var(--accent);
+}
+
+/* ── Компактный заголовок страницы (/tasks и /track) ──────────── */
+body:has(.tui-tasks) .nx-root .nx-page-head,
+body:has(.nx-track-page) .nx-root .nx-page-head { margin-bottom: 14px; }
+body:has(.tui-tasks) .nx-root .nx-page-kicker,
+body:has(.nx-track-page) .nx-root .nx-page-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--accent);
+  font: 600 11px/1.4 var(--mono-font);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+body:has(.tui-tasks) .nx-root .nx-page-kicker::before,
+body:has(.nx-track-page) .nx-root .nx-page-kicker::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: none;
+}
+body:has(.tui-tasks) .nx-root .nx-page-title,
+body:has(.nx-track-page) .nx-root .nx-page-title {
+  font-family: var(--display);
+  font-size: clamp(26px, 3vw, 30px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  margin: 0 0 8px;
+  max-width: 24ch;
+  text-wrap: balance;
+}
+body:has(.tui-tasks) .nx-root .nx-page-lede,
+body:has(.nx-track-page) .nx-root .nx-page-lede {
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+  max-width: 62ch;
+  margin: 0;
+}
+
+/* ═══ /tasks — каталог ══════════════════════════════════════════ */
+body:has(.tui-tasks) .nx-root .nx-paper,
+body:has(.tui-tasks) .nx-root .nx-tasks-paper {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  padding: 18px 20px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--surface-1);
+  box-shadow: var(--block-shadow);
+}
+body:has(.tui-tasks) .nx-root .nx-paper::after { display: none; }
+
+/* Единая компактная строка фильтров. */
+body:has(.tui-tasks) .nx-root .nx-tasks-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+body:has(.tui-tasks) .nx-root .nx-search {
+  flex: 1 1 240px;
+  max-width: 360px;
+  min-width: 0;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  transition: border-color .15s ease;
+}
+body:has(.tui-tasks) .nx-root .nx-search:focus-within { border-color: var(--accent); }
+body:has(.tui-tasks) .nx-root .nx-search input {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  caret-color: var(--accent);
+  font: 400 12px/1.4 var(--body-font);
+  outline: none;
+}
+body:has(.tui-tasks) .nx-root .nx-search input::placeholder { color: var(--ink-3); opacity: 1; }
+body:has(.tui-tasks) .nx-root .nx-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+body:has(.tui-tasks) .nx-root .nx-filters select {
+  height: 38px;
+  min-height: 38px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 0 30px 0 10px;
+  background-color: var(--surface-2);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23FFA63D' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  color: var(--ink);
+  font: 400 12px/1.4 var(--mono-font);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color .15s ease;
+}
+body:has(.tui-tasks) .nx-root .nx-filters select:hover { border-color: var(--accent-edge); }
+body:has(.tui-tasks) .nx-root .nx-filters option { background: var(--surface-2); color: var(--ink); }
+body:has(.tui-tasks) .nx-root .nx-search button,
+body:has(.tui-tasks) .nx-root .nx-icon-btn,
+body:has(.tui-tasks) .nx-root .nx-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  min-width: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: 500 12px/1 var(--mono-font);
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+}
+body:has(.tui-tasks) .nx-root .nx-search button:hover,
+body:has(.tui-tasks) .nx-root .nx-icon-btn:hover,
+body:has(.tui-tasks) .nx-root .nx-btn:hover {
+  border-color: var(--accent-edge);
+  color: var(--accent-hi);
+  background: var(--surface-3);
+}
+body:has(.tui-tasks) .nx-root .nx-danger,
+body:has(.tui-tasks) .nx-root .nx-danger:hover { border-color: var(--danger); color: var(--danger); }
+body:has(.tui-tasks) .nx-root .nx-btn-primary,
+body:has(.tui-tasks) .nx-root .nx-btn-primary:hover {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+body:has(.tui-tasks) .nx-root .nx-btn:active { transform: none; }
+
+/* Компактная строка-сводка под фильтрами (существующие .nx-paper-head/.nx-hint). */
+body:has(.tui-tasks) .nx-root .nx-tasks-filter-head {
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+body:has(.tui-tasks) .nx-root .nx-paper-head-label {
+  color: var(--ink-3);
+  font: 400 11px/1.4 var(--mono-font);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+body:has(.tui-tasks) .nx-root .nx-hint {
+  color: var(--ink-3);
+  font: 400 11px/1.4 var(--mono-font);
+}
+
+/* Плотная таблица как на лендинге. */
+body:has(.tui-tasks) .nx-root .nx-table-scroll {
+  margin-top: 12px;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  background: var(--surface-1);
+  overflow-x: auto; /* e2e проверяет горизонтальный скролл — сохраняем. */
+}
+body:has(.tui-tasks) .nx-root .nx-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+body:has(.tui-tasks) .nx-root .nx-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background: var(--surface-1);
+}
+body:has(.tui-tasks) .nx-root .nx-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid rgb(255 255 255 / .06);
+  background: var(--surface-1);
+  color: var(--ink-3);
+  font: 400 11px/1.4 var(--mono-font);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body:has(.tui-tasks) .nx-root .nx-table th.nx-th-sm { text-align: center; }
+body:has(.tui-tasks) .nx-root .nx-table td {
+  height: 42px;
+  padding: 9px 12px;
+  border-bottom: 1px solid rgb(255 255 255 / .06);
+  color: var(--ink-2);
+}
+body:has(.tui-tasks) .nx-root .nx-table tbody tr:last-child td { border-bottom: 0; }
+body:has(.tui-tasks) .nx-root .nx-table tbody tr { transition: background-color .15s ease; }
+body:has(.tui-tasks) .nx-root .nx-table tbody tr:hover { background: rgb(255 255 255 / .03); }
+body:has(.tui-tasks) .nx-root .nx-table tbody tr:hover td:first-child {
+  border-top-left-radius: 8px;
+  border-bottom-left-radius: 8px;
+}
+body:has(.tui-tasks) .nx-root .nx-table tbody tr:hover td:last-child {
+  border-top-right-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+body:has(.tui-tasks) .nx-root .nx-table .nx-num {
+  width: 48px;
+  color: var(--ink-3);
+  font: 400 11px/1.4 var(--mono-font);
+  font-variant-numeric: tabular-nums;
+}
+body:has(.tui-tasks) .nx-root .nx-title { min-width: 0; }
+body:has(.tui-tasks) .nx-root .nx-link {
+  display: block;
+  color: var(--ink);
+  font: 600 13px/1.4 var(--body-font);
+  transition: color .15s ease;
+}
+body:has(.tui-tasks) .nx-root .nx-link:hover { color: var(--accent-hi); }
+/* Каталог: однострочное описание под названием и статус в правой колонке. */
+body:has(.tui-tasks) .nx-root .nx-row-desc {
+  display: block;
+  margin-top: 3px;
+  max-width: 62ch;
+  overflow: hidden;
+  color: var(--ink-3);
+  font: 400 11px/1.45 var(--body-font);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body:has(.tui-tasks) .nx-root .nx-table tbody tr:hover .nx-row-desc { color: var(--ink-2); }
+body:has(.tui-tasks) .nx-root .nx-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: 500 10px/1.4 var(--mono-font);
+  white-space: nowrap;
+}
+body:has(.tui-tasks) .nx-root .nx-status-in_progress { color: var(--accent); border-color: var(--accent-edge); }
+body:has(.tui-tasks) .nx-root .nx-status-solved { color: var(--success); border-color: rgb(86 217 163 / .35); }
+body:has(.tui-tasks) .nx-root .nx-row-stat {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font: 400 10px/1.4 var(--mono-font);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+body:has(.tui-tasks) .nx-root .nx-stars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+body:has(.tui-tasks) .nx-root .nx-star {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08);
+}
+body:has(.tui-tasks) .nx-root .nx-star.on {
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent-glow);
+}
+body:has(.tui-tasks) .nx-root .nx-pct {
+  color: var(--ink-2);
+  font: 500 11px/1.4 var(--mono-font);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+body:has(.tui-tasks) .nx-root .nx-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 42px;
+  font: 500 11px/1.4 var(--mono-font);
+}
+body:has(.tui-tasks) .nx-root .nx-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+body:has(.tui-tasks) .nx-root .nx-dot.new { background: var(--ink-3); }
+body:has(.tui-tasks) .nx-root .nx-dot.in_progress { background: var(--accent); }
+body:has(.tui-tasks) .nx-root .nx-dot.solved { background: var(--success); }
+body:has(.tui-tasks) .nx-root .nx-row-solved,
+body:has(.tui-tasks) .nx-root .nx-row-solved:hover {
+  background: rgb(86 217 163 / .05) !important; /* перебивает !important из nx.css */
+}
+body:has(.tui-tasks) .nx-root .nx-row-solved .nx-link { color: var(--success); }
+body:has(.tui-tasks) .nx-root .nx-row-solved .nx-pct { color: var(--success); }
+
+body:has(.tui-tasks) .nx-root .nx-tasks-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+body:has(.tui-tasks) .nx-root .nx-tasks-foot .nx-count {
+  margin: 0;
+  color: var(--ink-3);
+  font: 400 11px/1.4 var(--mono-font);
+}
+body:has(.tui-tasks) .nx-root .nx-tasks-foot .nx-count b { color: var(--ink); font-weight: 600; }
+body:has(.tui-tasks) .nx-root .nx-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: var(--ink-3);
+  font: 400 10px/1.4 var(--mono-font);
+}
+body:has(.tui-tasks) .nx-root .nx-legend span { display: inline-flex; align-items: center; gap: 6px; }
+body:has(.tui-tasks) .nx-root .nx-legend i {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+body:has(.tui-tasks) .nx-root .nx-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 40px 16px;
+  color: var(--ink-2);
+  text-align: center;
+}
+body:has(.tui-tasks) .nx-root .nx-empty svg { color: var(--ink-3); }
+body:has(.tui-tasks) .nx-root .nx-skeleton-grid { gap: 8px; margin-top: 12px; }
+body:has(.tui-tasks) .nx-root .nx-skeleton-grid > div {
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+/* ═══ /track — карта модулей ════════════════════════════════════ */
+body:has(.nx-track-page) .nx-root .nx-page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 16px;
+  min-width: 0;
+}
+body:has(.nx-track-page) .nx-root .nx-paper,
+body:has(.nx-track-page) .nx-root .nx-track-paper {
+  position: relative;
+  margin: 0;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--surface-1);
+  box-shadow: var(--block-shadow);
+}
+body:has(.nx-track-page) .nx-root .nx-paper::after { display: none; }
+body:has(.nx-track-page) .nx-root .nx-paper-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+body:has(.nx-track-page) .nx-root .nx-paper-head h2 {
+  font-family: var(--body-font);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--ink);
+  margin: 0;
+}
+body:has(.nx-track-page) .nx-root .nx-paper-head .nx-hint {
+  color: var(--ink-3);
+  font: 400 11px/1.4 var(--mono-font);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+body:has(.nx-track-page) .nx-root .nx-track-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+body:has(.nx-track-page) .nx-root .nx-track-node {
+  min-width: 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .05);
+}
+body:has(.nx-track-page) .nx-root .nx-track-link {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color .15s ease;
+}
+body:has(.nx-track-page) .nx-root .nx-track-link:hover { transform: none; box-shadow: none; color: var(--ink); }
+body:has(.nx-track-page) .nx-root .nx-track-link:active { transform: none; }
+body:has(.nx-track-page) .nx-root .nx-track-badge {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border: 1px solid var(--accent-edge);
+  border-radius: 8px;
+  background: rgb(255 166 61 / .12);
+  color: var(--accent);
+}
+body:has(.nx-track-page) .nx-root .nx-track-badge svg { width: 16px; height: 16px; color: var(--accent); }
+body:has(.nx-track-page) .nx-root .nx-track-badge-inner { display: grid; place-items: center; gap: 1px; }
+body:has(.nx-track-page) .nx-root .nx-track-num {
+  font: 600 11px/1 var(--mono-font);
+  color: var(--accent);
+}
+body:has(.nx-track-page) .nx-root .nx-track-dot { width: 5px; height: 5px; background: var(--accent); }
+body:has(.nx-track-page) .nx-root .nx-track-node.current .nx-track-badge {
+  border-color: var(--accent-edge);
+  background: rgb(255 166 61 / .16);
+}
+body:has(.nx-track-page) .nx-root .nx-track-node.solved .nx-track-badge {
+  border-color: rgb(86 217 163 / .35);
+  background: rgb(86 217 163 / .12);
+}
+body:has(.nx-track-page) .nx-root .nx-track-node.solved .nx-track-badge svg { color: var(--success); }
+body:has(.nx-track-page) .nx-root .nx-track-node.ahead .nx-track-badge {
+  border-color: var(--hairline);
+  background: var(--surface-3);
+  color: var(--ink-3);
+}
+body:has(.nx-track-page) .nx-root .nx-track-node.ahead .nx-track-num { color: var(--ink-3); }
+body:has(.nx-track-page) .nx-root .nx-track-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+body:has(.nx-track-page) .nx-root .nx-track-title {
+  display: block;
+  color: var(--ink);
+  font: 600 13px/1.4 var(--body-font);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body:has(.nx-track-page) .nx-root .nx-track-meter {
+  display: block;
+  width: 100%;
+  height: 4px;
+  margin: 2px 0;
+  border-radius: 100px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+body:has(.nx-track-page) .nx-root .nx-track-meter i {
+  display: block;
+  height: 100%;
+  max-width: 100%; /* инлайн-width из TSX сохраняем */
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-lo), var(--accent));
+  transition: width .2s ease;
+}
+body:has(.nx-track-page) .nx-root .nx-track-node.solved .nx-track-meter i { background: var(--success); }
+body:has(.nx-track-page) .nx-root .nx-track-node.ahead .nx-track-meter i { background: var(--ink-3); }
+body:has(.nx-track-page) .nx-root .nx-track-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink-3);
+  font: 400 11px/1.4 var(--mono-font);
+}
+body:has(.nx-track-page) .nx-root .nx-track-stars {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: auto;
+  color: var(--accent);
+  font: 400 10px/1.4 var(--mono-font);
+}
+body:has(.nx-track-page) .nx-root .nx-track-stars .off,
+body:has(.nx-track-page) .nx-root .nx-track-stars span:last-child { color: var(--ink-3); }
+body:has(.nx-track-page) .nx-root .nx-tst {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--ink-3);
+  font: 500 10px/1.2 var(--mono-font);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+body:has(.nx-track-page) .nx-root .nx-tst-done { background: rgb(86 217 163 / .12); color: var(--success); }
+body:has(.nx-track-page) .nx-root .nx-tst-current { background: rgb(255 166 61 / .14); color: var(--accent); }
+body:has(.nx-track-page) .nx-root .nx-tst-ahead { background: var(--surface-3); color: var(--ink-3); }
+
+body:has(.nx-track-page) .nx-root .nx-aside-card {
+  position: sticky;
+  top: 20px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--hairline);
+  border-radius: 14px;
+  background: var(--surface-1);
+  box-shadow: var(--block-shadow);
+}
+body:has(.nx-track-page) .nx-root .nx-aside-card h2 {
+  font-family: var(--body-font);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0 0 8px;
+}
+body:has(.nx-track-page) .nx-root .nx-aside-rule {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink-2);
+  font-size: 13px;
+}
+body:has(.nx-track-page) .nx-root .nx-aside-rule:last-child { border-bottom: 0; }
+body:has(.nx-track-page) .nx-root .nx-aside-rule b {
+  color: var(--ink);
+  font: 600 13px/1.4 var(--mono-font);
+  font-variant-numeric: tabular-nums;
+}
+body:has(.nx-track-page) .nx-root .nx-aside-rule.neg b { color: var(--danger); }
+
+/* ── Адаптив: без горизонтального переполнения страницы ─────── */
+@media (max-width: 900px) {
+  body:has(.tui-tasks) .nx-root .nx-page,
+  body:has(.nx-track-page) .nx-root .nx-page { padding: 20px 18px 48px; }
+  body:has(.nx-track-page) .nx-root .nx-page-grid { grid-template-columns: minmax(0, 1fr); }
+  body:has(.nx-track-page) .nx-root .nx-aside-card { position: static; }
+  body:has(.tui-tasks) .nx-topbar,
+  body:has(.nx-page) .nx-topbar { padding: 0 18px; gap: 12px; }
+}
+@media (max-width: 620px) {
+  body:has(.tui-tasks) .nx-root .nx-page,
+  body:has(.nx-track-page) .nx-root .nx-page { padding: 16px 14px 48px; }
+  body:has(.tui-tasks) .nx-root .nx-search { max-width: none; flex: 1 1 100%; }
+  body:has(.tui-tasks) .nx-root .nx-search button { width: 38px; flex: 0 0 38px; }
+  body:has(.tui-tasks) .nx-root .nx-filters { flex-direction: row; flex-wrap: wrap; width: 100%; }
+  body:has(.tui-tasks) .nx-root .nx-filters select { flex: 1 1 120px; min-width: 0; }
+  body:has(.nx-track-page) .nx-root .nx-track-list { grid-template-columns: minmax(0, 1fr); }
+  body:has(.tui-tasks) .nx-topbar,
+  body:has(.nx-page) .nx-topbar { padding: 0 14px; gap: 10px; }
+  body:has(.tui-tasks) .nx-brand-caption,
+  body:has(.nx-page) .nx-brand-caption { display: none; }
+  body:has(.tui-tasks) .nx-nav a,
+  body:has(.nx-page) .nx-nav a { padding: 0 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.tui-tasks) .nx-root *,
+  body:has(.tui-tasks) .nx-root *::before,
+  body:has(.tui-tasks) .nx-root *::after,
+  body:has(.nx-track-page) .nx-root *,
+  body:has(.nx-track-page) .nx-root *::before,
+  body:has(.nx-track-page) .nx-root *::after,
+  body:has(.tui-tasks) .nx-topbar *,
+  body:has(.nx-page) .nx-topbar * {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+  }
+}

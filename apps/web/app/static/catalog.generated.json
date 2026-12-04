@@ -1,0 +1,1683 @@
+{
+  "generatedAt": "2026-12-04T22:32:42.531Z",
+  "version": 1,
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Hello, PHP",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните строку `Hello, PHP!` ровно в таком виде.",
+      "startedCount": 49,
+      "solvedCount": 29
+    },
+    {
+      "id": 2,
+      "title": "Сумма двух",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните сумму целых `$a` и `$b`.",
+      "startedCount": 29,
+      "solvedCount": 29
+    },
+    {
+      "id": 3,
+      "title": "Приветствие",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните строку вида `Привет, ИМЯ!`.",
+      "startedCount": 24,
+      "solvedCount": 24
+    },
+    {
+      "id": 4,
+      "title": "Площадь",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните площадь прямоугольника `$w × $h`.",
+      "startedCount": 1,
+      "solvedCount": 1
+    },
+    {
+      "id": 5,
+      "title": "Чётность",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните `true`, если `$n` чётное, иначе `false`.",
+      "startedCount": 1,
+      "solvedCount": 1
+    },
+    {
+      "id": 6,
+      "title": "Деление и остаток",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните массив `[целая_часть, остаток]` от деления `$a` на `$b`.",
+      "startedCount": 1,
+      "solvedCount": 1
+    },
+    {
+      "id": 7,
+      "title": "Безопасное приведение",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните целое число из строки `$s`.",
+      "startedCount": 1,
+      "solvedCount": 1
+    },
+    {
+      "id": 8,
+      "title": "Строгое сравнение",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните результат строгого сравнения `$a === $b`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 9,
+      "title": "Значение по умолчанию",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните имя `$n`, обрезанное по краям.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 10,
+      "title": "FizzBuzz",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните массив строк от 1 до `$n`: число, `Fizz` для кратных 3, `Buzz` для кратных 5, `FizzBuzz` для кратных 15.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 11,
+      "title": "Максимум из трёх",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните наибольшее из `$a`, `$b`, `$c`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 12,
+      "title": "Сумма цифр",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните сумму цифр абсолютного значения `$n`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 13,
+      "title": "Число-палиндром",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните `true`, если число читается одинаково в обе стороны.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 14,
+      "title": "Треугольник",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "По длинам сторон верните `равносторонний`, `равнобедренный`, `разносторонний` или `не треугольник`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 15,
+      "title": "match: будни/выходные",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Для строк `mon`–`fri` верните `будний`, для `sat`/`sun` — `выходной`, для любых других — `неизвестно`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 16,
+      "title": "Факториал",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните факториал `$n` для `0..20`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 17,
+      "title": "Фибоначчи",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните число Фибоначчи `F(n)`: `F(0)=0`, `F(1)=1`, `F(n)=F(n-1)+F(n-2)`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 18,
+      "title": "Скидка (named args)",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните цену со скидкой: `p * (1 - disc/100)`, округлённую до двух знаков.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 19,
+      "title": "Мультипликатор (fn)",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните функцию-замыкание, умножающую аргумент на `$k`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 20,
+      "title": "Сумма чётных",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Дан массив целых чисел `$nums`.",
+      "startedCount": 51,
+      "solvedCount": 29
+    },
+    {
+      "id": 21,
+      "title": "Второй максимум",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните второй по величине уникальный элемент массива `$nums` или `null`, если таких нет.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 22,
+      "title": "Группировка по чётности",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните массив из двух массивов: `[чётные, нечётные]`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 23,
+      "title": "Частотный словарь",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните ассоциативный массив «слово → число повторов».",
+      "startedCount": 1,
+      "solvedCount": 0
+    },
+    {
+      "id": 24,
+      "title": "Flatten",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Рекурсивно превратите вложенный массив в плоский список, сохранив порядок.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 25,
+      "title": "Сортировка по полю",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Каждый элемент `$people` — массив с ключами `name` и `age`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 26,
+      "title": "Палиндром строки",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Верните `true`, если строка `$s` одинаково читается в обе стороны.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 27,
+      "title": "Гласные (mb)",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Посчитайте гласные буквы в `$s` без учёта регистра.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 28,
+      "title": "Валидация email",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Верните `true`, если `$s` — корректный адрес электронной почты по правилам `FILTER_VALIDATE_EMAIL`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 29,
+      "title": "Числа из текста",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Извлеките все целые числа из `$s` в порядке появления, включая отрицательные.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 30,
+      "title": "Слаг (транслит)",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Преобразуйте заголовок в URL-слаг: транслитерируйте кириллицу, приведите к нижнему регистру, замените всё не-алфавитно-цифровое на `-`, уберите повторяющиеся и краевые дефисы.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 31,
+      "title": "Point + promotion",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите `final class Point` с promotion-конструктором `public function __construct(public float $x, public float $y)` и методом `distance(Point $o): float`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 32,
+      "title": "enum Status",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите `enum Status: string` с кейсами `new => 'new'`, `in_progress => 'in_progress'`, `done => 'done'` и функцию `label(Status $s): string`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 33,
+      "title": "readonly DTO",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите `final readonly class Money` с promotion-полями `float $amount` и `string $currency` и методом `plus(Money $m): Money`, возвращающим новую сумму с той же валютой.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 34,
+      "title": "Интерфейс Shape",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите интерфейс `Shape { public function area(): float; }` и классы `Circle` (радиус) и `Rect` (ширина, высота), реализующие его.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 35,
+      "title": "Property hook (8.4)",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите класс `User` с property hook: `public int $age { set => ... }`, который отбрасывает отрицательные значения (заменяет на 0).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 36,
+      "title": "Своё исключение",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите класс `ValidationException extends InvalidArgumentException` и функцию `parseAge(string $s): int`, которая возвращает целый возраст из строки (пробелы допустимы) и выбрасывает `ValidationException` для нечислового или отрицательного значения.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 37,
+      "title": "Разбор query-строки",
+      "module": "M7",
+      "difficulty": 4,
+      "description": "Разберите query-строку `$q` без ведущего `?` в ассоциативный массив.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 38,
+      "title": "CSV → массив",
+      "module": "M7",
+      "difficulty": 4,
+      "description": "Разберите CSV-строку `$csv`: первая строка — заголовки, каждая следующая — значения.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 39,
+      "title": "JSON: сумма поля",
+      "module": "M7",
+      "difficulty": 4,
+      "description": "В `$json` — массив объектов с числовым полем `amount`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 40,
+      "title": "PDO: параметризованный SELECT",
+      "module": "M7",
+      "difficulty": 4,
+      "description": "Напишите функцию `usersOlderThan(PDO $db, int $age): array`, которая параметризованным запросом выбирает из таблицы `users(id, name, age)` всех пользователей старше `$age` и возвращает список ассоциативных строк, отсортированных по `age, id`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 41,
+      "title": "Duration: сумма длительностей",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Складывайте длительности с помощью фабрики `Time\\Duration::fromSeconds()`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 42,
+      "title": "clamp — ограничение диапазона",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните значение `$value`, ограниченное диапазоном `[$min, $max]`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 43,
+      "title": "Enum Direction + label()",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите `enum Direction: string` с кейсами `Ascending` и `Descending` (бэковые значения `'Ascending'` и `'Descending'`) и функцию `label(Direction $d): string`, возвращающую `'ASC'` или `'DESC'`.",
+      "startedCount": 1,
+      "solvedCount": 1
+    },
+    {
+      "id": 44,
+      "title": "Readonly-свойства с default",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите `final readonly class SlugRule` с property `public string $parser = 'SlugParser'` — readonly-свойство с default-значением.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 45,
+      "title": "pack/unpack: разбор бинарной строки",
+      "module": "M7",
+      "difficulty": 4,
+      "description": "Функция декодирует упакованную бинарную строку в целое число: `unpack('v', $packed)[1]` — unsigned short (16 бит).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 46,
+      "title": "Привет по имени",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните строку вида `Привет, <name>!`, где `<name>` — значение аргумента `$name`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 47,
+      "title": "Тройной размер",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните произведение `$n` на 3.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 48,
+      "title": "Остаток от деления на 10",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните последнюю цифру числа `$n` (остаток от деления на 10).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 49,
+      "title": "Половина числа",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните половину `$n` как `float` (даже для чётного числа).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 50,
+      "title": "Объединение двух строк",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните `$a` и `$b`, объединённые через пробел.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 51,
+      "title": "Квадрат числа",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните квадрат целого `$n`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 52,
+      "title": "Максимум из двух",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните большее из двух целых чисел.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 53,
+      "title": "Минимум из трёх",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните наименьшее из трёх целых чисел.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 54,
+      "title": "Абсолютная величина",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните модуль целого числа (без знака).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 55,
+      "title": "Чётное или нечётное строкой",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните строку `even` для чётного `$n` и `odd` для нечётного.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 56,
+      "title": "Перевод секунд в минуты",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните целое число полных минут в `$seconds` (без остатка).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 57,
+      "title": "Округление до ближайшего целого",
+      "module": "M1",
+      "difficulty": 2,
+      "description": "Верните `$x`, округлённое до ближайшего целого как `int` (половина вверх).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 58,
+      "title": "Логическое И трёх условий",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните `true`, только если все три аргумента равны `true`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 59,
+      "title": "Классификация числа",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните `negative` для отрицательного `$n`, `zero` для нуля и `positive` для положительного.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 60,
+      "title": "Сумма нечётных до N",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните сумму нечётных чисел от 1 до `$n` включительно.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 61,
+      "title": "Произведение 1..N (факториал)",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните факториал `$n` (произведение целых от 1 до `$n`).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 62,
+      "title": "Первые N чисел Фибоначчи",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните массив из первых `$n` чисел Фибоначчи, начиная с 0, 1.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 63,
+      "title": "Делители числа",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните возрастающий список всех положительных делителей `$n` (включая 1 и само число).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 64,
+      "title": "Количество цифр",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните количество цифр в десятичной записи `$n` (для отрицательных — без знака).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 65,
+      "title": "Сумма аргументов",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните сумму всех переданных целых чисел с помощью variadic-параметра `int ...$nums`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 66,
+      "title": "Проверка диапазона",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните `true`, если `$x` находится в диапазоне `[$min, $max]` включительно.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 67,
+      "title": "Повтор строки",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните строку `$s`, повторённую `$n` раз подряд.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 68,
+      "title": "Остаток по модулю",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните остаток от деления `$a` на `$b` как неотрицательное число (нормализованный модуль).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 69,
+      "title": "Замена по карте",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Замените в `$s` каждый символ согласно ассоциативному массиву `$map`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 70,
+      "title": "Сдвиг слагаемого",
+      "module": "M3",
+      "difficulty": 3,
+      "description": "Верните `$x + $a`, где `$a` — значение по умолчанию 5 (параметр `$x` обязателен).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 71,
+      "title": "Кэширующий вызов: проверка ключа",
+      "module": "M3",
+      "difficulty": 3,
+      "description": "Верните true, если `$n` встречается в массиве `$cache` хотя бы один раз.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 72,
+      "title": "Уникальные значения",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните массив уникальных элементов `$nums` в порядке первого появления.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 73,
+      "title": "Пересечение массивов",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните элементы, присутствующие в обоих массивах, без дубликатов и в порядке первого массива.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 74,
+      "title": "Разность массивов",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните элементы `$a`, которых нет в `$b`, без дубликатов, в порядке `$a`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 75,
+      "title": "Группировка по ключу",
+      "module": "M4",
+      "difficulty": 3,
+      "description": "Сгруппируйте массив ассоциативных массивов по значению поля `$field`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 76,
+      "title": "Сумма по полю",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните сумму значений поля `$field` во всех строках `$rows`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 77,
+      "title": "Хвост массива",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните последние `$n` элементов массива `$items` в исходном порядке.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 78,
+      "title": "Перестановка ключ-значение",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Поменяйте местами ключи и значения ассоциативного массива.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 79,
+      "title": "Заглавная буква",
+      "module": "M5",
+      "difficulty": 2,
+      "description": "Верните `$s` с первой буквой в верхнем регистре, остальные — без изменений.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 80,
+      "title": "Обрезка пробелов",
+      "module": "M5",
+      "difficulty": 2,
+      "description": "Уберите пробельные символы с обоих концов строки `$s`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 81,
+      "title": "Только цифры",
+      "module": "M5",
+      "difficulty": 2,
+      "description": "Верните строку, содержащую только цифры из `$s`, в порядке появления.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 82,
+      "title": "Число слов",
+      "module": "M5",
+      "difficulty": 2,
+      "description": "Верните количество слов в `$s` — последовательностей непробельных символов.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 83,
+      "title": "Маска email",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Скройте локальную часть email, оставив первую и последнюю буквы: `user@example.com` → `u**r@example.com`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 84,
+      "title": "Камелизация",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Преобразуйте строку со словами через дефис в camelCase: `hello-world` → `helloWorld`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 85,
+      "title": "Проверка ISO-даты",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Верните `true`, если `$s` имеет формат `ГГГГ-ММ-ДД` (ровно 4-2-2 цифры).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 86,
+      "title": "Смещение точки",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Верните ассоциативный массив с координатами точки `$x, $y`, смещённой на `$dx, $dy`: ключи `x` и `y`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 87,
+      "title": "Инкремент счётчика",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Верните `$value + 1`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 88,
+      "title": "Сумма координат",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Верните сумму координат точки, переданной ассоциативным массивом с ключами `x` и `y`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 89,
+      "title": "Enum-значение в граммы",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Функция получает строковое значение enum-кейса: `'s'`, `'m'` или `'l'`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 90,
+      "title": "Площадь квадрата",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Верните площадь квадрата со стороной `$side` как float.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 91,
+      "title": "Исключение при делении",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Функция `safeDiv(int $a, int $b): int` возвращает `$a / $b`, но если `$b === 0`, выбрасывает `DivisionByZeroError`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 92,
+      "title": "Сравнение чисел",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Верните -1, если `$a < $b`; 1, если `$a > $b`; 0 если равны.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 93,
+      "title": "JSON: список имён",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "В `$json` — массив объектов с полем `name`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 94,
+      "title": "JSON: максимальное поле",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "В `$json` — массив объектов с числовым полем `$field`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 95,
+      "title": "CSV: количество колонок",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "Верните число колонок в первой строке CSV `$csv` (с учётом кавычек).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 96,
+      "title": "PDO: количество пользователей",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "Используя внедряемую фикстуру PDO (таблица users с полями id, name, age), верните количество пользователей старше `$age`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 97,
+      "title": "PDO: имена по возрасту",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "Используя фикстуру PDO, верните отсортированный по id список имён пользователей с возрастом ровно `$age`.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 98,
+      "title": "query-параметры",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "Разберите query-строку `$q` (без `?`) в ассоциативный массив.",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 99,
+      "title": "Base64: размер данных",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "Верните количество байт в данных, закодированных в `$b64` (base64).",
+      "startedCount": 0,
+      "solvedCount": 0
+    },
+    {
+      "id": 100,
+      "title": "CSV-строки: сборка",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "Верните CSV-строку (одна строка) из массива значений `$row`: значения, содержащие запятую или кавычку, заключаются в двойные кавычки с удвоением внутренних кавычек.",
+      "startedCount": 0,
+      "solvedCount": 0
+    }
+  ],
+  "modules": [
+    {
+      "slug": "M0",
+      "title": "Первый скрипт",
+      "theory": [
+        {
+          "id": 1,
+          "idx": 1,
+          "title": "Первый скрипт",
+          "bodyMd": "PHP-файл начинается с тега `<?php`. Всё вне тегов отдаётся как есть. Инструкции заканчиваются точкой с запятой.\n\n- Открывающий тег `<?php`.\n- Каждая инструкция заканчивается `;`.\n- Строки можно выводить через `echo`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho \"Hello, PHP!\\n\";\n"
+        },
+        {
+          "id": 2,
+          "idx": 2,
+          "title": "Переменные",
+          "bodyMd": "Переменная начинается со знака `$`. Имя чувствительно к регистру. Тип определяется значением, но при `strict_types=1` аргументы функций не приводятся автоматически.\n\n- Имя всегда со знака `$`.\n- Регистр имеет значение.\n- Тип можно узнать через `gettype()`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$name = 'Аня';\n$age = 19;\necho $name, \" — \", $age, \" лет\\n\";\n"
+        },
+        {
+          "id": 3,
+          "idx": 3,
+          "title": "Арифметика",
+          "bodyMd": "Операторы `+ - * / %` работают с числами. `intdiv()` возвращает целую часть деления, `**` возводит в степень.\n\n- `/` всегда возвращает float.\n- Остаток от деления — `%`.\n- `intdiv()` для целой части.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$a = 7; $b = 2;\necho $a + $b, \" \", $a % $b, \" \", intdiv($a, $b), \" \", $a ** 2, \"\\n\";\n"
+        },
+        {
+          "id": 4,
+          "idx": 4,
+          "title": "Строки",
+          "bodyMd": "Двойные кавычки раскрывают переменные и escape-последовательности. Одинарные — нет. `strlen()` считает байты, для кириллицы нужен `mb_strlen()`.\n\n- `''` не раскрывает переменные.\n- `\"\"` раскрывает переменные.\n- Для UTF-8 — `mb_*`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$s = 'php';\necho strlen($s), \" \", strtoupper($s), \"\\n\";\necho mb_strlen(\"Привет\"), \"\\n\";\n"
+        },
+        {
+          "id": 5,
+          "idx": 5,
+          "title": "Конкатенация",
+          "bodyMd": "Оператор `.` склеивает строки. В двойных кавычках переменную можно подставить напрямую.\n\n- `.` склеивает строки.\n- Интерполяция только в двойных кавычках.\n- `sprintf()` — для формата.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$name = 'Борис';\necho \"Привет, \" . $name . \"!\\n\";\necho \"Имя: $name\\n\";\n"
+        },
+        {
+          "id": 6,
+          "idx": 6,
+          "title": "Константы и типы",
+          "bodyMd": "Константы объявляются через `const` и не меняются. `declare(strict_types=1)` включается в начале файла и влияет на вызовы функций.\n\n- `const` для неизменяемых значений.\n- Приведение типов — `(int)`, `(float)`.\n- `strict_types` объявляется первым.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nconst VERSION = '8.6';\n$count = 42;\necho VERSION, \" \", gettype($count), \" \", (float) $count, \"\\n\";\n"
+        },
+        {
+          "id": 259,
+          "idx": 7,
+          "title": "echo и print",
+          "bodyMd": "`echo` — конструкция, принимает несколько аргументов через запятую и не возвращает значение. `print` — выражение, возвращает `1`.\n\n- `echo` быстрее и поддерживает несколько аргументов.\n- `print` возвращает 1.\n- Оба выводят в stdout без перевода строки.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho \"a\", \"b\", \"\\n\";\nprint(\"c\\n\");\n"
+        },
+        {
+          "id": 260,
+          "idx": 8,
+          "title": "Комментарии",
+          "bodyMd": "`//` и `#` — однострочные комментарии, `/* ... */` — многострочные. Комментарии не попадают в результат.\n\n- `//` — самый распространённый стиль.\n- `/* */` для блоков.\n- Комментарии игнорируются раннером.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n// однострочный\n# альтернатива\n/* многострочный\n   комментарий */\necho \"ok\\n\";\n"
+        },
+        {
+          "id": 261,
+          "idx": 9,
+          "title": "Перевод строки",
+          "bodyMd": "В двойных кавычках `\\n` — перевод строки, `\\t` — табуляция, `\\\\` — обратный слеш. В одинарных — только `\\\\` и `\\'`.\n\n- `\\n` работает только в `\"\"`.\n- `\\\\` — экранированный слеш.\n- Для вывода используйте `PHP_EOL`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho \"первая\\nвторая\\n\";\necho '\\n не перевод\\n';\n"
+        },
+        {
+          "id": 262,
+          "idx": 10,
+          "title": "isset и empty",
+          "bodyMd": "`isset()` проверяет, что переменная существует и не `null`. `empty()` дополнительно считает пустыми `0`, `'0'`, `''`, `[]`, `false`.\n\n- `isset` — только null/non-null.\n- `empty` — шире проверка.\n- Неопределённая переменная в `isset` — без ошибки.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$x = 0;\nvar_dump(isset($x), empty($x));\nvar_dump(isset($y));\n"
+        },
+        {
+          "id": 263,
+          "idx": 11,
+          "title": "die и exit",
+          "bodyMd": "`die('message')` и `exit('message')` завершают скрипт и выводят сообщение. В judge досрочный выход прерывает тест.\n\n- `die` = `exit`.\n- Код выхода — 0 при успехе.\n- В judge досрочный exit приводит к RE.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho \"до\\n\";\n// die(\"стоп\");\necho \"после\\n\";\n"
+        }
+      ]
+    },
+    {
+      "slug": "M1",
+      "title": "Типы и операторы",
+      "theory": [
+        {
+          "id": 7,
+          "idx": 1,
+          "title": "Скалярные типы",
+          "bodyMd": "Основные типы: `int`, `float`, `bool`, `string`, `null`. `get_debug_type()` показывает тип значения точнее, чем `gettype()`.\n\n- `int` и `float` — разные типы.\n- `bool` принимает `true`/`false`.\n- `null` — отдельный тип.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$i = 7; $f = 1.5; $b = true; $s = 'x';\necho get_debug_type($i), \" \", get_debug_type($f), \" \", get_debug_type($b), \" \", get_debug_type($s), \"\\n\";\n"
+        },
+        {
+          "id": 8,
+          "idx": 2,
+          "title": "Строгое сравнение",
+          "bodyMd": "`===` сравнивает значение и тип, `==` приводит типы. Всегда используйте `===` в условиях judge.\n\n- `===` не приводит типы.\n- `==` может дать неожиданный результат.\n- Массивы сравниваются по ключам и порядку.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho (1 === 1 ? \"да\" : \"нет\"), \" \";\necho (1 === \"1\" ? \"да\" : \"нет\"), \"\\n\";\n"
+        },
+        {
+          "id": 9,
+          "idx": 3,
+          "title": "Null coalescing",
+          "bodyMd": "Оператор `??` возвращает левый операнд, если он не `null`. Отличается от `?:`: пустая строка и ноль не считаются отсутствующими.\n\n- `??` проверяет только `null`.\n- `?:` проверяет falsy-значения.\n- Цепочку `??` можно продолжать.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$name = null;\necho ($name ?? \"гость\"), \" \", (\"\" ?: \"гость\"), \"\\n\";\n"
+        },
+        {
+          "id": 10,
+          "idx": 4,
+          "title": "Оператор сравнения",
+          "bodyMd": "`<=>` возвращает `-1`, `0` или `1`. Удобно передавать его в функции сортировки.\n\n- Меньше → `-1`.\n- Равно → `0`.\n- Больше → `1`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho (3 <=> 5), \" \", (5 <=> 5), \" \", (7 <=> 5), \"\\n\";\n"
+        },
+        {
+          "id": 11,
+          "idx": 5,
+          "title": "Побитовые операции",
+          "bodyMd": "`&`, `|`, `^` работают с битами целых чисел. Чётность можно проверить как `($n & 1) === 0`.\n\n- `&` — И, `|` — ИЛИ.\n- `^` — исключающее ИЛИ.\n- Бит 0 отвечает за чётность.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho (5 & 3), \" \", (5 | 3), \" \", (5 ^ 3), \"\\n\";\necho ((4 & 1) === 0 ? \"чётное\" : \"нечётное\"), \"\\n\";\n"
+        },
+        {
+          "id": 12,
+          "idx": 6,
+          "title": "Приведение типов",
+          "bodyMd": "Явное приведение `(int)`, `(float)`, `(string)` изменит тип значения. При `strict_types=1` оно всё равно разрешено.\n\n- Приведение — вручную.\n- Не путать с неявным приводом.\n- `strval()`/`intval()` — аналоги.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$value = '42';\necho (int) $value + 1, \" \", (string) 7, \"\\n\";\n"
+        },
+        {
+          "id": 264,
+          "idx": 7,
+          "title": "Тип float",
+          "bodyMd": "`float` — число с плавающей точкой. Сравнивайте на равенство с точностью: `abs($a - $b) < 1e-9`.\n\n- `0.1 + 0.2 !== 0.3`.\n- Используйте epsilon.\n- Judge сравнивает float с 1e-9.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$a = 0.1 + 0.2;\nvar_dump($a, abs($a - 0.3) < 1e-9);\n"
+        },
+        {
+          "id": 265,
+          "idx": 8,
+          "title": "Тип null",
+          "bodyMd": "`null` — единственное значение типа `null`. `?int` означает `int|null`.\n\n- `?T` = `T|null`.\n- `is_null()` или `$x === null`.\n- `??` проверяет только null.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$x = null;\nvar_dump(is_null($x), $x ?? \"по умолчанию\");\n"
+        },
+        {
+          "id": 266,
+          "idx": 9,
+          "title": "Оператор ?:",
+          "bodyMd": "`?:` — сокращённый тернарник: `$a ?: $b` вернёт `$a`, если он truthy, иначе `$b`.\n\n- `0`, `''`, `[]` — falsy.\n- Отличается от `??`.\n- Удобно для значений по умолчанию.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho (0 ?: \"ноль\"), \" \", (\"x\" ?: \"пусто\"), \"\\n\";\n"
+        },
+        {
+          "id": 267,
+          "idx": 10,
+          "title": "Инкремент",
+          "bodyMd": "`$i++` (постфикс) возвращает старое значение, `++$i` (префикс) — новое. В циклах разницы нет.\n\n- Постфикс возвращает до изменения.\n- Префикс — после.\n- Для `$i += 1` разницы нет.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$i = 5;\necho $i++, \" \", $i, \" \", ++$i, \"\\n\";\n"
+        },
+        {
+          "id": 268,
+          "idx": 11,
+          "title": "Побитовый сдвиг",
+          "bodyMd": "`<<` и `>>` сдвигают биты числа. `1 << 3` = 8, `16 >> 2` = 4.\n\n- `<< n` — умножение на 2ⁿ.\n- `>> n` — деление на 2ⁿ.\n- Работает только с целыми.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho (1 << 3), \" \", (16 >> 2), \"\\n\";\n"
+        },
+        {
+          "id": 269,
+          "idx": 12,
+          "title": "Классы символов",
+          "bodyMd": "`ctype_digit()`, `ctype_alpha()`, `ctype_alnum()` проверяют категории символов строки. Для кириллицы нужны регулярки с `/u`.\n\n- `ctype_*` — для ASCII.\n- Пустая строка → false.\n- Для UTF-8 — `preg_match` с `u`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nvar_dump(ctype_digit(\"123\"), ctype_alpha(\"abc\"), ctype_digit(\"12a\"));\n"
+        }
+      ]
+    },
+    {
+      "slug": "M2",
+      "title": "Условия и циклы",
+      "theory": [
+        {
+          "id": 13,
+          "idx": 1,
+          "title": "if / else",
+          "bodyMd": "Условие — выражение типа `bool`. Фигурные скобки обязательны в стиле проекта.\n\n- Условие должно быть bool.\n- `else` необязателен.\n- Скобки упрощают чтение.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$n = -3;\nif ($n < 0) { echo \"отрицательное\\n\"; } else { echo \"неотрицательное\\n\"; }\n"
+        },
+        {
+          "id": 14,
+          "idx": 2,
+          "title": "elseif",
+          "bodyMd": "Цепочка `elseif` проверяет условия сверху вниз. Первое совпадение останавливает проверку.\n\n- Порядок условий важен.\n- `elseif` — одно слово.\n- Последний `else` — исключение.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$x = 0;\nif ($x > 0) { echo \"плюс\"; } elseif ($x < 0) { echo \"минус\"; } else { echo \"ноль\"; }\necho \"\\n\";\n"
+        },
+        {
+          "id": 15,
+          "idx": 3,
+          "title": "Цикл for",
+          "bodyMd": "`for` подходит, когда известно число повторов: инициализация, условие, шаг.\n\n- Три выражения в заголовке.\n- `$i++` увеличивает на 1.\n- Условие проверяется до шага.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$sum = 0;\nfor ($i = 1; $i <= 5; $i++) { $sum += $i; }\necho $sum, \"\\n\";\n"
+        },
+        {
+          "id": 16,
+          "idx": 4,
+          "title": "Цикл foreach",
+          "bodyMd": "`foreach` обходит массив и даёт ключ и значение. Это основной цикл для массивов.\n\n- `as $value` — только значение.\n- `as $key => $value` — ключ и значение.\n- Работает с ассоциативными массивами.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$items = ['a', 'b', 'c'];\nforeach ($items as $index => $item) { echo $index, \":\", $item, \" \"; }\necho \"\\n\";\n"
+        },
+        {
+          "id": 17,
+          "idx": 5,
+          "title": "while и do-while",
+          "bodyMd": "`while` проверяет условие до шага, `do-while` — после. Шаг обязательно должен приближать к выходу.\n\n- Условие проверяется каждый шаг.\n- Избегайте вечного цикла.\n- `break` прерывает цикл.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$i = 0;\nwhile ($i < 3) { echo $i; $i++; }\necho \"\\n\";\n"
+        },
+        {
+          "id": 18,
+          "idx": 6,
+          "title": "break и continue",
+          "bodyMd": "`break` выходит из цикла, `continue` пропускает остаток текущего шага.\n\n- `continue` — к следующему шагу.\n- `break` — из цикла.\n- Оба оператора поддерживают уровень вложенности.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfor ($i = 0; $i < 6; $i++) {\n    if ($i === 2) { continue; }\n    if ($i === 5) { break; }\n    echo $i;\n}\necho \"\\n\";\n"
+        },
+        {
+          "id": 270,
+          "idx": 7,
+          "title": "switch",
+          "bodyMd": "`switch` сравнивает выражение с каждым `case` нестрого (`==`). Нужен `break`, иначе выполнение «провалится» дальше.\n\n- Забытый `break` — частая ошибка.\n- Сравнение нестрогое — используйте `match`.\n- `default` — как `else`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$x = 2;\nswitch ($x) {\n    case 1: echo \"один\"; break;\n    case 2: echo \"два\"; break;\n    default: echo \"другое\";\n}\n"
+        },
+        {
+          "id": 271,
+          "idx": 8,
+          "title": "match",
+          "bodyMd": "`match` сравнивает строго (`===`), возвращает значение и не требует `break`. `default` обязателен при неполном покрытии.\n\n- Строгое сравнение.\n- Возвращает значение.\n- Несколько значений через запятую.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$x = \"b\";\necho match ($x) { \"a\" => 1, \"b\" => 2, default => 0 }, \"\\n\";\n"
+        },
+        {
+          "id": 272,
+          "idx": 9,
+          "title": "foreach по ссылке",
+          "bodyMd": "`foreach ($a as &$v)` позволяет менять элементы массива. После цикла `$v` остаётся ссылкой — его нужно `unset()`.\n\n- `&$v` — изменение на месте.\n- `unset($v)` обязателен.\n- Или обходите по ключу.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$a = [1, 2, 3];\nforeach ($a as &$v) { $v *= 2; }\nunset($v);\necho implode(\",\", $a), \"\\n\";\n"
+        },
+        {
+          "id": 273,
+          "idx": 10,
+          "title": "continue 2",
+          "bodyMd": "`continue` и `break` принимают числовой уровень вложенности. `continue 2` продолжает внешний цикл.\n\n- `break 2` выходит из двух циклов.\n- Уровень считается от 1.\n- Часто заменяется флагом.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfor ($i = 0; $i < 3; $i++) {\n    for ($j = 0; $j < 3; $j++) {\n        if ($j === 1) continue 2;\n        echo \"$i$j \";\n    }\n}\n"
+        },
+        {
+          "id": 274,
+          "idx": 11,
+          "title": "do-while",
+          "bodyMd": "`do { ... } while ($cond);` выполняет тело хотя бы один раз — условие проверяется после шага.\n\n- Тело — минимум один раз.\n- Условие после шага.\n- Отличается от `while`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$i = 0;\ndo { echo $i; $i++; } while ($i < 3);\necho \"\\n\";\n"
+        },
+        {
+          "id": 275,
+          "idx": 12,
+          "title": "Генераторы",
+          "bodyMd": "`yield` превращает функцию в генератор — она возвращает значения по одному, не выделяя весь массив.\n\n- `yield` вместо `return`.\n- Экономия памяти.\n- Работает в `foreach`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfunction gen(): Generator {\n    for ($i = 0; $i < 3; $i++) yield $i;\n}\nforeach (gen() as $v) echo $v, \" \";\necho \"\\n\";\n"
+        }
+      ]
+    },
+    {
+      "slug": "M3",
+      "title": "Функции и match",
+      "theory": [
+        {
+          "id": 19,
+          "idx": 1,
+          "title": "Функции",
+          "bodyMd": "Функция объявляется через `function`, возвращаемый тип пишется после двоеточия. При `strict_types=1` возврат проверяется строго.\n\n- Типы параметров и возврата.\n- `return` завершает функцию.\n- Имя функции не чувствительно к регистру.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfunction add(int $a, int $b): int { return $a + $b; }\necho add(2, 3), \"\\n\";\n"
+        },
+        {
+          "id": 20,
+          "idx": 2,
+          "title": "Аргументы по умолчанию",
+          "bodyMd": "Параметр может иметь значение по умолчанию. Такой параметр должен стоять после обязательных.\n\n- Значение по умолчанию — `= 0.0`.\n- Необязательные параметры — справа.\n- Тип возврата — `float`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfunction price(float $p, float $discount = 0.0): float {\n    return $p * (1 - $discount / 100);\n}\necho price(200.0), \" \", price(200.0, 10.0), \"\\n\";\n"
+        },
+        {
+          "id": 21,
+          "idx": 3,
+          "title": "Именованные аргументы",
+          "bodyMd": "Имена параметров можно указывать при вызове: `f(b: 2, a: 5)`. Порядок тогда не важен.\n\n- Формат: `имя: значение`.\n- Пропущенные параметры берут default.\n- Удобно для длинных сигнатур.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfunction sub(int $a, int $b): int { return $a - $b; }\necho sub(b: 2, a: 5), \"\\n\";\n"
+        },
+        {
+          "id": 22,
+          "idx": 4,
+          "title": "Стрелочные функции",
+          "bodyMd": "`fn($x) => ...` — компактная форма анонимной функции. Переменные из внешней области захватываются автоматически.\n\n- `fn` короче `function`.\n- Захват `$k` не требует `use`.\n- Подходит для колбэков массивов.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$k = 3;\n$mul = fn(int $x): int => $x * $k;\necho $mul(4), \"\\n\";\n"
+        },
+        {
+          "id": 23,
+          "idx": 5,
+          "title": "match",
+          "bodyMd": "`match` сравнивает строго (`===`) и возвращает значение. `default` обязателен, если нет полного покрытия.\n\n- Строгое сравнение.\n- Несколько значений через запятую.\n- `default` вместо `break`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$d = \"sat\";\necho match ($d) { \"sat\", \"sun\" => \"выходной\", \"mon\" => \"будний\", default => \"неизвестно\" }, \"\\n\";\n"
+        },
+        {
+          "id": 24,
+          "idx": 6,
+          "title": "Pipe-оператор (8.5)",
+          "bodyMd": "`|>` передаёт значение слева первым аргументом функции справа. Цепочка заменяет вложенные вызовы.\n\n- `|>` доступен с PHP 8.5 и в 8.6.\n- Функция справа — first-class callable `fn(...)`.\n- Читается слева направо.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$length = \"php\" |> strtoupper(...) |> strlen(...);\necho $length, \"\\n\";\n"
+        },
+        {
+          "id": 145,
+          "idx": 7,
+          "title": "clamp — ограничение диапазона",
+          "bodyMd": "Встроенная `clamp($value, $min, $max)` — вернёт `$value` в пределах диапазона `[$min, $max]`: если ниже минимума — `$min`, если выше максимума — `$max`.\n\n- Возвращает исходное значение, если в диапазоне.\n- Ниже минимума — минимум; выше — максимум.\n- Работает с любыми comparable (int, float, строки).",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfunction clampValue(int $value, int $min, int $max): int {\n    return clamp($value, $min, $max);\n}\necho clampValue(-3, 0, 10), \" \", clampValue(5, 0, 10), \" \", clampValue(50, 0, 10), \"\\n\";\n"
+        },
+        {
+          "id": 276,
+          "idx": 8,
+          "title": "Возвращаемые типы",
+          "bodyMd": "После двоеточия указывается тип возврата: `int`, `float`, `string`, `bool`, `array`, `void`, `never`, `mixed`. При `strict_types=1` приведение не производится.\n\n- `void` — без возврата.\n- `never` — всегда бросает/выходит.\n- `mixed` — любой тип.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfunction f(int $x): float { return $x / 2; }\necho f(5), \"\\n\";\n"
+        },
+        {
+          "id": 277,
+          "idx": 9,
+          "title": "По ссылке",
+          "bodyMd": "`function f(&$x)` принимает аргумент по ссылке и может изменить оригинал. В judge такие функции не используются — побочные эффекты не сравниваются.\n\n- `&` в параметре — ссылка.\n- Изменяет переданную переменную.\n- Избегайте в задачах judge.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfunction inc(&$x): void { $x++; }\n$n = 5; inc($n);\necho $n, \"\\n\";\n"
+        },
+        {
+          "id": 278,
+          "idx": 10,
+          "title": "first-class callable",
+          "bodyMd": "Синтаксис `strlen(...)` создаёт `Closure` из функции без её вызова. Это основа partial function application в PHP 8.6.\n\n- `f(...)` — замыкание.\n- Работает с методами: `$obj->m(...)`.\n- База для PFA.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$len = strlen(...);\necho $len(\"php\"), \"\\n\";\n"
+        },
+        {
+          "id": 279,
+          "idx": 11,
+          "title": "Partial application",
+          "bodyMd": "PHP 8.6: `f(1, ?, 3)` возвращает замыкание с одним незаполненным аргументом. `?` — плейсхолдер.\n\n- `?` — плейсхолдер аргумента.\n- Возвращает `Closure`.\n- Доступно с PHP 8.6.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfunction volume(int $w, int $h, int $d): int { return $w * $h * $d; }\n$box = volume(2, ?, 4);\necho $box(3), \"\\n\";\n"
+        },
+        {
+          "id": 280,
+          "idx": 12,
+          "title": "Атрибуты",
+          "bodyMd": "Атрибуты — метаданные в виде `#[Attr(...])`. Читаются через ReflectionAttribute. Встроенные: `#[Override]`, `#[Deprecated]`.\n\n- `#[...]` — синтаксис атрибута.\n- Не влияют на выполнение.\n- Читаются через Reflection.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n#[Deprecated(\"старый API\")]\nfunction old(): int { return 1; }\necho old(), \"\\n\";\n"
+        }
+      ]
+    },
+    {
+      "slug": "M4",
+      "title": "Массивы (ядро)",
+      "theory": [
+        {
+          "id": 25,
+          "idx": 1,
+          "title": "Индексированные массивы",
+          "bodyMd": "Массив создаётся через `[]`. `count()` возвращает число элементов, индексация начинается с нуля.\n\n- `[]` — короткая запись.\n- Индексы с нуля.\n- `count()` для длины.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$nums = [10, 20, 30];\necho count($nums), \" \", $nums[1], \"\\n\";\n"
+        },
+        {
+          "id": 26,
+          "idx": 2,
+          "title": "Ассоциативные массивы",
+          "bodyMd": "Ключами могут быть строки и целые числа. Доступ — через `$arr['key']`.\n\n- Ключ → значение.\n- Проверка — `isset()`/`array_key_exists()`.\n- Порядок ключей сохраняется.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$user = [\"name\" => \"Аня\", \"age\" => 20];\necho $user[\"name\"], \" \", $user[\"age\"], \"\\n\";\n"
+        },
+        {
+          "id": 27,
+          "idx": 3,
+          "title": "Обход массива",
+          "bodyMd": "`foreach` — основной способ обхода. Он работает и с ключами, и со значениями.\n\n- `as $value` для значений.\n- `as $key => $value` для пар.\n- Изменение копии не меняет массив.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$row = [\"a\" => 1, \"b\" => 2];\nforeach ($row as $key => $value) { echo $key, \"=\", $value, \" \"; }\necho \"\\n\";\n"
+        },
+        {
+          "id": 28,
+          "idx": 4,
+          "title": "array_map",
+          "bodyMd": "`array_map()` применяет колбэк к каждому элементу и возвращает новый массив.\n\n- Возвращает новый массив.\n- Колбэк получает элемент.\n- Сохраняет порядок.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$nums = [1, 2, 3];\n$doubled = array_map(fn(int $n): int => $n * 2, $nums);\necho implode(\",\", $doubled), \"\\n\";\n"
+        },
+        {
+          "id": 29,
+          "idx": 5,
+          "title": "array_filter",
+          "bodyMd": "`array_filter()` оставляет элементы, для которых колбэк вернул `true`. Ключи сохраняются.\n\n- Предикат возвращает bool.\n- Ключи сохраняются.\n- Для списка нужен `array_values()`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$nums = [1, 2, 3, 4];\n$even = array_filter($nums, fn(int $n): bool => $n % 2 === 0);\necho implode(\",\", $even), \"\\n\";\n"
+        },
+        {
+          "id": 30,
+          "idx": 6,
+          "title": "Свёртка массива",
+          "bodyMd": "`array_reduce()` собирает одно значение из всех элементов. Начальное значение передаётся третьим аргументом.\n\n- Аккумулятор — первый аргумент колбэка.\n- Начальное значение обязательно.\n- Альтернатива — `array_sum()`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$nums = [1, 2, 3, 4];\n$sum = array_reduce($nums, fn(int $acc, int $n): int => $acc + $n, 0);\necho $sum, \"\\n\";\n"
+        },
+        {
+          "id": 281,
+          "idx": 7,
+          "title": "Ключи массива",
+          "bodyMd": "Ключами могут быть `int` и `string`. Числовые строки автоматически приводятся к int: `'5'` → `5`.\n\n- `'5'` становится `5`.\n- '01' остаётся строкой.\n- Порядок вставки сохраняется.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$a = [\"5\" => \"пять\", \"x\" => \"икс\"];\nvar_dump(array_keys($a));\n"
+        },
+        {
+          "id": 282,
+          "idx": 8,
+          "title": "array_key_exists",
+          "bodyMd": "В отличие от `isset()`, `array_key_exists()` возвращает `true` для ключа со значением `null`.\n\n- `isset` → false для null.\n- `array_key_exists` → true.\n- Важно для кэшей.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$a = [\"k\" => null];\nvar_dump(isset($a[\"k\"]), array_key_exists(\"k\", $a));\n"
+        },
+        {
+          "id": 283,
+          "idx": 9,
+          "title": "Сортировка массивов",
+          "bodyMd": "`sort()` сортирует значения и переиндексирует ключи, `asort()` сохраняет ключи, `ksort()` сортирует по ключам, `rsort()` — по убыванию.\n\n- `sort` теряет ключи.\n- `asort` сохраняет ключи.\n- `usort` — компаратор.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$a = [3 => \"c\", 1 => \"a\", 2 => \"b\"];\nasort($a);\necho implode(\",\", $a), \"\\n\";\n"
+        },
+        {
+          "id": 284,
+          "idx": 10,
+          "title": "array_column",
+          "bodyMd": "`array_column($rows, $field)` извлекает колонку из массива строк. Третий аргумент — ключ для результата.\n\n- Второй аргумент — поле.\n- Третий — ключ результата.\n- Пропускает строки без поля.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$rows = [[\"id\" => 1, \"name\" => \"Аня\"], [\"id\" => 2, \"name\" => \"Бор\"]];\necho implode(\",\", array_column($rows, \"name\")), \"\\n\";\n"
+        },
+        {
+          "id": 285,
+          "idx": 11,
+          "title": "Распаковка [...$a]",
+          "bodyMd": "Оператор `...` распаковывает массив в список аргументов или другой массив (PHP 7.4+ для строковых ключей).\n\n- `[...$a, 4]` — новый массив.\n- `f(...$args)` — аргументы.\n- Строковые ключи перезаписывают.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$a = [1, 2];\n$b = [...$a, 3];\necho implode(\",\", $b), \"\\n\";\n"
+        },
+        {
+          "id": 286,
+          "idx": 12,
+          "title": "array_search",
+          "bodyMd": "`array_search($needle, $haystack, true)` ищет значение и возвращает ключ или `false`. Третий аргумент — строгое сравнение.\n\n- `false` если не найдено.\n- Строгий режим рекомендуется.\n- Ключ может быть `0` — проверяйте `=== false`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$a = [\"a\", \"b\", \"c\"];\nvar_dump(array_search(\"b\", $a, true));\n"
+        }
+      ]
+    },
+    {
+      "slug": "M5",
+      "title": "Строки и regex",
+      "theory": [
+        {
+          "id": 31,
+          "idx": 1,
+          "title": "Длина строки",
+          "bodyMd": "`strlen()` считает байты, `mb_strlen()` — символы в UTF-8. Для кириллицы используйте `mb_*`.\n\n- `strlen()` — байты.\n- `mb_strlen()` — символы.\n- Расширение mbstring включено в раннере.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho strlen(\"Привет\"), \" \", mb_strlen(\"Привет\"), \"\\n\";\n"
+        },
+        {
+          "id": 32,
+          "idx": 2,
+          "title": "Замены",
+          "bodyMd": "`str_replace()` меняет подстроки, `strtr()` работает с картой соответствий.\n\n- `str_replace` для пар.\n- `strtr` для карты.\n- Возвращают новую строку.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho str_replace(\"a\", \"o\", \"banana\"), \"\\n\";\necho strtr(\"абв\", [\"а\" => \"a\", \"б\" => \"b\"]), \"\\n\";\n"
+        },
+        {
+          "id": 33,
+          "idx": 3,
+          "title": "Регулярные выражения",
+          "bodyMd": "`preg_match()` возвращает 1 при совпадении, 0 если совпадений нет. Шаблон заключается в разделители `/.../`.\n\n- Возвращает 0 или 1.\n- Модификатор `u` — для UTF-8.\n- Модификатор `i` — без регистра.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho preg_match(\"/^[a-z]+$/\", \"abc\"), \" \", preg_match(\"/^[a-z]+$/\", \"a1\"), \"\\n\";\n"
+        },
+        {
+          "id": 34,
+          "idx": 4,
+          "title": "Извлечение чисел",
+          "bodyMd": "`preg_match_all()` заполняет массив совпадений. Модификатор `-?\\d+` находит целые числа со знаком.\n\n- Результат — в `$m[0]`.\n- `\\d` — цифра.\n- `+` — одно или более повторений.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\npreg_match_all(\"/-?\\d+/\", \"a1 b-2 c3\", $m);\necho implode(\",\", $m[0]), \"\\n\";\n"
+        },
+        {
+          "id": 35,
+          "idx": 5,
+          "title": "Разбивка строки",
+          "bodyMd": "`explode()` делит строку по разделителю, `implode()` собирает обратно.\n\n- `explode` возвращает массив.\n- `implode` склеивает.\n- Третий аргумент `explode` ограничивает число частей.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$parts = explode(\",\", \"a,b,c\");\necho count($parts), \" \", implode(\"-\", $parts), \"\\n\";\n"
+        },
+        {
+          "id": 36,
+          "idx": 6,
+          "title": "Форматирование",
+          "bodyMd": "`sprintf()` подставляет значения в шаблон с указанием типов: `%d`, `%s`, `%f`.\n\n- `%d` — целое.\n- `%s` — строка.\n- Возвращает строку, не выводит её.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho sprintf(\"%s: %d\", \"баллы\", 20), \"\\n\";\n"
+        },
+        {
+          "id": 287,
+          "idx": 7,
+          "title": "mb_* функции",
+          "bodyMd": "`mb_strlen`, `mb_substr`, `mb_strtolower` учитывают UTF-8. Обычные `strlen`, `substr`, `strtolower` считают байты.\n\n- `mb_strlen` — символы.\n- `strlen` — байты.\n- Модуль mbstring в раннере.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho strlen(\"Привет\"), \" \", mb_strlen(\"Привет\"), \"\\n\";\n"
+        },
+        {
+          "id": 288,
+          "idx": 8,
+          "title": "substr",
+          "bodyMd": "`substr($s, $start, $length)` — подстрока. Отрицательный `$start` считается с конца строки.\n\n- Индексы с нуля.\n- Отрицательный start — с конца.\n- Для UTF-8 — `mb_substr`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho substr(\"abcdef\", 1, 3), \" \", substr(\"abcdef\", -2), \"\\n\";\n"
+        },
+        {
+          "id": 289,
+          "idx": 9,
+          "title": "str_replace с массивами",
+          "bodyMd": "`str_replace($from, $to, $s)` принимает массивы шаблонов и замен — замены применяются последовательно.\n\n- Массивы — по позициям.\n- Замены применяются по очереди.\n- `strtr` работает с картой.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho str_replace([\"a\", \"b\"], [\"1\", \"2\"], \"a-b-a\"), \"\\n\";\n"
+        },
+        {
+          "id": 290,
+          "idx": 10,
+          "title": "Якоря регулярки",
+          "bodyMd": "`^` — начало строки, `$` — конец. Без них `preg_match` ищет совпадение в любом месте.\n\n- `^...$` — полное совпадение.\n- `\\A` / `\\z` — жёсткие якоря.\n- `preg_match` возвращает 0/1.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nvar_dump(preg_match(\"/^abc$/\", \"abc\"), preg_match(\"/abc/\", \"xabcx\"));\n"
+        },
+        {
+          "id": 291,
+          "idx": 11,
+          "title": "Жадность",
+          "bodyMd": "Квантификаторы `*`, `+` жадные — захватывают максимум. `?` после них делает их ленивыми.\n\n- .* жадно захватывает до последнего `>`.\n- Ленивый вариант — `.*?`.\n- Используйте классы вместо `.`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\npreg_match('/<(.+)>(.*)<\\/.*>/', \"<b>жир</b>\", $m);\necho $m[1], \" \", $m[2], \"\\n\";\n"
+        },
+        {
+          "id": 292,
+          "idx": 12,
+          "title": "preg_split",
+          "bodyMd": "`preg_split($pattern, $s, -1, PREG_SPLIT_NO_EMPTY)` делит строку по регулярке и убирает пустые части.\n\n- Флаг `PREG_SPLIT_NO_EMPTY`.\n- Регулярка как разделитель.\n- Для UTF-8 добавьте `u`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$parts = preg_split(\"/\\s+/\", \"  a  b c \", -1, PREG_SPLIT_NO_EMPTY);\necho implode(\"|\", $parts), \"\\n\";\n"
+        }
+      ]
+    },
+    {
+      "slug": "M6",
+      "title": "ООП: классы, enum, hooks",
+      "theory": [
+        {
+          "id": 37,
+          "idx": 1,
+          "title": "Класс и promotion",
+          "bodyMd": "Конструктор с модификаторами свойств создаёт и инициализирует поля одним выражением — это promotion.\n\n- `public` в конструкторе создаёт свойство.\n- `final` запрещает наследование.\n- Объект создаётся через `new`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfinal class Point {\n    public function __construct(public float $x, public float $y) {}\n}\necho (new Point(1.5, 2.0))->x, \"\\n\";\n"
+        },
+        {
+          "id": 38,
+          "idx": 2,
+          "title": "readonly-класс",
+          "bodyMd": "`readonly class` делает все свойства неизменяемыми после инициализации. Изменить их можно только сразу после `clone` внутри метода класса.\n\n- Свойства нельзя менять после записи.\n- Подходит для DTO.\n- Для копии используйте `clone`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfinal readonly class Money {\n    public function __construct(public float $amount) {}\n}\necho (new Money(10.5))->amount, \"\\n\";\n"
+        },
+        {
+          "id": 39,
+          "idx": 3,
+          "title": "enum",
+          "bodyMd": "Перечисление задаёт конечный набор значений. Backed-enum имеет скалярное `value` и метод `from()`.\n\n- `case` объявляет значение.\n- `->value` возвращает скаляр.\n- `::from()` ищет по значению.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nenum Status: string { case New = \"new\"; case Done = \"done\"; }\necho Status::New->value, \" \", Status::from(\"done\")->name, \"\\n\";\n"
+        },
+        {
+          "id": 40,
+          "idx": 4,
+          "title": "Интерфейс",
+          "bodyMd": "Интерфейс описывает контракт методов. Класс реализует его через `implements`.\n\n- Интерфейс не содержит реализации.\n- `implements` подключает контракт.\n- Все методы должны быть реализованы.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\ninterface Shape { public function area(): float; }\nfinal class Rect implements Shape {\n    public function __construct(private float $w, private float $h) {}\n    public function area(): float { return $this->w * $this->h; }\n}\necho (new Rect(2.0, 3.0))->area(), \"\\n\";\n"
+        },
+        {
+          "id": 41,
+          "idx": 5,
+          "title": "Property hooks (8.4)",
+          "bodyMd": "Хук `set` перехватывает запись в свойство. Новое значение доступно как `$value`.\n\n- `set =>` — короткая форма хука.\n- `$value` — новое значение.\n- Хук работает и в конструкторе.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfinal class User {\n    public int $age { set => max(0, $value); }\n    public function __construct(int $age) { $this->age = $age; }\n}\necho (new User(-5))->age, \"\\n\";\n"
+        },
+        {
+          "id": 42,
+          "idx": 6,
+          "title": "clone with (8.5)",
+          "bodyMd": "`clone($obj, ['prop' => value])` копирует объект и меняет поля копии. Для readonly-свойств это работает только внутри метода класса: снаружи свойство защищено.\n\n- Синтаксис: `clone($obj, [...])`.\n- Исходный объект не меняется.\n- Попытка записи извне даёт ошибку protected(set).",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfinal readonly class Counter {\n    public function __construct(public int $value) {}\n    public function inc(): Counter {\n        return clone($this, [\"value\" => $this->value + 1]);\n    }\n}\necho (new Counter(1))->inc()->value, \"\\n\";\n"
+        },
+        {
+          "id": 146,
+          "idx": 7,
+          "title": "Time\\Duration — длительности",
+          "bodyMd": "Класс `Time\\Duration` представляет время в наносекундах. Фабрики: `fromSeconds(int $seconds, int $nanoseconds = 0)`, `fromMilliseconds()`, `fromMinutes()`, `fromHours()`, `fromNanoseconds()`. Свойства: `$seconds`, `$nanoseconds`, `$negative`. Методы: `add()`, `sub()`, `multiplyBy()`, `compare()` — сравнение с `<=>`.\n\n- Создаём через фабрику `Duration::fromSeconds()`.\n- `->seconds` / `->nanoseconds` — readonly-свойства.\n- Сравнение: `duration1 <=> duration2`, `<`, `==`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nuse Time\\Duration;\nfunction durationSum(int $secondsA, int $secondsB): Duration {\n    return Duration::fromSeconds($secondsA + $secondsB);\n}\necho durationSum(1, 2)->seconds, \" \", durationSum(1, 2)->nanoseconds, \"\\n\";\n"
+        },
+        {
+          "id": 147,
+          "idx": 8,
+          "title": "Duration: сравнение и суммы",
+          "bodyMd": "`Duration` совместим с операторами сравнения. `min()` и `max()` работают напрямую — полезно для timeout. `add()`/`sub()`/`multiplyBy()` возвращают новые объекты — иммутабельность.\n\n- Сравниваем с `<`, `>`, `<=>` и `min()/max()`.\n- Свойства `$seconds`, `$nanoseconds` — readonly.\n- Методы не меняют исходный объект — возвращают новый.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nuse Time\\Duration;\n$a = Duration::fromSeconds(1);\n$b = Duration::fromSeconds(2);\nvar_dump($a < $b);\nvar_dump(min($a, Duration::fromSeconds(0)));\nvar_dump($a->add($b)->seconds);\n"
+        },
+        {
+          "id": 148,
+          "idx": 9,
+          "title": "Enum Direction + label()",
+          "bodyMd": "Перечисление `enum Direction: string` с кейсами `Ascending`/`Descending`. `label(Direction $d)` возвращает строку с помощью `match`.\n\n- `match` возвращает значение по строгому сравнению.\n- Бэковые значения (`'Ascending'`, `'Descending'`) — маппятся через `Direction::from()`.\n- Кейсы — используются везде, где тип нужен строгим способом.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nenum Direction: string { case Ascending = 'Ascending'; case Descending = 'Descending'; }\nfunction label(Direction $d): string {\n    return match ($d) { Direction::Ascending => 'ASC', Direction::Descending => 'DESC' };\n}\necho label(Direction::Ascending), \" \", label(Direction::Descending), \"\\n\";\n"
+        },
+        {
+          "id": 149,
+          "idx": 10,
+          "title": "Readonly-свойства с default",
+          "bodyMd": "В PHP 8.6 readonly-свойства могут иметь default-значение. `public string $parser = 'SlugParser'` — default инициализирует свойство — перезаписать его в конструкторе нельзя.\n\n- Default — инициализация; в конструкторе — перезапись.\n- Удобно для неизменяемых значений.\n- Ошибка при попытке записи извне: readonly.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfinal readonly class SlugRule {\n    public string $parser = 'SlugParser';\n}\necho (new SlugRule())->parser, \"\\n\";\n"
+        },
+        {
+          "id": 293,
+          "idx": 11,
+          "title": "Видимость",
+          "bodyMd": "`public`, `protected`, `private` — модификаторы доступа. Свойства по умолчанию `public`.\n\n- `private` — только внутри класса.\n- `protected` — плюс наследники.\n- Обращение к private извне — Error.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nclass Box {\n    public $a = 1;\n    private $b = 2;\n    public function get(): int { return $this->b; }\n}\necho (new Box())->get(), \"\\n\";\n"
+        },
+        {
+          "id": 294,
+          "idx": 12,
+          "title": "Статические члены",
+          "bodyMd": "`static`-свойства и методы принадлежат классу, а не объекту. Доступ — `Class::$prop`, `self::method()`.\n\n- `self::` — текущий класс.\n- `static::` — позднее связывание.\n- Одно значение на всех объектах.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nclass Counter {\n    public static int $count = 0;\n    public static function inc(): int { return ++self::$count; }\n}\necho Counter::inc(), \" \", Counter::inc(), \"\\n\";\n"
+        },
+        {
+          "id": 295,
+          "idx": 13,
+          "title": "Константы класса",
+          "bodyMd": "`const` внутри класса объявляет константу. Доступ — `self::NAME` или `Class::NAME`. Типизированные константы — с PHP 8.3.\n\n- Константы не изменяются.\n- Типизированные — с PHP 8.3.\n- `self::` внутри класса.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nclass Config {\n    public const string VERSION = \"8.6\";\n}\necho Config::VERSION, \"\\n\";\n"
+        },
+        {
+          "id": 296,
+          "idx": 14,
+          "title": "Магические методы",
+          "bodyMd": "`__construct()`, `__toString()`, `__get()`, `__call()` — магические методы, вызываемые автоматически.\n\n- `__toString` для приведения к строке.\n- `__get`/`__set` для доступа к полям.\n- Избегайте злоупотребления.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nclass S {\n    public function __construct(private string $v) {}\n    public function __toString(): string { return $this->v; }\n}\necho new S(\"php\"), \"\\n\";\n"
+        },
+        {
+          "id": 297,
+          "idx": 15,
+          "title": "Трейты",
+          "bodyMd": "`trait` — повторно используемый набор методов. Подключается через `use TraitName;` внутри класса.\n\n- `use` внутри класса — трейт.\n- Приоритет: класс > трейт > родитель.\n- Конфликт — `insteadof`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\ntrait Loggable {\n    public function log(string $m): string { return \"[LOG] $m\"; }\n}\nclass Service { use Loggable; }\necho (new Service())->log(\"ok\"), \"\\n\";\n"
+        },
+        {
+          "id": 298,
+          "idx": 16,
+          "title": "Клонирование",
+          "bodyMd": "`clone` создаёт неглубокую копию объекта. `__clone()` позволяет скорректировать копию. PHP 8.5 добавил `clone($obj, [...])`.\n\n- `clone` — поверхностная копия.\n- `__clone()` — хук копирования.\n- `clone with` — с PHP 8.5.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nclass A { public function __construct(public int $v) {}\n    public function copy(int $v): A { return clone($this, [\"v\" => $v]); }\n}\necho (new A(1))->copy(2)->v, \"\\n\";\n"
+        }
+      ]
+    },
+    {
+      "slug": "M7",
+      "title": "Данные: JSON, CSV, PDO",
+      "theory": [
+        {
+          "id": 43,
+          "idx": 1,
+          "title": "JSON",
+          "bodyMd": "`json_encode()` превращает значение в JSON, `json_decode(..., true)` — в массив. Флаги управляют форматом вывода.\n\n- `JSON_UNESCAPED_UNICODE` сохраняет кириллицу.\n- `true` во втором аргументе — массив.\n- Ошибка — `json_last_error()`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$data = [\"name\" => \"Аня\", \"age\" => 20];\necho json_encode($data, JSON_UNESCAPED_UNICODE), \"\\n\";\n"
+        },
+        {
+          "id": 44,
+          "idx": 2,
+          "title": "json_validate",
+          "bodyMd": "С PHP 8.3 проверять JSON можно без полного разбора — `json_validate()`. Это быстрее, чем `json_decode()` ради проверки.\n\n- Доступен с PHP 8.3.\n- Возвращает bool.\n- После проверки всё равно нужен `json_decode()`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho (json_validate(\"{\\\"a\\\":1}\") ? \"ок\" : \"плохо\"), \" \";\necho (json_validate(\"{\") ? \"ок\" : \"плохо\"), \"\\n\";\n"
+        },
+        {
+          "id": 45,
+          "idx": 3,
+          "title": "CSV",
+          "bodyMd": "`str_getcsv()` разбирает одну строку CSV с учётом кавычек. Разделитель по умолчанию — запятая.\n\n- Кавычки защищают разделитель.\n- Возвращает массив полей.\n- CRLF убирайте заранее.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$row = str_getcsv('\"x,y\",2');\necho count($row), \" \", $row[0], \"\\n\";\n"
+        },
+        {
+          "id": 46,
+          "idx": 4,
+          "title": "Query-строка",
+          "bodyMd": "`parse_str()` разбирает `a=1&b=2` в массив. Повтор ключа заменяет предыдущее значение.\n\n- Значения декодируются автоматически.\n- Повторы перезаписываются.\n- Ключи с пробелами превращаются в `_`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nparse_str(\"a=1&b=2\", $query);\necho $query[\"a\"], \"+\", $query[\"b\"], \"\\n\";\n"
+        },
+        {
+          "id": 47,
+          "idx": 5,
+          "title": "PDO",
+          "bodyMd": "PDO подключается к базе через DSN. Параметры запроса передаются отдельно через `prepare()`/`execute()` — это защищает от инъекций.\n\n- DSN `sqlite::memory:` для тестов.\n- `prepare()` вместо подстановки строкой.\n- `fetchAll(PDO::FETCH_ASSOC)` для списка.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE t (id INTEGER, name TEXT)\");\n$stmt = $db->prepare(\"INSERT INTO t VALUES (?, ?)\");\n$stmt->execute([1, \"Аня\"]);\nforeach ($db->query(\"SELECT name FROM t\") as $row) { echo $row[\"name\"], \"\\n\"; }\n"
+        },
+        {
+          "id": 48,
+          "idx": 6,
+          "title": "Исключения",
+          "bodyMd": "`throw` создаёт исключение, `try/catch` перехватывает его. В judge непойманное исключение даёт вердикт RE.\n\n- `throw new ...` прерывает выполнение.\n- `catch` указывает тип.\n- Непойманное исключение — RE.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\ntry {\n    throw new RuntimeException(\"неверный формат\");\n} catch (RuntimeException $e) {\n    echo $e->getMessage(), \"\\n\";\n}\n"
+        },
+        {
+          "id": 150,
+          "idx": 7,
+          "title": "pack/unpack — упаковка",
+          "bodyMd": "`pack('v', $value)` — бинарная строка из unsigned short. `unpack('v', $packed)[1]` — обратное преобразование.\n\n- `v`/`n` фиксируют little-/big-endian; модификаторы `<`/`>` (PHP 8.6) — для `s,S,l,L,q,Q,f,d`.\n- `pack` вернёт бинарную строку — не используйте для вывода.\n- В `unpack` значение по индексу `1`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho pack('v', 300), \"\\n\";\n"
+        },
+        {
+          "id": 299,
+          "idx": 8,
+          "title": "json_encode флаги",
+          "bodyMd": "`JSON_UNESCAPED_UNICODE` сохраняет кириллицу, `JSON_PRETTY_PRINT` добавляет отступы, `JSON_THROW_ON_ERROR` бросает исключение при ошибке.\n\n- Флаги объединяются через `|`.\n- `JSON_THROW_ON_ERROR` — исключение.\n- `json_last_error()` для диагностики.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\necho json_encode([\"к\" => \"знач\"], JSON_UNESCAPED_UNICODE), \"\\n\";\n"
+        },
+        {
+          "id": 300,
+          "idx": 9,
+          "title": "json_decode ассоциативно",
+          "bodyMd": "Второй аргумент `true` превращает объекты в массивы. Без него получаются `stdClass`.\n\n- `true` → массивы.\n- Без `true` → `stdClass`.\n- Проверяйте `json_last_error()`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$o = json_decode('{\"a\":1}');\n$a = json_decode('{\"a\":1}', true);\necho $o->a, \" \", $a[\"a\"], \"\\n\";\n"
+        },
+        {
+          "id": 301,
+          "idx": 10,
+          "title": "CSV и fgetcsv",
+          "bodyMd": "`fgetcsv()` разбирает CSV-строку из потока с учётом кавычек и CRLF. Для строки — `php://temp`.\n\n- Работает с кавычками.\n- CRLF обрабатывается.\n- Закрывайте поток.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$h = fopen(\"php://temp\", \"r+\");\nfwrite($h, \"a,b\\n1,2\\n\");\nrewind($h);\nwhile (($row = fgetcsv($h)) !== false) echo implode(\"|\", $row), \"\\n\";\n"
+        },
+        {
+          "id": 302,
+          "idx": 11,
+          "title": "PDO FETCH режимы",
+          "bodyMd": "`PDO::FETCH_ASSOC` — ассоциативный массив, `FETCH_NUM` — индексы, `FETCH_COLUMN` — одна колонка, `FETCH_OBJ` — объект.\n\n- `FETCH_ASSOC` — по именам полей.\n- `FETCH_COLUMN` — первая колонка.\n- Режим — аргумент `fetchAll()`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE t (id INTEGER, name TEXT)\");\n$db->exec(\"INSERT INTO t VALUES (1, 'Аня')\");\necho $db->query(\"SELECT name FROM t\")->fetchColumn(), \"\\n\";\n"
+        },
+        {
+          "id": 303,
+          "idx": 12,
+          "title": "Подготовленные запросы",
+          "bodyMd": "`prepare()` + `execute([...])` защищают от SQL-инъекций. Плейсхолдеры `?` (позиционные) или `:name` (именованные).\n\n- Никогда не подставляйте строку напрямую.\n- `?` — позиционный плейсхолдер.\n- `:name` — именованный.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$db = new PDO(\"sqlite::memory:\");\n$db->exec(\"CREATE TABLE t (n INTEGER)\");\n$st = $db->prepare(\"INSERT INTO t VALUES (?)\");\n$st->execute([42]);\necho $db->query(\"SELECT n FROM t\")->fetchColumn(), \"\\n\";\n"
+        },
+        {
+          "id": 304,
+          "idx": 13,
+          "title": "Потоки php://",
+          "bodyMd": "`php://temp` — временный поток в памяти (с swap на диск), `php://memory` — только в памяти. Полезны для CSV без файлов.\n\n- `php://temp` — память + файл.\n- `php://memory` — только память.\n- Закрывайте `fclose()`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\n$h = fopen(\"php://temp\", \"r+\");\nfwrite($h, \"test\");\nrewind($h);\necho stream_get_contents($h), \"\\n\";\n"
+        }
+      ]
+    }
+  ],
+  "leaders": [
+    {
+      "nick": "track-smoke",
+      "rating": 120,
+      "solved": 25
+    },
+    {
+      "nick": "walk9447291",
+      "rating": 50,
+      "solved": 7
+    },
+    {
+      "nick": "kbtest1",
+      "rating": 45,
+      "solved": 2
+    },
+    {
+      "nick": "merge_07008393",
+      "rating": 30,
+      "solved": 3
+    },
+    {
+      "nick": "merge_05732720",
+      "rating": 30,
+      "solved": 3
+    }
+  ]
+}

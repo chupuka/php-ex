@@ -1,121 +1,147 @@
 import Link from "next/link";
-import { PaperSketch } from "@/components/paper-sketch";
-import { TaskTable } from "@/components/task-table";
-import { getRanking } from "@/lib/ranking";
-import { getTaskRows } from "@/lib/tasks";
+import { ActivityHeatmap } from "@/components/magic/activity-heatmap";
+import { OFFLINE_LEADERS, OFFLINE_MODULES, OFFLINE_TASKS } from "@/lib/offline";
 
-export const dynamic = "force-dynamic";
+/**
+ * Главная полностью статична: данные из локального снимка, без серверных
+ * запросов. Клиентские компоненты пробуют /api/* и при недоступности
+ * остаются на локальных данных.
+ */
 
-const FLOW_BOXES = [
-  { x: 20, label: "Браузер" },
-  { x: 200, label: "API" },
-  { x: 380, label: "Очередь" },
-  { x: 560, label: "Песочница" },
-  { x: 740, label: "Вердикт" },
-];
+const SAMPLE_CODE_HTML = [
+  `<span class="t-tag">&lt;?php</span>`,
+  ``,
+  `<span class="t-keyword">function</span> <span class="t-fn">sumEven</span>(<span class="t-keyword">array</span> <span class="t-var">$nums</span>): <span class="t-keyword">int</span> {`,
+  `  <span class="t-var">$sum</span> = <span class="t-number">0</span>;`,
+  `  <span class="t-keyword">foreach</span> (<span class="t-var">$nums</span> <span class="t-keyword">as</span> <span class="t-var">$n</span>) {`,
+  `    <span class="t-keyword">if</span> (<span class="t-var">$n</span> % <span class="t-number">2</span> === <span class="t-number">0</span>) {`,
+  `      <span class="t-var">$sum</span> += <span class="t-var">$n</span>;`,
+  `    }`,
+  `  }`,
+  `  <span class="t-keyword">return</span> <span class="t-var">$sum</span>;`,
+  `}`,
+].join("\n");
 
-const STEPS = [
-  "Откройте задачу.",
-  "Напишите функцию.",
-  "Отправьте — judge прогонит 6 тестов.",
-];
+function percent(solved: number, started: number) {
+  return started > 0 ? Math.round((100 * solved) / started) : 0;
+}
 
-export default async function HomePage() {
-  const [rows, ranking] = await Promise.all([getTaskRows(8), getRanking("all")]);
-  const top = ranking.rows.slice(0, 5);
+export default function HomePage() {
+  const rows = OFFLINE_TASKS.slice(0, 8);
+  const top = OFFLINE_LEADERS.slice(0, 5);
+
+  const moduleStats = OFFLINE_MODULES.map((module, index) => {
+    const items = OFFLINE_TASKS.filter((row) => row.module === module.slug);
+    const solved = items.reduce((sum, row) => sum + row.solvedCount, 0);
+    const started = items.reduce((sum, row) => sum + row.startedCount, 0);
+    return { slug: module.slug, title: module.title, percent: percent(solved, started), index };
+  });
 
   return (
-    <>
-      <div className="container page-grid" style={{ paddingBlockStart: "calc(var(--nav-h) + 28px)" }}>
-        <div>
-          <div className="eyebrow">Блок PHP · портал CodeEx</div>
-          <h1>Тренажёр PHP</h1>
-          <p className="lead">40 задач с автопроверкой. Модель sql-ex, язык PHP 8.5.</p>
-          <div style={{ display: "flex", gap: 8, marginBlock: "18px 20px", flexWrap: "wrap" }}>
-            <Link className="btn btn-primary" href="/tasks/20">Решить задачу 20</Link>
-            <Link className="btn btn-outline" href="/track">Карта модулей</Link>
-            <Link className="btn btn-ghost" href="/tasks">Все задачи</Link>
-          </div>
-
-          <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginBlockEnd: 8 }}>
-            <h3 style={{ fontSize: 14 }}>Первые задачи</h3>
-            <Link className="meta" href="/tasks" style={{ textDecoration: "none" }}>весь каталог</Link>
-          </div>
-          <TaskTable rows={rows} />
+    <div className="home-tui">
+      <div className="home-tui__inner">
+        <div className="home-tui__status">
+          <span><b>PHP-EX</b> / CodeEx</span>
+          <span>php <b>8.6</b></span>
+          <span><b>{OFFLINE_TASKS.length}</b> задач</span>
+          <span><b>{OFFLINE_TASKS.length * 6}</b> тестов</span>
+          <span><b>{OFFLINE_MODULES.length}</b> модулей</span>
+          <span>judge <b>docker / 2s</b></span>
+          <span className="home-tui__live"><i aria-hidden="true" />judge ready</span>
         </div>
 
-        <aside aria-label="Сводка по блоку PHP">
-          <div className="card card-pad">
-            <div className="sidebar-title">Программа</div>
-            <ul className="sidebar-list">
-              <li><span>Задач</span><span>40</span></li>
-              <li><span>Модулей</span><span>8</span></li>
-              <li><span>Тестов на задачу</span><span>6</span></li>
-              <li><span>Версия PHP</span><span>8.5</span></li>
-              <li><span>Лимит времени</span><span>2 с</span></li>
-            </ul>
+        <section className="home-tui__hero" aria-label="Начать обучение">
+          <div className="home-tui__lead">
+            <p className="home-tui__mono">PHP 8.6 · {OFFLINE_TASKS.length} задач · judge 2 с</p>
+            <h1>Учись PHP, решая задачи</h1>
+            <p>{OFFLINE_TASKS.length} задач с автопроверкой: пишешь функцию и получаешь вердикт за 2 секунды.</p>
+            <div className="home-tui__actions">
+              <Link className="home-tui__btn home-tui__btn--primary" href="/tasks/20">Решить задачу 20</Link>
+              <Link className="home-tui__btn" href="/track">Карта модулей</Link>
+            </div>
           </div>
-          <div className="card card-pad" style={{ marginBlockStart: 12 }}>
-            <div className="sidebar-title">Топ-5 рейтинга</div>
-            {top.length === 0 ? (
-              <p className="empty-note">Пока нет решений. Станьте первым.</p>
-            ) : (
-              <ol className="top-list">
+          <div className="home-tui__sample" aria-label="Пример решения на PHP">
+            <div className="home-tui__sample-head"><span>task_20.php</span><span>PHP 8.6</span></div>
+            <pre><code dangerouslySetInnerHTML={{ __html: SAMPLE_CODE_HTML }} /></pre>
+            <div className="home-tui__sample-foot"><span>6 тестов · 2 с · 128 МБ</span><span className="home-tui__sample-verdict">AC</span></div>
+          </div>
+        </section>
+
+        <div className="home-tui__content">
+          <div className="home-tui__main">
+            <section className="home-tui__block home-tui__tasks" aria-label="Первые задачи">
+              <div className="home-tui__block-head"><h2>Первые задачи</h2><Link href="/tasks">Все задачи</Link></div>
+              <div className="home-tui__table-wrap" role="region" aria-label="Первые задачи курса" tabIndex={0}>
+                <table className="home-tui__table">
+                  <caption>Первые задачи курса PHP</caption>
+                  <thead><tr><th scope="col">№</th><th scope="col">Задача</th><th scope="col">Модуль</th><th scope="col">Сложн.</th><th scope="col" className="home-tui__right">Решено</th></tr></thead>
+                  <tbody>
+                    {rows.map((row) => {
+                      const solved = percent(row.solvedCount, row.startedCount);
+                      return (
+                        <tr key={row.id}>
+                          <td className="home-tui__num" data-label="№">{String(row.id).padStart(2, "0")}</td>
+                          <td className="home-tui__title" data-label="Задача"><Link href={`/tasks/${row.id}`}>{row.title}</Link></td>
+                          <td className="home-tui__mono" data-label="Модуль">{row.module}</td>
+                          <td className="home-tui__difficulty" data-label="Сложн.">
+                            <span aria-hidden="true">{Array.from({ length: 5 }, (_, i) => <span className={`home-tui__pip${i < row.difficulty ? " is-on" : ""}`} key={i} />)}</span>
+                            <span className="nx-sr-only">Сложность {row.difficulty} из 5</span>
+                          </td>
+                          <td className="home-tui__mono home-tui__right home-tui__pct" data-label="Решено" data-high={solved >= 70} data-zero={solved === 0}>
+                            <span className="home-tui__pbar" aria-hidden="true"><i style={{ width: `${solved}%` }} /></span>{solved}%
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section className="home-tui__block home-tui__moduleblock" aria-label="Модули курса">
+              <div className="home-tui__block-head"><h2>Модули</h2><Link href="/track">Все модули →</Link></div>
+              <div className="home-tui__modulegrid">
+                {moduleStats.map((item) => (
+                  <div className="home-tui__modulecard" key={item.slug}>
+                    <span className="home-tui__modulecode">{item.slug}</span>
+                    <strong className="home-tui__moduletitle">{item.title}</strong>
+                    <span className="home-tui__modulepct">{item.percent}%</span>
+                    <i className="home-tui__modulemeter" aria-hidden="true"><em style={{ width: `${item.percent}%` }} /></i>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+
+          <aside className="home-tui__sidebar" aria-label="Прогресс и рейтинг">
+            <section className="home-tui__block home-tui__progress" aria-label="Ваш прогресс">
+              <div className="home-tui__block-head"><h2>Ваш прогресс</h2></div>
+              <p className="home-tui__progress-num"><b>0</b><span>/ {OFFLINE_TASKS.length} решено</span></p>
+              <div className="home-tui__meter" aria-hidden="true"><i style={{ width: "0%" }} /></div>
+              <div className="home-tui__kv"><span>Рейтинг</span><b>—</b></div>
+              <div className="home-tui__kv"><span>Место</span><b>—</b></div>
+              <div className="home-tui__kv"><span>Решают в среднем</span><b>{percent(OFFLINE_TASKS.reduce((s, r) => s + r.solvedCount, 0), OFFLINE_TASKS.reduce((s, r) => s + r.startedCount, 0))}%</b></div>
+              <ActivityHeatmap />
+              <Link className="home-tui__btn home-tui__btn--primary" href="/auth/login">Войти и сохранить прогресс</Link>
+              <p className="home-tui__hint">В статической версии прогресс хранится локально в браузере.</p>
+              <Link href="/rating" className="nx-sr-only">Весь рейтинг</Link>
+            </section>
+
+            <section className="home-tui__block home-tui__leaders" aria-label="Лидеры рейтинга">
+              <div className="home-tui__block-head"><h2>Лидеры рейтинга</h2><Link href="/rating">Весь рейтинг →</Link></div>
+              <ol className="home-tui__leaderlist">
                 {top.map((row) => (
-                  <li key={row.userId}>
-                    <span className="mono">{row.place}</span>
-                    <Link href={`/u/${row.nick}`}>{row.nick}</Link>
-                    <span className="mono">{row.rating > 0 ? `+${row.rating}` : row.rating}</span>
+                  <li key={row.nick}>
+                    <span className="home-tui__leaderplace">{String(row.place).padStart(2, "0")}</span>
+                    <Link href={`/u/${row.nick}`} className="home-tui__leadernick">{row.nick}</Link>
+                    <span className="home-tui__leaderrating">{row.rating > 0 ? `+${row.rating}` : row.rating}</span>
                   </li>
                 ))}
               </ol>
-            )}
-            <Link className="meta" href="/rating" style={{ display: "inline-block", marginBlockStart: 10, textDecoration: "none" }}>
-              Весь рейтинг
-            </Link>
-          </div>
-        </aside>
+            </section>
+          </aside>
+        </div>
       </div>
-
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">01 · Механика</div>
-          <h2 className="section-title">Как это работает</h2>
-          <ol className="how-steps">
-            {STEPS.map((step, index) => (
-              <li key={step}><span className="mono">{index + 1}.</span> {step}</li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <div className="eyebrow">02 · Изоляция</div>
-          <h2 className="section-title">Путь отправки кода</h2>
-          <PaperSketch
-            title="От отправки до вердикта"
-            subtitle="браузер → API → очередь → песочница → вердикт"
-            label="Схема: браузер, API, очередь, Docker-песочница и вердикт"
-          >
-            <g fill="none" stroke="var(--pencil)" strokeWidth="1.6" strokeLinecap="round">
-              {FLOW_BOXES.map((box) => (
-                <g key={box.x}>
-                  <path d={`M${box.x + 2} 102 q70 -5 138 1 l-2 66 q-70 5 -138 -2 z`} />
-                  <path d={`M${box.x + 5} 104 q68 -3 132 0`} opacity="0.45" />
-                </g>
-              ))}
-              {[0, 1, 2, 3].map((index) => (
-                <path key={index} d={`M${FLOW_BOXES[index].x + 142} 135 q18 -8 36 0 m-10 -7 l10 7 -10 7`} />
-              ))}
-            </g>
-            {FLOW_BOXES.map((box) => (
-              <text key={box.x} x={box.x + 70} y="140" textAnchor="middle" fontSize="21">{box.label}</text>
-            ))}
-            <text x="450" y="205" textAnchor="middle" fontSize="17">php:8.5-cli-alpine · no-network · read-only · 2 с / 128 МБ</text>
-          </PaperSketch>
-        </div>
-      </section>
-    </>
+    </div>
   );
 }

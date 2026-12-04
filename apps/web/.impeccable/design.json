@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T04:40:00Z",
+  "title": "Design System: PHP-EX — TUI/десктоп-клиент",
+  "extensions": {
+    "colorMeta": {
+      "bg": { "role": "neutral", "displayName": "Near-black ground", "tonalRamp": ["#05070b", "#0b0e14", "#10141d", "#161c28", "#2a3140", "#8794a8", "#a6b2c4", "#e8ecf4"] },
+      "cyan": { "role": "primary", "displayName": "Terminal cyan", "tonalRamp": ["#0a2730", "#0f3a46", "#125262", "#1a7184", "#2e9db0", "#5ad6ee", "#9ae9f7", "#dcfaff"] },
+      "green": { "role": "status", "displayName": "Status green", "tonalRamp": ["#082a20", "#0d3f30", "#135842", "#1c7560", "#2e9e7e", "#56d9a3", "#9cebc7", "#ddf8ec"] },
+      "red": { "role": "status", "displayName": "Status red", "tonalRamp": ["#300d15", "#4c1421", "#6a1c2c", "#8e283b", "#b8445a", "#ff7286", "#ffb0bc", "#ffe4e9"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Heading", "purpose": "Один заголовок первого экрана; без eyebrow." },
+      "label": { "displayName": "Terminal label", "purpose": "Метаданные, статусы, модули, числа." }
+    },
+    "shadows": [],
+    "motion": [
+      { "name": "state-only", "value": "no idle motion; hover/focus only", "purpose": "Покоя в интерфейсе нет, движение answering только на действие." }
+    ],
+    "breakpoints": [
+      { "name": "md", "value": "900px" },
+      { "name": "sm", "value": "620px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Единственное главное действие первого экрана.",
+      "html": "<a class=\"ds-btn-primary\" href=\"/tasks/20\">Решить задачу 20</a>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; background:#5ad6ee; color:#06161d; border:1px solid #5ad6ee; border-radius:0; font:600 13px/1 'Golos Text',sans-serif; text-decoration:none; } .ds-btn-primary:hover { background:#8ee7f8; } .ds-btn-primary:focus-visible { outline:2px solid #5ad6ee; outline-offset:2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Второстепенный переход в карту или каталог.",
+      "html": "<a class=\"ds-btn-secondary\" href=\"/track\">Карта модулей</a>",
+      "css": ".ds-btn-secondary { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; background:transparent; color:#e8ecf4; border:1px solid #2a3140; border-radius:0; font:600 13px/1 'Golos Text',sans-serif; text-decoration:none; } .ds-btn-secondary:hover { border-color:#5ad6ee; color:#5ad6ee; }"
+    },
+    {
+      "name": "Instrument Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Панель прогресса, рейтинга и параметров проверки.",
+      "html": "<section class=\"ds-panel\"><h2 class=\"ds-panel-title\">Прогресс</h2><div class=\"ds-kv\"><span>Рейтинг</span><b>+120</b></div></section>",
+      "css": ".ds-panel { background:#10141d; border:1px solid #2a3140; padding:14px 16px; color:#e8ecf4; font:13px/1.5 'Golos Text',sans-serif; } .ds-panel-title { margin:0 0 8px; color:#a6b2c4; font:400 10px/1.4 'JetBrains Mono',monospace; letter-spacing:.08em; text-transform:uppercase; } .ds-kv { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #1e2532; } .ds-kv b { font:600 12px/1.4 'JetBrains Mono',monospace; }"
+    },
+    {
+      "name": "Task Table",
+      "kind": "custom",
+      "description": "Плотная таблица первых задач с моно-числами и sticky-заголовком.",
+      "html": "<div class=\"ds-table-wrap\" role=\"region\" aria-label=\"Задачи\" tabindex=\"0\"><table class=\"ds-table\"><thead><tr><th>№</th><th>Задача</th><th>Решено</th></tr></thead><tbody><tr><td>01</td><td>Hello, PHP</td><td>65%</td></tr></tbody></table></div>",
+      "css": ".ds-table-wrap { overflow:auto; border:1px solid #2a3140; background:#10141d; } .ds-table { width:100%; border-collapse:separate; border-spacing:0; font:13px/1.5 'Golos Text',sans-serif; color:#e8ecf4; } .ds-table th { padding:9px 12px; border-bottom:1px solid #2a3140; color:#8794a8; font:400 10px/1.4 'JetBrains Mono',monospace; text-transform:uppercase; text-align:left; } .ds-table td { padding:9px 12px; border-bottom:1px solid #1e2532; font-variant-numeric:tabular-nums; } .ds-table tbody tr:hover { background:#161c28; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Рабочий стол, а не плакат",
+    "overview": "Тёмный интерфейс десктоп-клиента: 1px рамки, плотные таблицы, моноширинные метаданные и ноль декора. Ядро продукта — задачи и автопроверка — остаётся на виду.",
+    "keyCharacteristics": ["плотные сетки", "1px границы и нулевой радиус", "моноширинные данные", "цвет только как статус и фокус"],
+    "rules": [
+      { "name": "One primary action", "body": "В первом экране только одно главное действие — перейти в первую задачу.", "section": "typography" },
+      { "name": "No idle motion", "body": "Анимаций покоя нет, движение — только ответ на действие.", "section": "elevation" }
+    ],
+    "dos": ["Do держать числа и статусы в JetBrains Mono", "Do показывать реальные данные из БД"],
+    "donts": ["Don't добавлять карточки с иконками и gradient text", "Don't убирать focus-visible"]
+  }
+}

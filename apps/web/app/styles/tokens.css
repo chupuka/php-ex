@@ -1,75 +1,91 @@
 /* ============================================================
-   Дизайн-токены PRD §4.2. Единственный источник цвета и типографики.
+   Дизайн-токены. Мир «IDE × бумага» (направление C, brief в
+   .impeccable/surfaces/app-page-tsx.md).
    ============================================================ */
 :root {
   color-scheme: dark;
   --accent-color: #3ee0ff;
 
-  /* PHP-палитра */
-  --php-deep: #4f5b93;
-  --php: #777bb4;
-  --php-soft: #aeb2d5;
-  --php-bright: #8b8fd9;
+  /* IDE — холодная инструментальная палитра (фирменная доминанта). */
+  --ide-bg: #0b0e1c;
+  --ide: #777bb4;
+  --ide-deep: #4f5b93;
+  --ide-bright: #8b8fd9;
+  --ide-ink: #eef0fb;
+  --ide-muted: #a6adcf;
+  --ide-faint: #7c84ad;
+  --ide-line: rgba(139, 143, 217, 0.16);
+  --ide-line2: rgba(139, 143, 217, 0.34);
 
-  /* Акценты */
-  --cyan: #3ee0ff;
-  --magenta: #e86bff;
-  --lime: #9be830;
-
-  /* Семантика */
-  --success: #3ddc97;
-  --warning: #ffb224;
-  --danger: #ff5470;
-  --info: #5b8def;
-  --runtime: #ff9e64;
-
-  /* Холодные нейтрали */
-  --bg: #0b0e1c;
-  --bg2: #0e1226;
-  --surface: #141936;
-  --surface2: #1a2044;
-  --overlay: #20264d;
-  --line: rgba(139, 143, 217, 0.16);
-  --line2: rgba(139, 143, 217, 0.34);
-  --ink: #eef0fb;
-  --muted: #a6adcf;
-  --faint: #7c84ad;
-
-  /* Бумажный слой */
+  /* Бумажный слой (бумага внутри IDE). */
   --paper: #f7f1e3;
   --paper-ink: #2b2620;
   --pencil: #4a4238;
+  --pencil-soft: #9d8c72;
+  --paper-line: rgba(74, 66, 56, 0.24);
+  --paper-line2: rgba(74, 66, 56, 0.36);
+  --paper-line3: rgba(74, 66, 56, 0.12);
+  --paper-shadow: 0 10px 32px rgba(74, 66, 56, 0.16);
 
-  --code-bg: #0a0d1f;
-  --grad-brand: linear-gradient(120deg, #8b8fd9, #3ee0ff);
-  --grad-tri: linear-gradient(115deg, #8b8fd9, #3ee0ff 55%, #e86bff);
+  /* Семантика состояний — общие токены. */
+  --success: #3ddc97;
+  --warning: #ffb224;
+  --danger: #ff5470;
+  --runtime: #ff9e64;
+
+  /* IDE поверхности и интерфейс. */
+  --bg: #141a30;
+  --surface: #1d2543;
+  --surface2: #232c56;
+  --overlay: #20264d;
+  --ink: #eef0fb;
+  --muted: #a6adcf;
+  --faint: #7c84ad;
+  --line: rgba(139, 143, 217, 0.16);
+  --line2: rgba(139, 143, 217, 0.34);
+
+  /* Акценты. */
+  --cyan: #3ee0ff;
+  --magenta: #e86bff;
+  --lime: #9be830;
+  --info: #5b8def;
+
+  /* Тема раздела (§4.4.3) — холодная семантика. */
+  --acc: var(--ide-bright);
+
   --r: 10px;
   --r-sm: 8px;
   --r-chip: 6px;
   --nav-h: 64px;
 
-  /* Шрифты: Unbounded — только логотип */
-  --f-display: "Unbounded", system-ui, sans-serif;
-  --f-heading: "Golos Text", "Manrope", system-ui, sans-serif;
-  --f-body: "Manrope", system-ui, sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
-  --f-hand: "Caveat", cursive;
-
-  /* Тема раздела (§4.4.3) */
-  --acc: var(--php-bright);
-
-  /* Скроллбары */
+  --code-bg: #0a0d1f;
   --scrollbar-thumb: #777bb4;
   --scrollbar-track: #0e1226;
 
   --shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+
+  /* Шрифты: IDE — Golos Text / Manrope / JetBrains Mono;
+     бумага — Unbounded (тело) и Caveat (рукопись, скрипы). */
+  --f-display: "Unbounded", system-ui, sans-serif;
+  --f-heading: "Golos Text", "Manrope", system-ui, sans-serif;
+  --f-body: "Golos Text", "Manrope", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --f-hand: "Caveat", cursive;
 }
 
 @theme inline {
-  --color-php-deep: var(--php-deep);
-  --color-php: var(--php);
-  --color-php-soft: var(--php-soft);
-  --color-php-bright: var(--php-bright);
+  --color-ide-ink: var(--ide-ink);
+  --color-ide-muted: var(--ide-muted);
+  --color-ide-deep: var(--ide-deep);
+  --color-ide-bg: var(--ide-bg);
+  --color-paper: var(--paper);
+  --color-paper-ink: var(--paper-ink);
+  --color-pencil: var(--pencil);
+  --color-pencil-soft: var(--pencil-soft);
+  --color-php-deep: var(--ide-deep);
+  --color-php: var(--ide);
+  --color-php-soft: var(--ide-muted);
+  --color-php-bright: var(--ide-bright);
   --color-cyan: var(--cyan);
   --color-magenta: var(--magenta);
   --color-lime: var(--lime);
@@ -79,15 +95,13 @@
   --color-info: var(--info);
   --color-runtime: var(--runtime);
   --color-bg: var(--bg);
-  --color-bg2: var(--bg2);
+  --color-bg2: var(--surface2);
   --color-surface: var(--surface);
   --color-surface2: var(--surface2);
   --color-overlay: var(--overlay);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-faint: var(--faint);
-  --color-paper: var(--paper);
-  --color-paper-ink: var(--paper-ink);
   --color-code-bg: var(--code-bg);
   --font-display: var(--f-display);
   --font-heading: var(--f-heading);
@@ -101,7 +115,6 @@
 html {
   accent-color: var(--accent-color);
   scroll-behavior: smooth;
-  /* Фиксированный хедер не должен перекрывать фокусируемый элемент (WCAG 2.4.11) */
   scroll-padding-top: calc(var(--nav-h) + 16px);
   scroll-padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
 }
@@ -116,7 +129,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Адаптив: тач-цели ≥44px на сенсорных, 24px иначе (WCAG 2.5.5 / 2.5.8) */
+/* Тач-цели (WCAG 2.5.5 / 2.5.8). */
 :root { --target-size: 24px; }
 @media (pointer: coarse) { :root { --target-size: 44px; } }
 :where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"], nav a, summary) {
@@ -128,64 +141,40 @@ body {
 }
 :where(a, code) { overflow-wrap: anywhere; }
 img, svg { max-inline-size: 100%; }
-/* Инлайн-ссылки в тексте: расширяем область нажатия без изменения лэйаута. */
-:where(.auth-links a, .meta a, .row-link, .top-list li a, a[href^="/u/"]) { position: relative; }
-:where(.auth-links a, .meta a, .row-link, .top-list li a, a[href^="/u/"])::after {
-  content: "";
-  position: absolute;
-  inset-block-start: 50%;
-  inset-inline: 0;
-  min-block-size: 24px;
-  transform: translateY(-50%);
-}
 
-/* Патч v1.1: Movement только по явному запросу; под reduce анимаций нет вовсе
-   (не обнуляем длительность глобально — это может сделать переход резче). */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
 
 ::selection {
-  background: var(--php);
-  color: var(--bg);
+  background: rgba(74, 66, 56, 0.22);
+  color: var(--paper-ink);
 }
 
-/* Фокус только с клавиатуры, замена браузерному кольцу — контраст ≥ 3:1 */
 :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 2px;
   border-radius: 4px;
 }
 
-/* Стандартные свойства скроллбара + fallback для WebKit (§4.4.4) */
 html {
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-width: thin;
 }
 
 @supports not (scrollbar-color: auto) {
-  html {
-    scrollbar-width: auto;
-  }
   html::-webkit-scrollbar,
-  *::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
+  *::-webkit-scrollbar { width: 10px; height: 10px; }
   html::-webkit-scrollbar-track,
-  *::-webkit-scrollbar-track {
-    background: var(--bg2);
-  }
+  *::-webkit-scrollbar-track { background: var(--surface2); }
   html::-webkit-scrollbar-thumb,
   *::-webkit-scrollbar-thumb {
-    background: linear-gradient(var(--php-deep), var(--php));
-    border: 2px solid var(--bg2);
+    background: linear-gradient(var(--ide-deep), var(--ide));
+    border: 2px solid var(--surface2);
     border-radius: 8px;
   }
   html::-webkit-scrollbar-thumb:hover,
-  *::-webkit-scrollbar-thumb:hover {
-    background: linear-gradient(var(--php), var(--cyan));
-  }
+  *::-webkit-scrollbar-thumb:hover { background: linear-gradient(var(--ide), var(--cyan)); }
 }
 
 .sr-only {
@@ -212,11 +201,6 @@ html {
   font-weight: 800;
   transform: translateY(-200%);
 }
-.skip-link:focus-visible {
-  transform: translateY(0);
-}
+.skip-link:focus-visible { transform: translateY(0); }
 
-/* Якоря приземляются ниже фиксированного хедера (§4.4.2) */
-[id] {
-  scroll-margin-top: calc(var(--nav-h) + 16px);
-}
+[id] { scroll-margin-top: calc(var(--nav-h) + 16px); }

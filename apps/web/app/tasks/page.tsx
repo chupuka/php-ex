@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import { TaskCatalog } from "@/components/catalog/task-catalog";
-
-export const dynamic = "force-dynamic";
+import { NxTasks } from "@/components/nx/nx-tasks";
 
 export default function TasksPage() {
   return (
-    <Suspense fallback={<div className="container" style={{ paddingBlockStart: 100 }}>Загрузка каталога…</div>}>
-      <TaskCatalog />
-    </Suspense>
+    <div className="tui-tasks">
+      <Suspense fallback={<div className="nx-root"><div className="nx-page">Загрузка каталога…</div></div>}>
+        <NxTasks />
+      </Suspense>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import { AuthForm } from "@/components/auth/auth-form";
 
-export default async function ResetPage({ searchParams }: { searchParams: Promise<{ token?: string }> }) {
-  const { token } = await searchParams;
-  return <AuthForm mode="reset" resetToken={token ?? ""} />;
+/** Токен сброса читается на клиенте — страница остаётся статической. */
+export default function ResetPage() {
+  return <AuthForm mode="reset" />;
 }
