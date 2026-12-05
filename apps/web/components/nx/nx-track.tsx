@@ -16,6 +16,18 @@ interface ModuleView {
   status: "solved" | "current" | "ahead";
 }
 
+/** Ключевые темы модулей — короткие подписи под заголовком карточки. */
+const MODULE_DESCRIPTIONS: Record<string, string> = {
+  M0: "Синтаксис <?php, переменные, типы, вывод",
+  M1: "Скалярные типы, строгое сравнение, ?:, побитовые операции",
+  M2: "if / else, циклы for / foreach / while, break и continue",
+  M3: "Функции, match, pipe-оператор |>, clamp",
+  M4: "Массивы: array_map / filter, свёртка, сортировка, unpack",
+  M5: "Строки, mb_*, регулярные выражения и preg_split",
+  M6: "Классы, enum, property hooks, readonly и clone with",
+  M7: "JSON, CSV, query-строка, PDO и подготовленные запросы",
+};
+
 /** Компактная сетка модулей M0–M7 в стиле Linear/Vercel/Raycast. */
 export function NxTrack({ views, embedded = false }: { views: ModuleView[]; embedded?: boolean }) {
   const [localSolved, setLocalSolved] = useState<Set<number>>(new Set());
@@ -37,8 +49,11 @@ export function NxTrack({ views, embedded = false }: { views: ModuleView[]; embe
     const isCurrent = !isDone && (view.status === "current" || solved > 0);
     const dots = Math.max(1, Math.min(4, Math.round(view.difficulty * 4 / 5)));
 
+    const cardNo = String(view.ord + 1).padStart(2, "0");
+
     return (
       <SpotlightCard key={view.slug} as="article" className={`nx-module-card${isCurrent ? " is-current" : ""}${isDone ? " is-done" : ""}`}>
+        <span className="nx-module-card__ghost" aria-hidden="true">{cardNo}</span>
         <div className="nx-module-card__top">
           <span className="nx-module-card__code">M{view.ord}</span>
           <span className="nx-module-card__top-right">
@@ -52,7 +67,8 @@ export function NxTrack({ views, embedded = false }: { views: ModuleView[]; embe
           </span>
         </div>
 
-        <h3 className="nx-module-card__title">{String(view.ord + 1).padStart(2, "0")} · {view.title}</h3>
+        <h3 className="nx-module-card__title">{cardNo} · {view.title}</h3>
+        <p className="nx-module-card__desc">{MODULE_DESCRIPTIONS[view.slug] ?? ""}</p>
         <div className="nx-module-card__meter" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Прогресс модуля ${view.slug}: ${pct}%`}>
           <i style={{ width: `${pct}%` }} />
         </div>

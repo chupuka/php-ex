@@ -443,34 +443,60 @@ body:has(.auth-route-group) #content, body:has(.nx-auth-page) #content, .app-mai
 .nx-profile-page { overflow-x: clip; } .nx-map-tip { max-width: 140px; white-space: normal; overflow-wrap: anywhere; } .nx-profile-map-paper { overflow-x: clip; }
 
 /* /tasks: no sidebar, wide centered content */
-body:has(.nx-shell-wide) .magic-sidebar, body:has(.nx-shell-wide) .nx-statusbar { display: none; }
-body:has(.nx-shell-wide) #content { margin-left: 0; }
-.nx-shell-wide .nx-page { max-width: 1120px; margin: 0 auto; padding: 36px 24px 56px; }
+/* only the LEFT sidebar is hidden — the top statusbar/navCtrl+K stays visible */
+body:has(.nx-shell-wide) .magic-sidebar { display: none; }
+body:has(.nx-shell-wide) #content,
+body:has(.nx-shell-wide) .nx-global-foot { margin-left: 0; }
+body:has(.nx-shell-wide) .nx-topbar { margin-left: 0; width: 100%; position: sticky; top: 0; z-index: 60; }
+body:has(.nx-shell-wide) .magic-cmd-dock { margin-left: 0; }
+.nx-shell-wide .nx-page { max-width: 1240px; margin: 0 auto; padding: 36px 24px 56px; }
 @media (max-width: 640px) { .nx-shell-wide .nx-page { padding: 24px 14px 40px; } }
 
 /* /tasks: Linear/Vercel/Raycast module cards */
-.nx-course-page .nx-page-title, .nx-track-page .nx-page-title, .nx-tasks-page .nx-page-title {
+/* Force high contrast on /tasks after paper-theme .nx-root h1/h2/h3 overrides */
+body:has(.nx-course-page) .nx-root .nx-page-title,
+body:has(.nx-track-page) .nx-root .nx-page-title {
   font-family: "Manrope", var(--body-font, system-ui);
-  color: #F4F4F6; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1;
+  color: #F4F4F6; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-size: 30px;
 }
-.nx-module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+body:has(.nx-course-page) .nx-root .nx-page-lede,
+body:has(.nx-track-page) .nx-root .nx-page-lede { color: #9CA3AF; font-size: 13px; line-height: 1.5; }
+/* Strict symmetric 4x2 grid on desktop, 2 on tablet, 1 on mobile */
+.nx-module-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+@media (min-width: 640px) and (max-width: 1023px) { .nx-module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .nx-module-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .nx-module-card {
-  display: grid; grid-template-rows: auto 1fr auto auto; gap: 10px;
-  min-height: 0; padding: 16px; border-radius: 12px;
+  position: relative; overflow: hidden;
+  display: grid; grid-template-rows: auto auto auto 3px auto; gap: 10px;
+  min-height: 190px; padding: 16px; border-radius: 12px;
   border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03);
 }
 .nx-module-card:hover { background: rgba(255,255,255,.06); }
+.nx-module-card__ghost {
+  position: absolute; right: 10px; bottom: -6px; z-index: 0; pointer-events: none;
+  font-family: var(--font-mono, var(--mono-font, ui-monospace, monospace));
+  font-size: 48px; font-weight: 700; line-height: 1; letter-spacing: -0.04em;
+  color: rgba(255,255,255,.03); user-select: none;
+}
+.nx-module-card > :not(.nx-module-card__ghost) { position: relative; z-index: 1; }
 .nx-module-card__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 18px; }
 .nx-module-card__code { font: 500 11px/1.2 "JetBrains Mono", var(--mono-font, ui-monospace, monospace); color: var(--cyan, #3ee0ff); letter-spacing: .04em; }
 .nx-module-card__top-right { display: inline-flex; align-items: center; gap: 8px; }
 .nx-module-card__diff { display: inline-flex; align-items: center; gap: 3px; }
 .nx-module-card__diff i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.18); }
 .nx-module-card__diff i.on { background: var(--cyan, #3ee0ff); }
-.nx-module-card__stat { font: 500 11px/1.2 "JetBrains Mono", var(--mono-font, ui-monospace, monospace); color: #8E8E96; white-space: nowrap; }
+.nx-module-card__stat { font: 500 11px/1.2 "JetBrains Mono", var(--mono-font, ui-monospace, monospace); color: #8E95A5; white-space: nowrap; }
 .nx-module-card__pulse { display: inline-block; width: 6px; height: 6px; margin-inline-end: 5px; border-radius: 50%; background: var(--cyan, #3ee0ff); box-shadow: 0 0 0 3px rgba(62,224,255,.12); }
 .nx-module-card__title {
   margin: 0; font-family: "Manrope", var(--body-font, system-ui);
-  color: #F4F4F6; font-weight: 600; letter-spacing: -0.02em; font-size: 15px; line-height: 1.35;
+  color: #F4F4F6; font-weight: 600; letter-spacing: -0.02em; font-size: 16px; line-height: 1.35;
+  border-bottom: none; text-decoration: none;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* beat the paper-theme rule .nx-root h3 { color:#2b3a37 } (0,1,1) */
+body:has(.nx-course-page) .nx-root h3.nx-module-card__title { color: #F4F4F6 !important; }
+.nx-module-card__desc {
+  margin: 0; color: #8E95A5; font-size: 13px; line-height: 1.4;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .nx-module-card__meter { height: 3px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
