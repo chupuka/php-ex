@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { NxShell } from "@/components/nx/nx-shell";
 import { OFFLINE_LEADERS, OFFLINE_TASKS } from "@/lib/offline";
-import { STATIC_DEMO } from "@/lib/static-mode";
+import { safeFetch } from "@/lib/api";
 import { withBase } from "@/lib/base-path";
 
 interface Row {
@@ -25,16 +25,6 @@ interface Payload {
 
 const dateText = (value: string | null) =>
   value ? new Date(value).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }) : "—";
-
-function offlinePayload(period: "all" | "week"): Payload {
-  return {
-    period,
-    rows: period === "week" ? [] : OFFLINE_LEADERS.map((row, index) => ({ ...row, place: index + 1, lastAc: null, solved: row.solved })),
-    me: null,
-    total: OFFLINE_LEADERS.length,
-    totalTasks: OFFLINE_TASKS.length,
-  };
-}
 
 export function NxRating({ initialPeriod = "all" }: { initialPeriod?: "all" | "week" }) {
   const [period, setPeriod] = useState<"all" | "week">(initialPeriod);
@@ -58,26 +48,15 @@ export function NxRating({ initialPeriod = "all" }: { initialPeriod?: "all" | "w
     let active = true;
     let timer: number | null = null;
     const load = async () => {
-      // v2.0 (4): статический демо-режим — предзагруженный рейтинг, без loading.
-      if (STATIC_DEMO) {
-        if (active) setPayload(offlinePayload(period));
-        return;
-      }
-      try {
-        const response = await fetch(`/api/rating?period=${period}`, { cache: "no-store" });
-        const contentType = response.headers.get("content-type") ?? "";
-        if (!response.ok || !contentType.includes("application/json")) throw new Error("API недоступен");
-        if (active) setPayload((await response.json()) as Payload);
-      } catch {
-        // GitHub Pages: локальный рейтинг из снимка.
-        if (active) setPayload({
-          period: "all" as const,
-          rows: OFFLINE_LEADERS.map((row, index) => ({ ...row, place: index + 1, lastAc: null, solved: row.solved })),
-          me: null,
-          total: OFFLINE_LEADERS.length,
-          totalTasks: 100,
-        });
-      }
+      const fallback = (): Payload => ({
+        period: "all" as const,
+        rows: OFFLINE_LEADERS.map((row, index) => ({ ...row, place: index + 1, lastAc: null, solved: row.solved })),
+        me: null,
+        total: OFFLINE_LEADERS.length,
+        totalTasks: OFFLINE_TASKS.length,
+      });
+      const data = await safeFetch<Payload>(`/api/rating?period=${period}`, fallback);
+      if (active) setPayload(data.period === period ? data : { ...data, period });
     };
     const start = () => { if (timer !== null) return; timer = window.setInterval(load, 15_000); };
     const stop = () => { if (timer === null) return; window.clearInterval(timer); timer = null; };

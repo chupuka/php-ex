@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { apiGetJson } from "@/lib/api-cache";
+import { safeFetch } from "@/lib/api";
 
 interface ActivityEntry {
   date: string;
@@ -27,9 +27,10 @@ export function ActivityHeatmap({ compact = false }: { compact?: boolean }) {
 
   useEffect(() => {
     let active = true;
-    void apiGetJson<MePayload>("/api/me")
+    void safeFetch<MePayload | null>("/api/me", null)
       .then((data) => {
         if (!active) return;
+        if (!data) { setGuest(true); return; }
         const today = startOfUtcDay(new Date());
         const days = Array.from({ length: CELLS }, (_, index) => (today - (CELLS - 1 - index) * DAY_MS) / DAY_MS);
         const tally = new Map<number, number>();
@@ -41,9 +42,8 @@ export function ActivityHeatmap({ compact = false }: { compact?: boolean }) {
             tally.set(day, (tally.get(day) ?? 0) + 1);
           }
         }
-        setCounts(days.map((day) => tally.get(day) ?? 0));
-      })
-      .catch(() => { if (active) setGuest(true); });
+        if (active) setCounts(days.map((day) => tally.get(day) ?? 0));
+      });
     return () => { active = false; };
   }, []);
 

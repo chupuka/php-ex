@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { z } from "zod";
 import { emailSchema, passwordSchema, nickSchema } from "@/lib/auth-validation";
 import { NxShell } from "@/components/nx/nx-shell";
+import { safeFetch, safeResponse } from "@/lib/api";
 
 type Mode = "login" | "register" | "forgot" | "reset";
 
@@ -85,13 +85,10 @@ export function AuthForm({ mode, resetToken }: Props) {
         : mode === "register" ? { nick, email, password }
         : mode === "forgot" ? { email }
         : { token: resetToken || urlToken, password };
-      const response = await fetch(endpoints[mode], {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const body = await response.json();
-      if (!response.ok) {
+      const { data: body, ok } = await safeResponse<{ error?: { message?: string }; message?: string }>(
+        endpoints[mode], {}, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) },
+      );
+      if (!ok) {
         setFormError(body.error?.message ?? "Не удалось выполнить запрос");
         return;
       }
@@ -101,14 +98,11 @@ export function AuthForm({ mode, resetToken }: Props) {
         // Потребитель привязки вызывается только после успешной аутентификации:
         // сервер заново проверит пароль и подписанное приглашение из cookie.
         if (mode === "login" && linkIntent) {
-          const linkResponse = await fetch("/api/auth/link", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ password }),
-          });
-          const linkBody = (await linkResponse.json().catch(() => null)) as { error?: { message?: string } } | null;
-          if (!linkResponse.ok) {
-            setFormError(linkBody?.error?.message ?? "Не удалось привязать GitHub. Войдите через GitHub заново.");
+          const link = await safeResponse<{ error?: { message?: string } }>(
+            "/api/auth/link", {}, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) },
+          );
+          if (!link.ok) {
+            setFormError(link.data.error?.message ?? "Не удалось привязать GitHub. Войдите через GitHub заново.");
             return;
           }
         }
@@ -222,10 +216,8 @@ export function AuthForm({ mode, resetToken }: Props) {
 function GitHubButton() {
   const [enabled, setEnabled] = useState(false);
   useEffect(() => {
-    fetch("/api/auth/github/enabled")
-      .then((response) => response.json() as Promise<{ enabled: boolean }>)
-      .then((body) => setEnabled(body.enabled))
-      .catch(() => undefined);
+    void safeFetch<{ enabled: boolean }>("/api/auth/github/enabled", { enabled: false })
+      .then((body) => setEnabled(body.enabled));
   }, []);
   if (!enabled) return null;
   return (

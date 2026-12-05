@@ -7,7 +7,7 @@
  * который читает локальный снимок и имитирует проверку кода.
  */
 import { spawnSync } from "node:child_process";
-import { rename, mkdir, readdir, writeFile } from "node:fs/promises";
+import { rename, mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const root = process.cwd();
@@ -25,6 +25,11 @@ async function exists(target) {
 
 let moved = false;
 try {
+  if (await exists(backup)) {
+    // Остаток от прерванной сборки: восстановить API, чтобы не потерять роуты.
+    if (!(await exists(appApi))) await rename(backup, appApi);
+    else await rm(backup, { recursive: true, force: true });
+  }
   if (await exists(appApi)) {
     await mkdir(path.dirname(backup), { recursive: true });
     await rename(appApi, backup);

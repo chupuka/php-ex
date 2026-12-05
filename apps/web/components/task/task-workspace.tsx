@@ -8,6 +8,7 @@ import { sound } from "@/lib/sound";
 import { useKeyboardInset } from "@/lib/use-keyboard-inset";
 import type { PublicTest } from "@/lib/serialize-task";
 import { mockJudge, offlineSaveTask } from "@/lib/offline";
+import { safeFetch, safeResponse } from "@/lib/api";
 
 export interface TaskModuleNav {
   slug: string;
@@ -134,7 +135,7 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
     const timer = window.setTimeout(async () => {
       window.localStorage.setItem(draftKey, code);
       try {
-        await fetch(`/api/tasks/${data.id}/draft`, {
+        await safeResponse(`/api/tasks/${data.id}/draft`, null, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ code }),
@@ -161,11 +162,8 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
     }
     if (verdict === "AC") {
       try {
-        const response = await fetch(`/api/tasks/${data.id}/solutions`);
-        if (response.ok) {
-          const body = (await response.json()) as { items: Solution[] };
-          setSolutions(body.items);
-        }
+        const body = await safeFetch<{ items: Solution[] } | null>(`/api/tasks/${data.id}/solutions`, null);
+        if (body?.items) setSolutions(body.items);
       } catch {
         
       }
@@ -229,12 +227,12 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
           return;
         }
         try {
-          const response = await fetch(`/api/submissions/${submissionId}`);
+          const response = await safeResponse<SubmissionPayload | null>(`/api/submissions/${submissionId}`, null);
           if (response.status === 404) {
             fail("Отправка не найдена");
             return;
           }
-          if (response.ok) apply((await response.json()) as SubmissionPayload);
+          if (response.ok && response.data) apply(response.data);
         } catch {
           // следующий тик повторит запрос
         }
@@ -284,14 +282,13 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
     setResult(null);
     
     try {
-      let response: Response;
-      try {
-        response = await fetch("/api/submissions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ task_id: data.id, code }),
-        });
-      } catch {
+      type SubmitBody = { submission_id?: number; error?: { code?: string; message?: string }; guestUsed?: number };
+      const response = await safeResponse<SubmitBody | null>(
+        "/api/submissions", null,
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ task_id: data.id, code }) },
+      );
+      const body = response.data;
+      if (!body) {
         // GitHub Pages: бэкенда нет — локальная имитация проверки.
         const verdict = await mockJudge(code);
         if (verdict.verdict === "AC") offlineSaveTask(data.id);
@@ -299,9 +296,6 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
         await finish(verdict.verdict);
         return;
       }
-      const contentType = response.headers.get("content-type") ?? "";
-      if (!contentType.includes("application/json")) throw new Error("API недоступен");
-      const body = (await response.json()) as { submission_id?: number; error?: { code?: string; message?: string }; guestUsed?: number };
       if (response.status === 403 && body.error?.code === "GUEST_LIMIT") {
         setGuestDialog(true);
         setRunning(false);
@@ -334,13 +328,11 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
     if (!hint) return;
     setHintBusy(true);
     try {
-      const response = await fetch(`/api/tasks/${data.id}/hints/${level}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ confirm: true }),
-      });
-      const body = (await response.json()) as { text?: string; delta?: number; rating?: number };
-      if (!response.ok || body.text === undefined) throw new Error("Не удалось открыть подсказку");
+      const { data: body, ok } = await safeResponse<{ text?: string; delta?: number; rating?: number }>(
+        `/api/tasks/${data.id}/hints/${level}`, {},
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ confirm: true }) },
+      );
+      if (!ok || body.text === undefined) throw new Error("Не удалось открыть подсказку");
       setRating(body.rating ?? rating);
       setHints((items) => items.map((item) => item.level === level
         ? { ...item, purchased: true, text: body.text ?? null }
@@ -358,7 +350,7 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
     setCode(data.template);
     window.localStorage.removeItem(draftKey);
     if (data.authenticated) {
-      void fetch(`/api/tasks/${data.id}/draft`, {
+      void safeResponse(`/api/tasks/${data.id}/draft`, null, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: data.template }),

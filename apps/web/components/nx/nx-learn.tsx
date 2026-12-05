@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { NxShell } from "@/components/nx/nx-shell";
 import { OFFLINE_MODULES, mockJudge, offlineProgress, offlineSaveTheory } from "@/lib/offline";
+import { safeResponse } from "@/lib/api";
 import { withBase } from "@/lib/base-path";
 
 export interface TheoryScreenView {
@@ -79,18 +80,14 @@ export function NxLearn({ slug, title, screens, solvedCodes }: Props) {
     setRunning(true);
     setOutput(null);
     try {
+      const response = await safeResponse<CheckResult | null>(
+        `/api/theory/${screen.id}/check`, null,
+        { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code }) },
+      );
       let result: CheckResult;
-      try {
-        const response = await fetch(`/api/theory/${screen.id}/check`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code }),
-        });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const contentType = response.headers.get("content-type") ?? "";
-        if (!contentType.includes("application/json")) throw new Error("not JSON");
-        result = (await response.json()) as CheckResult;
-      } catch {
+      if (response.ok && response.data) {
+        result = response.data;
+      } else {
         // GitHub Pages: /api/theory/* отсутствует → локальная имитация.
         result = await mockJudge(code);
         if (result.verdict === "AC") {

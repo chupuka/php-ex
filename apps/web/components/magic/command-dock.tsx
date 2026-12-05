@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { apiGetJsonSWR } from "@/lib/api-cache";
+import { safeFetch } from "@/lib/api";
 import { OFFLINE_TASKS, offlineSolved } from "@/lib/offline";
 
 type TaskItem = {
@@ -38,14 +38,13 @@ export function CommandDock() {
     loadingRef.current = true;
     setError(false);
     try {
-      const data = await apiGetJsonSWR<TaskList>("/api/tasks/static", { ttlMs: 24 * 60 * 60 * 1000 })
-        .catch(() => ({
-          tasks: OFFLINE_TASKS.map((task) => ({
-            id: task.id, title: task.title, module: task.module, difficulty: task.difficulty,
-            solved_percent: 0, status: "new" as const,
-          })),
-          total: OFFLINE_TASKS.length,
-        }));
+      const data = await safeFetch<TaskList>("/api/tasks/static", {
+        tasks: OFFLINE_TASKS.map((task) => ({
+          id: task.id, title: task.title, module: task.module, difficulty: task.difficulty,
+          solved_percent: 0, status: "new" as const,
+        })),
+        total: OFFLINE_TASKS.length,
+      });
       if (!Array.isArray(data.tasks)) throw new Error("invalid payload");
       setTasks(data.tasks);
       loadedRef.current = true;

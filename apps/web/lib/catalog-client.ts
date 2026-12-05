@@ -1,6 +1,6 @@
 "use client";
 
-import { apiGetJson, apiGetJsonSWR } from "@/lib/api-cache";
+import { safeFetch } from "@/lib/api";
 import { OFFLINE_MODULES, OFFLINE_TASKS, offlineProgress } from "@/lib/offline";
 
 export interface CatalogTask {
@@ -26,21 +26,18 @@ interface ProgressPayload {
   theory: Record<number, string>;
 }
 
-export const CATALOG_TTL = 24 * 60 * 60 * 1000;
-export const PROGRESS_TTL = 15_000;
-
 /** Статический справочник: API → локальный снимок на GitHub Pages. */
 export function getCatalog(): Promise<CatalogPayload> {
-  return apiGetJsonSWR<CatalogPayload>("/api/tasks/static", { ttlMs: CATALOG_TTL }).catch(() => ({
+  return safeFetch<CatalogPayload>("/api/tasks/static", {
     tasks: OFFLINE_TASKS as CatalogTask[],
     modules: OFFLINE_MODULES,
     total: OFFLINE_TASKS.length,
-  }));
+  });
 }
 
 /** Прогресс: API → localStorage в статической версии. */
 export function getMyProgress(): Promise<ProgressPayload> {
-  return apiGetJson<ProgressPayload>("/api/me/progress", { ttlMs: PROGRESS_TTL }).catch(() => offlineProgress());
+  return safeFetch<ProgressPayload>("/api/me/progress", () => offlineProgress());
 }
 
 export function invalidateProgress(): void {

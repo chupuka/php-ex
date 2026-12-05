@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Flame, Menu, Search, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { apiGetJson } from "@/lib/api-cache";
+import { safeFetch } from "@/lib/api";
 import { pluralDays } from "@/lib/plural";
 
 interface MePayload {
@@ -27,9 +27,8 @@ export function NxHeader() {
     setMuted(window.localStorage.getItem("php-ex:sound") === "off");
     let active = true;
     const loadMe = () => {
-      void apiGetJson<MePayload>("/api/me")
-        .then((data) => { if (active) setMe(data?.nick ? data : null); })
-        .catch(() => { if (active) setMe(null); });
+      void safeFetch<MePayload | null>("/api/me", null)
+        .then((data) => { if (active) setMe(data?.nick ? data : null); });
     };
     loadMe();
     window.addEventListener("focus", loadMe);
