@@ -40,25 +40,10 @@ export default function HomePage() {
           <HeroCodePreview />
         </section>
 
-        <div className="home-tui__content">
+        <div className="home-tui__content home-tui__content--wide">
           <div className="home-tui__main">
             <HomeTasks tasks={OFFLINE_TASKS} limit={12} />
           </div>
-
-          <aside className="home-tui__sidebar" aria-label="Прогресс и рейтинг">
-            <section className="home-tui__block home-tui__progress" aria-label="Ваш прогресс">
-              <div className="home-tui__block-head"><h2>Ваш прогресс</h2></div>
-              <p className="home-tui__progress-num"><b>0</b><span>/ {OFFLINE_TASKS.length} решено</span></p>
-              <div className="home-tui__meter" aria-hidden="true"><i style={{ width: "0%" }} /></div>
-              <div className="home-tui__kv"><span>Рейтинг</span><b>—</b></div>
-              <div className="home-tui__kv"><span>Место</span><b>—</b></div>
-            </section>
-
-            <Link className="home-tui__block home-tui__rating-link" href="/rating" aria-label="Рейтинг">
-              <span className="home-tui__block-head"><h2>Рейтинг</h2><span>→</span></span>
-              <p className="home-tui__hint">Таблица лидеров курса</p>
-            </Link>
-          </aside>
         </div>
       </div>
     </div>

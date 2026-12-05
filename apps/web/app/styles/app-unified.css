@@ -706,3 +706,99 @@ body:has(.tui-task) .nx-difficulty i:first-child.on { background: var(--cyan, #3
 .nx-statusbar .nx-status-search { margin-right: 0; }
 .nx-statusbar .nx-topbar-right .nx-status-search { margin-left: 0; }
 .nx-statusbar { justify-content: space-between !important; }
+
+
+/* ============================================================
+   / home + /tasks list + /auth/register targeted v2.0 fixes
+   ============================================================ */
+
+/* hide AppSidebar on home (/), full-width table */
+body:has(.home-tui) .magic-sidebar { display: none; }
+body:has(.home-tui) #content,
+body:has(.home-tui) .nx-topbar,
+body:has(.home-tui) .nx-global-foot { margin-left: 0; }
+body:has(.home-tui) .nx-topbar { width: 100%; }
+body:has(.home-tui) .magic-cmd-dock { margin-left: 0; }
+.home-tui__content { grid-template-columns: 1fr !important; }
+.home-tui__content--wide { grid-template-columns: 1fr; }
+
+/* home: no orange; accent cyan + white primary */
+body:has(.home-tui) {
+  --accent: var(--cyan, #3EE0FF);
+  --accent-hi: #7CE8FF;
+  --accent-lo: var(--cyan, #3EE0FF);
+  --accent-edge: rgba(62,224,255,.35);
+  --accent-glow: rgba(62,224,255,.22);
+  --on-accent: #05080D;
+}
+.home-tui .home-tui__btn--primary,
+body:has(.home-tui) .home-tui__btn--primary {
+  background: #F4F4F6; color: #08090D; border-color: #F4F4F6; box-shadow: none;
+}
+.home-tui .home-tui__btn--primary:hover,
+body:has(.home-tui) .home-tui__btn--primary:hover {
+  background: var(--cyan, #3EE0FF); color: #05080D; border-color: var(--cyan, #3EE0FF);
+}
+body:has(.home-tui) .home-tui__filter.is-active {
+  background: var(--cyan, #3EE0FF); color: #05080D; border-color: var(--cyan, #3EE0FF);
+}
+body:has(.home-tui) .home-tui__filter { border-color: rgba(255,255,255,.1); }
+body:has(.home-tui) .home-tui__pip.is-on { background: var(--cyan, #3EE0FF); }
+body:has(.home-tui) .home-tui__pbar i { background: var(--cyan, #3EE0FF); }
+
+/* orange avatar -> cyan glass */
+.nx-avatar {
+  background: rgba(62,224,255,.12) !important;
+  border: 1px solid rgba(62,224,255,.3) !important;
+  color: #3EE0FF !important;
+}
+
+/* /tasks list (nx-tasks-paper): dark table, compact rows, glass filters */
+body:has(.nx-course-page) .nx-tasks-paper,
+.nx-tasks-paper {
+  background: var(--surface-1, #17171A);
+  border: 1px solid rgba(255,255,255,.08);
+  box-shadow: none;
+  color: #F4F4F6;
+}
+.nx-tasks-paper::after { display: none; }
+.nx-tasks-paper .nx-table-scroll { border: 1px solid rgba(255,255,255,.08); background: transparent; }
+.nx-tasks-paper .nx-table { width: 100%; }
+.nx-tasks-paper .nx-table th {
+  background: rgba(255,255,255,.04); color: #9CA3AF; border-bottom: 1px solid rgba(255,255,255,.1);
+}
+.nx-tasks-paper .nx-table td { padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.06); color: #D4D4D8; }
+.nx-tasks-paper .nx-table tbody tr:hover { background: rgba(255,255,255,.04); }
+.nx-tasks-paper .nx-table .nx-title { font-family: var(--font-sans, var(--f-body, system-ui)); }
+.nx-tasks-paper .nx-table td.nx-title { padding: 12px 16px; }
+.nx-tasks-paper .nx-table .nx-link,
+.nx-tasks-paper .nx-table td.nx-title .nx-link {
+  font-family: var(--font-sans, var(--f-body, system-ui)); font-size: 14px; font-weight: 600; color: #F4F4F6; text-decoration: none;
+}
+.nx-tasks-paper .nx-table .nx-link:hover { color: var(--cyan, #3EE0FF); }
+.nx-tasks-paper .nx-row-desc {
+  display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 12px; color: #8E95A5; line-height: 1.4; max-width: 64ch;
+}
+.nx-tasks-paper .nx-num, .nx-tasks-paper .nx-pct { color: #9CA3AF; font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace)); }
+.inline-code {
+  font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace));
+  background: rgba(255,255,255,.06); color: #7CE8FF; border-radius: 4px; padding: 1px 4px; font-size: .9em;
+}
+/* glass filters + search */
+.nx-tasks-paper .nx-filters select,
+.nx-tasks-paper .nx-search,
+.nx-tasks-paper .nx-search input,
+.nx-tasks-paper .nx-icon-btn,
+.nx-tasks-paper .nx-btn.nx-icon-btn {
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); color: #F4F4F6;
+  border-radius: 8px; height: 36px; font-size: 13px;
+}
+.nx-tasks-paper .nx-filters select { padding: 0 30px 0 10px; cursor: pointer; }
+.nx-tasks-paper .nx-search { display: inline-flex; align-items: center; gap: 8px; padding: 0 10px; height: 36px; }
+.nx-tasks-paper .nx-search input { border: 0; background: transparent; height: auto; padding: 0; outline: none; }
+.nx-tasks-paper .nx-search svg { color: #9CA3AF; }
+.nx-tasks-paper .nx-icon-btn { width: 36px; padding: 0; }
+.nx-tasks-paper .nx-table td.nx-title { font-size: 14px; font-weight: 600; color: #F4F4F6; line-height: 1.4; margin: 0; }
+.nx-local-card { display: block; } .nx-local-section { display: block; } .nx-local-divider { height: 1px; background: rgba(255,255,255,.08); margin: 16px 0; border: 0; }
+.nx-tasks-paper { --font-sans: "Manrope", "Golos Text", system-ui, sans-serif; } .nx-tasks-paper .nx-table .nx-title, .nx-tasks-paper .nx-table .nx-link, .nx-tasks-paper .nx-table td.nx-title .nx-link { font-family: var(--font-sans) !important; } .nx-tasks-paper .nx-icon-btn, .nx-tasks-paper .nx-btn.nx-icon-btn { min-height: 36px; height: 36px; }

@@ -82,26 +82,30 @@ export function LocalProfile() {
         <p className="auth-back-home"><Link href="/">← На главную</Link></p>
       </header>
 
-      <form className="auth-form nx-paper" onSubmit={(e) => { e.preventDefault(); saveNick(); }} noValidate>
-        <div className="field">
-          <label htmlFor="local-nick">Никнейм</label>
-          <input id="local-nick" type="text" value={nick} onChange={(e) => { setNick(e.target.value); setSaved(false); }} placeholder="guest" autoComplete="nickname" maxLength={40} />
+      <form className="auth-form nx-paper nx-local-card" onSubmit={(e) => { e.preventDefault(); saveNick(); }} noValidate>
+        <div className="nx-local-section">
+          <div className="field">
+            <label htmlFor="local-nick">Никнейм</label>
+            <input id="local-nick" type="text" value={nick} onChange={(e) => { setNick(e.target.value); setSaved(false); }} placeholder="guest" autoComplete="nickname" maxLength={40} />
+          </div>
+          <button className="btn-primary nx-local-save" type="submit">Сохранить локальный профиль</button>
+          {saved ? <p className="form-notice" role="status">Сохранено</p> : null}
         </div>
-        <button className="btn-primary nx-local-save" type="submit">Сохранить локальный профиль</button>
-        {saved ? <p className="form-notice" role="status">Сохранено</p> : null}
-      </form>
 
-      <div className="auth-form nx-paper local-progress-actions">
-        <h2>Прогресс</h2>
-        <p className="nx-hint">Решения, теория и черновики. Экспорт/импорт JSON.</p>
-        <div className="nx-editor-actions nx-local-actions">
-          <button type="button" className="nx-btn nx-local-secondary" onClick={exportProgress}>Экспорт прогресса</button>
-          <button type="button" className="nx-btn nx-local-secondary" onClick={() => fileRef.current?.click()}>Импорт прогресса</button>
+        <div className="nx-local-divider" aria-hidden="true" />
+
+        <div className="nx-local-section local-progress-actions">
+          <h2>Прогресс</h2>
+          <p className="nx-hint">Решения, теория и черновики. Экспорт/импорт JSON.</p>
+          <div className="nx-editor-actions nx-local-actions">
+            <button type="button" className="nx-btn nx-local-secondary" onClick={exportProgress}>Экспорт прогресса</button>
+            <button type="button" className="nx-btn nx-local-secondary" onClick={() => fileRef.current?.click()}>Импорт прогресса</button>
+          </div>
+          <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importProgress(f); e.target.value = ""; }} />
+          {message ? <p className="form-notice" role="status" aria-live="polite">{message}</p> : null}
+          <p className="nx-aside-rule"><Link href="/u/guest">Открыть профиль →</Link></p>
         </div>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importProgress(f); e.target.value = ""; }} />
-        {message ? <p className="form-notice" role="status" aria-live="polite">{message}</p> : null}
-        <p className="nx-aside-rule"><Link href="/u/guest">Открыть профиль →</Link></p>
-      </div>
+      </form>
     </section>
   );
 }

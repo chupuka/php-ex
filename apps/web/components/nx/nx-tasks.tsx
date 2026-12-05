@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { ArrowDown, ArrowUp, Filter, Search, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -26,6 +27,17 @@ const STATUSES = [
 
 function percentSolved(solved: number, started: number): number {
   return started > 0 ? Math.round((100 * solved) / started) : 0;
+}
+
+/** Однострочное описание с парсингом `...` в <code class="inline-code">. */
+function renderInlineCode(text: string): ReactNode[] {
+  const parts = (text ?? "").split(/(`[^`]+`)/g);
+  return parts.map((part, index) => {
+    if (part.length > 1 && part.startsWith("`") && part.endsWith("`")) {
+      return <code key={index} className="inline-code">{part.slice(1, -1)}</code>;
+    }
+    return part;
+  });
 }
 
 function StarPips({ level }: { level: number }) {
@@ -190,7 +202,7 @@ export function NxTasks({ embedded = false }: { embedded?: boolean } = {}) {
                       <td className="nx-num">{item.id}</td>
                       <td className="nx-title">
                         <a href={`/tasks/${item.id}`} className="nx-link">{item.title}</a>
-                        <span className="nx-row-desc">{item.description}</span>
+                        <span className="nx-row-desc">{renderInlineCode(item.description)}</span>
                       </td>
                       <td className="nx-num">{item.module}</td>
                       <td><StarPips level={item.difficulty} /></td>
