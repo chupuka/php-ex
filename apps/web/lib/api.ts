@@ -4,7 +4,8 @@
  * проверяем res.ok и content-type, пустой/битый ответ даёт fallback, а не
  * `SyntaxError: Unexpected end of JSON input`.
  */
-import { OFFLINE_LEADERS, OFFLINE_TASKS, offlineProgress } from "@/lib/offline";
+import { INDEX_LEADERS, INDEX_TASKS, INDEX_TASK_COUNT } from "@/lib/catalog-index";
+import { offlineProgress } from "@/lib/local-progress";
 import { STATIC_DEMO } from "@/lib/static-mode";
 
 type Init = RequestInit & { signal?: AbortSignal };
@@ -22,10 +23,10 @@ function demoFallback<T>(url: string): T | null {
   }
   if (path === "/api/auth/github/enabled") return { enabled: false } as T;
   if (path === "/api/rating") return {
-    period: "all", rows: OFFLINE_LEADERS, me: null, total: OFFLINE_LEADERS.length, totalTasks: OFFLINE_TASKS.length,
+    period: "all", rows: INDEX_LEADERS, me: null, total: INDEX_LEADERS.length, totalTasks: INDEX_TASK_COUNT,
   } as T;
   if (path === "/api/me/progress") return offlineProgress() as T;
-  if (path === "/api/tasks/static") return { tasks: OFFLINE_TASKS, modules: [], total: OFFLINE_TASKS.length } as T;
+  if (path === "/api/tasks/static") return { tasks: INDEX_TASKS, modules: [], total: INDEX_TASK_COUNT } as T;
   return null;
 }
 

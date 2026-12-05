@@ -16,20 +16,11 @@ const nextConfig: NextConfig = {
   skipTrailingSlashRedirect: true,
   outputFileTracingRoot: path.resolve(process.cwd(), "../.."),
   transpilePackages: ["@php-ex/shared", "@php-ex/db"],
+  // Импорт иконок по имени: в dev не компилируем весь lucide-react на каждый роут.
+  experimental: { optimizePackageImports: ["lucide-react"] },
   poweredByHeader: false,
   // Заголовки X-Frame-Options/CSP задаются в .github/workflows/static.yml
   // через GitHub Pages ( statically hosted头来不便 в next.config).
-  webpack: (config) => {
-    // Опциональные peer-зависимости bullmq/dockerode не используются в раннере —
-    // заглушаем, чтобы убрать шумные предупреждения сборки.
-    config.resolve.alias = {
-      ...config.resolve.alias,
-      "@valkey/valkey-glide": false,
-      "cpu-features": false,
-      "./crypto/build/Release/sshcrypto.node": false,
-    };
-    return config;
-  },
 };
 
 export default nextConfig;

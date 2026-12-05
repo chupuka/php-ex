@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { NxShell } from "@/components/nx/nx-shell";
-import { OFFLINE_TASKS, offlineSolved } from "@/lib/offline";
+import { INDEX_TASKS } from "@/lib/catalog-index";
+import { offlineSolved } from "@/lib/local-progress";
 import { withBase } from "@/lib/base-path";
 import { SpotlightCard } from "@/components/magic/spotlight-card";
 
@@ -39,7 +40,7 @@ export function NxTrack({ views, embedded = false }: { views: ModuleView[]; embe
   }, []);
 
   const cards = views.map((view) => {
-    const ids = OFFLINE_TASKS.filter((task) => task.module === view.slug);
+    const ids = INDEX_TASKS.filter((task) => task.module === view.slug);
     const idSet = new Set(ids.map((task) => task.id));
     const solved = [...localSolved].filter((id) => idSet.has(id)).length;
     const firstUnsolved = ids.find((task) => !localSolved.has(task.id));

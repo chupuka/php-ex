@@ -73,42 +73,12 @@ export function offlineTheoryHtml(slug: string, screenId: number): string | null
   return screen ? renderMarkdown(screen.bodyMd) : null;
 }
 
-/** Ключи localStorage, чтобы режим не пересекался с реальным прогрессом. */
-const KEY_TASKS = "php-ex:offline:solved";
-const KEY_THEORY = "php-ex:offline:theory";
-const KEY_CODE = "php-ex:offline:code";
-
-type Store = Record<string, string>;
-
-function read(key: string): Store {
-  if (typeof window === "undefined") return {};
-  try {
-    return JSON.parse(window.localStorage.getItem(key) ?? "{}") as Store;
-  } catch {
-    return {};
-  }
-}
-
-function write(key: string, value: Store): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    /* приватный режим — прогресс просто не сохранится */
-  }
-}
-
-export function offlineSolved(): Set<number> {
-  return new Set(Object.keys(read(KEY_TASKS)).map(Number));
-}
-
-export function offlineTheorySolved(): Set<number> {
-  return new Set(Object.keys(read(KEY_THEORY)).map(Number));
-}
-
-export function offlineTheoryCode(screenId: number): string | undefined {
-  return read(KEY_CODE)[String(screenId)];
-}
+/** Локальный прогресс вынесен без JSON-снимка — см. lib/local-progress.ts. */
+export {
+  offlineSolved, offlineTheorySolved, offlineTheoryCode,
+  offlineSaveTheory, offlineSaveTask, offlineProgress,
+  KEY_TASKS, KEY_THEORY, KEY_CODE,
+} from "./local-progress";
 
 export interface OfflineVerdict {
   verdict: "AC" | "WA" | "RE";
@@ -130,28 +100,4 @@ export async function mockJudge(code: string): Promise<OfflineVerdict> {
     return { verdict: "RE", stdout: "", stderr: "Введите код", ms: 300, saved: false };
   }
   return { verdict: "AC", stdout: "", stderr: "", ms: 300, saved: false };
-}
-
-export function offlineSaveTheory(screenId: number, code: string): void {
-  const codes = read(KEY_CODE);
-  const solved = read(KEY_THEORY);
-  codes[String(screenId)] = code;
-  solved[String(screenId)] = new Date().toISOString();
-  write(KEY_CODE, codes);
-  write(KEY_THEORY, solved);
-}
-
-export function offlineSaveTask(taskId: number): void {
-  const solved = read(KEY_TASKS);
-  solved[String(taskId)] = new Date().toISOString();
-  write(KEY_TASKS, solved);
-}
-
-export function offlineProgress() {
-  return {
-    tasks: Object.fromEntries([...offlineSolved()].map((id) => [id, "solved"])),
-    theory: Object.fromEntries(
-      [...offlineTheorySolved()].map((id) => [id, offlineTheoryCode(id) ?? ""]),
-    ),
-  };
 }

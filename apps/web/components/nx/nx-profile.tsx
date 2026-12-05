@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { NxShell } from "@/components/nx/nx-shell";
 import { NxTable } from "@/components/nx/nx-table";
 import { ActivityHeatmap } from "@/components/magic/activity-heatmap";
-import { OFFLINE_TASKS } from "@/lib/offline";
+import { INDEX_TASKS } from "@/lib/catalog-index";
 
 interface HistoryItem {
   key: string;
@@ -39,7 +39,7 @@ function RecentSolves() {
         const store = raw ? (JSON.parse(raw) as Record<string, string>) : {};
         const next = Object.entries(store)
           .map(([id, date]) => {
-            const task = OFFLINE_TASKS.find((item) => item.id === Number(id));
+            const task = INDEX_TASKS.find((item) => item.id === Number(id));
             return task ? { id: task.id, title: task.title, date } : null;
           })
           .filter((item): item is { id: number; title: string; date: string } => item !== null)

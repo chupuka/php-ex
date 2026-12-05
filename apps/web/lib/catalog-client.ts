@@ -1,7 +1,8 @@
 "use client";
 
 import { safeFetch } from "@/lib/api";
-import { OFFLINE_MODULES, OFFLINE_TASKS, offlineProgress } from "@/lib/offline";
+import { OFFLINE_MODULES, OFFLINE_TASKS } from "@/lib/offline";
+import { offlineProgress } from "@/lib/local-progress";
 
 export interface CatalogTask {
   id: number;

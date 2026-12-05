@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { OFFLINE_TASKS } from "@/lib/offline";
+import { INDEX_TASKS } from "@/lib/catalog-index";
 import { withBase } from "@/lib/base-path";
 
 /**
@@ -18,7 +18,7 @@ export function HomeCta() {
       try {
         const raw = window.localStorage.getItem("php-ex:offline:solved");
         const solved = new Set(Object.keys(raw ? (JSON.parse(raw) as Record<string, string>) : {}).map(Number));
-        const next = OFFLINE_TASKS.find((task) => !solved.has(task.id));
+        const next = INDEX_TASKS.find((task) => !solved.has(task.id));
         if (next && next.id !== 1) {
           setHref(withBase(`/tasks/${next.id}`));
           setLabel(`Продолжить с задачи ${next.id}`);
@@ -57,7 +57,7 @@ export function HomeModuleProgress({ slug, basePercent }: { slug: string; basePe
       try {
         const raw = window.localStorage.getItem("php-ex:offline:solved");
         const solved = new Set(Object.keys(raw ? (JSON.parse(raw) as Record<string, string>) : {}).map(Number));
-        const ids = OFFLINE_TASKS.filter((task) => task.module === slug);
+        const ids = INDEX_TASKS.filter((task) => task.module === slug);
         const mine = ids.filter((task) => solved.has(task.id)).length;
         // Показываем личный прогресс, если он есть; иначе -
         // агрегированную статистику курса.

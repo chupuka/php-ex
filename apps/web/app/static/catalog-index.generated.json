@@ -1,0 +1,933 @@
+{
+  "generatedAt": "2026-12-04T23:12:51.167Z",
+  "version": 1,
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Hello, PHP",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните строку `Hello, PHP!` ровно в таком виде.",
+      "startedCount": 49,
+      "solvedCount": 29
+    },
+    {
+      "id": 2,
+      "title": "Сумма двух",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните сумму целых `$a` и `$b`.",
+      "startedCount": 29,
+      "solvedCount": 29
+    },
+    {
+      "id": 3,
+      "title": "Приветствие",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните строку вида `Привет, ИМЯ!`.",
+      "startedCount": 24,
+      "solvedCount": 24
+    },
+    {
+      "id": 4,
+      "title": "Площадь",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните площадь прямоугольника `$w × $h`.",
+      "startedCount": 1,
+      "solvedCount": 1
+    },
+    {
+      "id": 5,
+      "title": "Чётность",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните `true`, если `$n` чётное, иначе `false`.",
+      "startedCount": 1,
+      "solvedCount": 1
+    },
+    {
+      "id": 6,
+      "title": "Деление и остаток",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните массив `[целая_часть, остаток]` от деления `$a` на `$b`.",
+      "startedCount": 1,
+      "solvedCount": 1
+    },
+    {
+      "id": 7,
+      "title": "Безопасное приведение",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните целое число из строки `$s`.",
+      "startedCount": 1,
+      "solvedCount": 1
+    },
+    {
+      "id": 8,
+      "title": "Строгое сравнение",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните результат строгого сравнения `$a === $b`.",
+      "startedCount": 116,
+      "solvedCount": 90
+    },
+    {
+      "id": 9,
+      "title": "Значение по умолчанию",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните имя `$n`, обрезанное по краям.",
+      "startedCount": 153,
+      "solvedCount": 131
+    },
+    {
+      "id": 10,
+      "title": "FizzBuzz",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните массив строк от 1 до `$n`: число, `Fizz` для кратных 3, `Buzz` для кратных 5, `FizzBuzz` для кратных 15.",
+      "startedCount": 190,
+      "solvedCount": 142
+    },
+    {
+      "id": 11,
+      "title": "Максимум из трёх",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните наибольшее из `$a`, `$b`, `$c`.",
+      "startedCount": 227,
+      "solvedCount": 164
+    },
+    {
+      "id": 12,
+      "title": "Сумма цифр",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните сумму цифр абсолютного значения `$n`.",
+      "startedCount": 264,
+      "solvedCount": 184
+    },
+    {
+      "id": 13,
+      "title": "Число-палиндром",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните `true`, если число читается одинаково в обе стороны.",
+      "startedCount": 61,
+      "solvedCount": 47
+    },
+    {
+      "id": 14,
+      "title": "Треугольник",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "По длинам сторон верните `равносторонний`, `равнобедренный`, `разносторонний` или `не треугольник`.",
+      "startedCount": 98,
+      "solvedCount": 74
+    },
+    {
+      "id": 15,
+      "title": "match: будни/выходные",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Для строк `mon`–`fri` верните `будний`, для `sat`/`sun` — `выходной`, для любых других — `неизвестно`.",
+      "startedCount": 135,
+      "solvedCount": 98
+    },
+    {
+      "id": 16,
+      "title": "Факториал",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните факториал `$n` для `0..20`.",
+      "startedCount": 172,
+      "solvedCount": 121
+    },
+    {
+      "id": 17,
+      "title": "Фибоначчи",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните число Фибоначчи `F(n)`: `F(0)=0`, `F(1)=1`, `F(n)=F(n-1)+F(n-2)`.",
+      "startedCount": 209,
+      "solvedCount": 163
+    },
+    {
+      "id": 18,
+      "title": "Скидка (named args)",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните цену со скидкой: `p * (1 - disc/100)`, округлённую до двух знаков.",
+      "startedCount": 246,
+      "solvedCount": 186
+    },
+    {
+      "id": 19,
+      "title": "Мультипликатор (fn)",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните функцию-замыкание, умножающую аргумент на `$k`.",
+      "startedCount": 283,
+      "solvedCount": 207
+    },
+    {
+      "id": 20,
+      "title": "Сумма чётных",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Дан массив целых чисел `$nums`.",
+      "startedCount": 51,
+      "solvedCount": 29
+    },
+    {
+      "id": 21,
+      "title": "Второй максимум",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните второй по величине уникальный элемент массива `$nums` или `null`, если таких нет.",
+      "startedCount": 117,
+      "solvedCount": 92
+    },
+    {
+      "id": 22,
+      "title": "Группировка по чётности",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните массив из двух массивов: `[чётные, нечётные]`.",
+      "startedCount": 154,
+      "solvedCount": 117
+    },
+    {
+      "id": 23,
+      "title": "Частотный словарь",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните ассоциативный массив «слово → число повторов».",
+      "startedCount": 191,
+      "solvedCount": 140
+    },
+    {
+      "id": 24,
+      "title": "Flatten",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Рекурсивно превратите вложенный массив в плоский список, сохранив порядок.",
+      "startedCount": 228,
+      "solvedCount": 162
+    },
+    {
+      "id": 25,
+      "title": "Сортировка по полю",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Каждый элемент `$people` — массив с ключами `name` и `age`.",
+      "startedCount": 265,
+      "solvedCount": 182
+    },
+    {
+      "id": 26,
+      "title": "Палиндром строки",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Верните `true`, если строка `$s` одинаково читается в обе стороны.",
+      "startedCount": 62,
+      "solvedCount": 42
+    },
+    {
+      "id": 27,
+      "title": "Гласные (mb)",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Посчитайте гласные буквы в `$s` без учёта регистра.",
+      "startedCount": 99,
+      "solvedCount": 65
+    },
+    {
+      "id": 28,
+      "title": "Валидация email",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Верните `true`, если `$s` — корректный адрес электронной почты по правилам `FILTER_VALIDATE_EMAIL`.",
+      "startedCount": 136,
+      "solvedCount": 86
+    },
+    {
+      "id": 29,
+      "title": "Числа из текста",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Извлеките все целые числа из `$s` в порядке появления, включая отрицательные.",
+      "startedCount": 173,
+      "solvedCount": 105
+    },
+    {
+      "id": 30,
+      "title": "Слаг (транслит)",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Преобразуйте заголовок в URL-слаг: транслитерируйте кириллицу, приведите к нижнему регистру, замените всё не-алфавитно-цифровое на `-`, уберите повторяющиеся и краевые дефисы.",
+      "startedCount": 210,
+      "solvedCount": 143
+    },
+    {
+      "id": 31,
+      "title": "Point + promotion",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите `final class Point` с promotion-конструктором `public function __construct(public float $x, public float $y)` и методом `distance(Point $o): float`.",
+      "startedCount": 247,
+      "solvedCount": 163
+    },
+    {
+      "id": 32,
+      "title": "enum Status",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите `enum Status: string` с кейсами `new => 'new'`, `in_progress => 'in_progress'`, `done => 'done'` и функцию `label(Status $s): string`.",
+      "startedCount": 284,
+      "solvedCount": 180
+    },
+    {
+      "id": 33,
+      "title": "readonly DTO",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите `final readonly class Money` с promotion-полями `float $amount` и `string $currency` и методом `plus(Money $m): Money`, возвращающим новую сумму с той же валютой.",
+      "startedCount": 81,
+      "solvedCount": 50
+    },
+    {
+      "id": 34,
+      "title": "Интерфейс Shape",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите интерфейс `Shape { public function area(): float; }` и классы `Circle` (радиус) и `Rect` (ширина, высота), реализующие его.",
+      "startedCount": 118,
+      "solvedCount": 81
+    },
+    {
+      "id": 35,
+      "title": "Property hook (8.4)",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите класс `User` с property hook: `public int $age { set => ... }`, который отбрасывает отрицательные значения (заменяет на 0).",
+      "startedCount": 155,
+      "solvedCount": 103
+    },
+    {
+      "id": 36,
+      "title": "Своё исключение",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите класс `ValidationException extends InvalidArgumentException` и функцию `parseAge(string $s): int`, которая возвращает целый возраст из строки (пробелы допустимы) и выбрасывает `ValidationException` для нечислового или отрицательного значения.",
+      "startedCount": 192,
+      "solvedCount": 123
+    },
+    {
+      "id": 37,
+      "title": "Разбор query-строки",
+      "module": "M7",
+      "difficulty": 4,
+      "description": "Разберите query-строку `$q` без ведущего `?` в ассоциативный массив.",
+      "startedCount": 229,
+      "solvedCount": 122
+    },
+    {
+      "id": 38,
+      "title": "CSV → массив",
+      "module": "M7",
+      "difficulty": 4,
+      "description": "Разберите CSV-строку `$csv`: первая строка — заголовки, каждая следующая — значения.",
+      "startedCount": 266,
+      "solvedCount": 161
+    },
+    {
+      "id": 39,
+      "title": "JSON: сумма поля",
+      "module": "M7",
+      "difficulty": 4,
+      "description": "В `$json` — массив объектов с числовым полем `amount`.",
+      "startedCount": 63,
+      "solvedCount": 37
+    },
+    {
+      "id": 40,
+      "title": "PDO: параметризованный SELECT",
+      "module": "M7",
+      "difficulty": 4,
+      "description": "Напишите функцию `usersOlderThan(PDO $db, int $age): array`, которая параметризованным запросом выбирает из таблицы `users(id, name, age)` всех пользователей старше `$age` и возвращает список ассоциативных строк, отсортированных по `age, id`.",
+      "startedCount": 100,
+      "solvedCount": 56
+    },
+    {
+      "id": 41,
+      "title": "Duration: сумма длительностей",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Складывайте длительности с помощью фабрики `Time\\Duration::fromSeconds()`.",
+      "startedCount": 137,
+      "solvedCount": 85
+    },
+    {
+      "id": 42,
+      "title": "clamp — ограничение диапазона",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните значение `$value`, ограниченное диапазоном `[$min, $max]`.",
+      "startedCount": 174,
+      "solvedCount": 136
+    },
+    {
+      "id": 43,
+      "title": "Enum Direction + label()",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите `enum Direction: string` с кейсами `Ascending` и `Descending` (бэковые значения `'Ascending'` и `'Descending'`) и функцию `label(Direction $d): string`, возвращающую `'ASC'` или `'DESC'`.",
+      "startedCount": 1,
+      "solvedCount": 1
+    },
+    {
+      "id": 44,
+      "title": "Readonly-свойства с default",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите `final readonly class SlugRule` с property `public string $parser = 'SlugParser'` — readonly-свойство с default-значением.",
+      "startedCount": 248,
+      "solvedCount": 161
+    },
+    {
+      "id": 45,
+      "title": "pack/unpack: разбор бинарной строки",
+      "module": "M7",
+      "difficulty": 4,
+      "description": "Функция декодирует упакованную бинарную строку в целое число: `unpack('v', $packed)[1]` — unsigned short (16 бит).",
+      "startedCount": 285,
+      "solvedCount": 154
+    },
+    {
+      "id": 46,
+      "title": "Привет по имени",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните строку вида `Привет, <name>!`, где `<name>` — значение аргумента `$name`.",
+      "startedCount": 82,
+      "solvedCount": 63
+    },
+    {
+      "id": 47,
+      "title": "Тройной размер",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните произведение `$n` на 3.",
+      "startedCount": 119,
+      "solvedCount": 101
+    },
+    {
+      "id": 48,
+      "title": "Остаток от деления на 10",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните последнюю цифру числа `$n` (остаток от деления на 10).",
+      "startedCount": 156,
+      "solvedCount": 128
+    },
+    {
+      "id": 49,
+      "title": "Половина числа",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните половину `$n` как `float` (даже для чётного числа).",
+      "startedCount": 193,
+      "solvedCount": 154
+    },
+    {
+      "id": 50,
+      "title": "Объединение двух строк",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните `$a` и `$b`, объединённые через пробел.",
+      "startedCount": 230,
+      "solvedCount": 178
+    },
+    {
+      "id": 51,
+      "title": "Квадрат числа",
+      "module": "M0",
+      "difficulty": 1,
+      "description": "Верните квадрат целого `$n`.",
+      "startedCount": 267,
+      "solvedCount": 227
+    },
+    {
+      "id": 52,
+      "title": "Максимум из двух",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните большее из двух целых чисел.",
+      "startedCount": 64,
+      "solvedCount": 53
+    },
+    {
+      "id": 53,
+      "title": "Минимум из трёх",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните наименьшее из трёх целых чисел.",
+      "startedCount": 101,
+      "solvedCount": 81
+    },
+    {
+      "id": 54,
+      "title": "Абсолютная величина",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните модуль целого числа (без знака).",
+      "startedCount": 138,
+      "solvedCount": 108
+    },
+    {
+      "id": 55,
+      "title": "Чётное или нечётное строкой",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните строку `even` для чётного `$n` и `odd` для нечётного.",
+      "startedCount": 175,
+      "solvedCount": 150
+    },
+    {
+      "id": 56,
+      "title": "Перевод секунд в минуты",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните целое число полных минут в `$seconds` (без остатка).",
+      "startedCount": 212,
+      "solvedCount": 176
+    },
+    {
+      "id": 57,
+      "title": "Округление до ближайшего целого",
+      "module": "M1",
+      "difficulty": 2,
+      "description": "Верните `$x`, округлённое до ближайшего целого как `int` (половина вверх).",
+      "startedCount": 249,
+      "solvedCount": 180
+    },
+    {
+      "id": 58,
+      "title": "Логическое И трёх условий",
+      "module": "M1",
+      "difficulty": 1,
+      "description": "Верните `true`, только если все три аргумента равны `true`.",
+      "startedCount": 286,
+      "solvedCount": 224
+    },
+    {
+      "id": 59,
+      "title": "Классификация числа",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните `negative` для отрицательного `$n`, `zero` для нуля и `positive` для положительного.",
+      "startedCount": 83,
+      "solvedCount": 64
+    },
+    {
+      "id": 60,
+      "title": "Сумма нечётных до N",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните сумму нечётных чисел от 1 до `$n` включительно.",
+      "startedCount": 120,
+      "solvedCount": 90
+    },
+    {
+      "id": 61,
+      "title": "Произведение 1..N (факториал)",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните факториал `$n` (произведение целых от 1 до `$n`).",
+      "startedCount": 157,
+      "solvedCount": 114
+    },
+    {
+      "id": 62,
+      "title": "Первые N чисел Фибоначчи",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните массив из первых `$n` чисел Фибоначчи, начиная с 0, 1.",
+      "startedCount": 194,
+      "solvedCount": 136
+    },
+    {
+      "id": 63,
+      "title": "Делители числа",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните возрастающий список всех положительных делителей `$n` (включая 1 и само число).",
+      "startedCount": 231,
+      "solvedCount": 180
+    },
+    {
+      "id": 64,
+      "title": "Количество цифр",
+      "module": "M2",
+      "difficulty": 2,
+      "description": "Верните количество цифр в десятичной записи `$n` (для отрицательных — без знака).",
+      "startedCount": 268,
+      "solvedCount": 202
+    },
+    {
+      "id": 65,
+      "title": "Сумма аргументов",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните сумму всех переданных целых чисел с помощью variadic-параметра `int ...$nums`.",
+      "startedCount": 65,
+      "solvedCount": 48
+    },
+    {
+      "id": 66,
+      "title": "Проверка диапазона",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните `true`, если `$x` находится в диапазоне `[$min, $max]` включительно.",
+      "startedCount": 102,
+      "solvedCount": 72
+    },
+    {
+      "id": 67,
+      "title": "Повтор строки",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните строку `$s`, повторённую `$n` раз подряд.",
+      "startedCount": 139,
+      "solvedCount": 109
+    },
+    {
+      "id": 68,
+      "title": "Остаток по модулю",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните остаток от деления `$a` на `$b` как неотрицательное число (нормализованный модуль).",
+      "startedCount": 176,
+      "solvedCount": 134
+    },
+    {
+      "id": 69,
+      "title": "Замена по карте",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Замените в `$s` каждый символ согласно ассоциативному массиву `$map`.",
+      "startedCount": 213,
+      "solvedCount": 157
+    },
+    {
+      "id": 70,
+      "title": "Сдвиг слагаемого",
+      "module": "M3",
+      "difficulty": 3,
+      "description": "Верните `$x + $a`, где `$a` — значение по умолчанию 5 (параметр `$x` обязателен).",
+      "startedCount": 250,
+      "solvedCount": 157
+    },
+    {
+      "id": 71,
+      "title": "Кэширующий вызов: проверка ключа",
+      "module": "M3",
+      "difficulty": 3,
+      "description": "Верните true, если `$n` встречается в массиве `$cache` хотя бы один раз.",
+      "startedCount": 287,
+      "solvedCount": 173
+    },
+    {
+      "id": 72,
+      "title": "Уникальные значения",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните массив уникальных элементов `$nums` в порядке первого появления.",
+      "startedCount": 84,
+      "solvedCount": 64
+    },
+    {
+      "id": 73,
+      "title": "Пересечение массивов",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните элементы, присутствующие в обоих массивах, без дубликатов и в порядке первого массива.",
+      "startedCount": 121,
+      "solvedCount": 90
+    },
+    {
+      "id": 74,
+      "title": "Разность массивов",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните элементы `$a`, которых нет в `$b`, без дубликатов, в порядке `$a`.",
+      "startedCount": 158,
+      "solvedCount": 113
+    },
+    {
+      "id": 75,
+      "title": "Группировка по ключу",
+      "module": "M4",
+      "difficulty": 3,
+      "description": "Сгруппируйте массив ассоциативных массивов по значению поля `$field`.",
+      "startedCount": 195,
+      "solvedCount": 118
+    },
+    {
+      "id": 76,
+      "title": "Сумма по полю",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните сумму значений поля `$field` во всех строках `$rows`.",
+      "startedCount": 232,
+      "solvedCount": 178
+    },
+    {
+      "id": 77,
+      "title": "Хвост массива",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Верните последние `$n` элементов массива `$items` в исходном порядке.",
+      "startedCount": 269,
+      "solvedCount": 200
+    },
+    {
+      "id": 78,
+      "title": "Перестановка ключ-значение",
+      "module": "M4",
+      "difficulty": 2,
+      "description": "Поменяйте местами ключи и значения ассоциативного массива.",
+      "startedCount": 66,
+      "solvedCount": 48
+    },
+    {
+      "id": 79,
+      "title": "Заглавная буква",
+      "module": "M5",
+      "difficulty": 2,
+      "description": "Верните `$s` с первой буквой в верхнем регистре, остальные — без изменений.",
+      "startedCount": 103,
+      "solvedCount": 72
+    },
+    {
+      "id": 80,
+      "title": "Обрезка пробелов",
+      "module": "M5",
+      "difficulty": 2,
+      "description": "Уберите пробельные символы с обоих концов строки `$s`.",
+      "startedCount": 140,
+      "solvedCount": 108
+    },
+    {
+      "id": 81,
+      "title": "Только цифры",
+      "module": "M5",
+      "difficulty": 2,
+      "description": "Верните строку, содержащую только цифры из `$s`, в порядке появления.",
+      "startedCount": 177,
+      "solvedCount": 133
+    },
+    {
+      "id": 82,
+      "title": "Число слов",
+      "module": "M5",
+      "difficulty": 2,
+      "description": "Верните количество слов в `$s` — последовательностей непробельных символов.",
+      "startedCount": 214,
+      "solvedCount": 155
+    },
+    {
+      "id": 83,
+      "title": "Маска email",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Скройте локальную часть email, оставив первую и последнюю буквы: `user@example.com` → `u**r@example.com`.",
+      "startedCount": 251,
+      "solvedCount": 155
+    },
+    {
+      "id": 84,
+      "title": "Камелизация",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Преобразуйте строку со словами через дефис в camelCase: `hello-world` → `helloWorld`.",
+      "startedCount": 288,
+      "solvedCount": 199
+    },
+    {
+      "id": 85,
+      "title": "Проверка ISO-даты",
+      "module": "M5",
+      "difficulty": 3,
+      "description": "Верните `true`, если `$s` имеет формат `ГГГГ-ММ-ДД` (ровно 4-2-2 цифры).",
+      "startedCount": 85,
+      "solvedCount": 57
+    },
+    {
+      "id": 86,
+      "title": "Смещение точки",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Верните ассоциативный массив с координатами точки `$x, $y`, смещённой на `$dx, $dy`: ключи `x` и `y`.",
+      "startedCount": 122,
+      "solvedCount": 79
+    },
+    {
+      "id": 87,
+      "title": "Инкремент счётчика",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Верните `$value + 1`.",
+      "startedCount": 159,
+      "solvedCount": 99
+    },
+    {
+      "id": 88,
+      "title": "Сумма координат",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Верните сумму координат точки, переданной ассоциативным массивом с ключами `x` и `y`.",
+      "startedCount": 196,
+      "solvedCount": 137
+    },
+    {
+      "id": 89,
+      "title": "Enum-значение в граммы",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Функция получает строковое значение enum-кейса: `'s'`, `'m'` или `'l'`.",
+      "startedCount": 233,
+      "solvedCount": 157
+    },
+    {
+      "id": 90,
+      "title": "Площадь квадрата",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Верните площадь квадрата со стороной `$side` как float.",
+      "startedCount": 270,
+      "solvedCount": 175
+    },
+    {
+      "id": 91,
+      "title": "Исключение при делении",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Функция `safeDiv(int $a, int $b): int` возвращает `$a / $b`, но если `$b === 0`, выбрасывает `DivisionByZeroError`.",
+      "startedCount": 67,
+      "solvedCount": 42
+    },
+    {
+      "id": 92,
+      "title": "Сравнение чисел",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Верните -1, если `$a < $b`; 1, если `$a > $b`; 0 если равны.",
+      "startedCount": 104,
+      "solvedCount": 63
+    },
+    {
+      "id": 93,
+      "title": "JSON: список имён",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "В `$json` — массив объектов с полем `name`.",
+      "startedCount": 141,
+      "solvedCount": 95
+    },
+    {
+      "id": 94,
+      "title": "JSON: максимальное поле",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "В `$json` — массив объектов с числовым полем `$field`.",
+      "startedCount": 178,
+      "solvedCount": 116
+    },
+    {
+      "id": 95,
+      "title": "CSV: количество колонок",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "Верните число колонок в первой строке CSV `$csv` (с учётом кавычек).",
+      "startedCount": 215,
+      "solvedCount": 135
+    },
+    {
+      "id": 96,
+      "title": "PDO: количество пользователей",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "Используя внедряемую фикстуру PDO (таблица users с полями id, name, age), верните количество пользователей старше `$age`.",
+      "startedCount": 252,
+      "solvedCount": 153
+    },
+    {
+      "id": 97,
+      "title": "PDO: имена по возрасту",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "Используя фикстуру PDO, верните отсортированный по id список имён пользователей с возрастом ровно `$age`.",
+      "startedCount": 289,
+      "solvedCount": 197
+    },
+    {
+      "id": 98,
+      "title": "query-параметры",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "Разберите query-строку `$q` (без `?`) в ассоциативный массив.",
+      "startedCount": 86,
+      "solvedCount": 57
+    },
+    {
+      "id": 99,
+      "title": "Base64: размер данных",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "Верните количество байт в данных, закодированных в `$b64` (base64).",
+      "startedCount": 123,
+      "solvedCount": 78
+    },
+    {
+      "id": 100,
+      "title": "CSV-строки: сборка",
+      "module": "M7",
+      "difficulty": 3,
+      "description": "Верните CSV-строку (одна строка) из массива значений `$row`: значения, содержащие запятую или кавычку, заключаются в двойные кавычки с удвоением внутренних кавычек.",
+      "startedCount": 160,
+      "solvedCount": 98
+    }
+  ],
+  "leaders": [
+    {
+      "nick": "alex_dev",
+      "rating": 120,
+      "solved": 25
+    },
+    {
+      "nick": "marina_k",
+      "rating": 50,
+      "solved": 7
+    },
+    {
+      "nick": "denis.php",
+      "rating": 45,
+      "solved": 2
+    },
+    {
+      "nick": "irina_codes",
+      "rating": 30,
+      "solved": 3
+    },
+    {
+      "nick": "nikita_f",
+      "rating": 30,
+      "solved": 3
+    }
+  ]
+}

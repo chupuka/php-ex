@@ -1,6 +1,8 @@
 import { prisma } from "@php-ex/db";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { withDbDeadline } from "@/lib/db-guard";
+import { STATIC_TASKS } from "@/lib/static-catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -14,14 +16,28 @@ export async function GET(request: Request) {
   const status = params.get("status") as Status | null;
   const sort = (params.get("sort") ?? "number") as SortKey;
   const order = params.get("order") === "desc" ? "desc" : "asc";
-  const user = await getCurrentUser();
+  const user = await withDbDeadline(() => getCurrentUser(), () => null);
 
-  const tasks = await prisma.task.findMany({
-    include: { module: { select: { slug: true } } },
-  });
-  const progress = user
-    ? await prisma.taskProgress.findMany({ where: { userId: user.id }, select: { taskId: true, status: true } })
-    : [];
+  const loaded = await withDbDeadline(
+    () => Promise.all([
+      prisma.task.findMany({ include: { module: { select: { slug: true } } } }),
+      user ? prisma.taskProgress.findMany({ where: { userId: user.id }, select: { taskId: true, status: true } }) : Promise.resolve([]),
+    ]),
+    () => null,
+  );
+  if (!loaded) {
+    // БД недоступна: отдаём статический справочник без задержки.
+    const items = STATIC_TASKS
+      .filter((task) => !module || task.module === module)
+      .filter((task) => !Number.isInteger(difficulty) || difficulty < 1 || difficulty > 5 || task.difficulty === difficulty)
+      .map((task) => ({
+        ...task,
+        solved_percent: task.startedCount > 0 ? Math.round((100 * task.solvedCount) / task.startedCount) : 0,
+        status: "new" as Status,
+      }));
+    return NextResponse.json({ items, total: items.length });
+  }
+  const [tasks, progress] = loaded;
   const progressMap = new Map(progress.map((item) => [item.taskId, item.status as Status]));
 
   const items = tasks

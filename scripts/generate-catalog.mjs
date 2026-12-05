@@ -70,3 +70,7 @@ const target = new URL("../apps/web/app/static/catalog.generated.json", import.m
 await mkdir(new URL("./", target), { recursive: true });
 await writeFile(target, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
 console.log(`Static catalog snapshot: ${tasks.length} tasks, ${modules.length} modules → ${target.pathname}`);
+
+// Лёгкий индекс для /, /rating, command palette (без теории/тестов/решений).
+const { execFileSync: run } = await import("node:child_process");
+run(process.execPath, ["scripts/build-catalog-index.mjs"], { stdio: "inherit" });

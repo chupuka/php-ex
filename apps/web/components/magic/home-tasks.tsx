@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import type { OfflineTask } from "@/lib/offline";
+import type { IndexTask } from "@/lib/catalog-index";
 
 /** Быстрые фильтры по сложности. Базовые ≤2, средние 3, продвинутые ≥4. */
 type FilterId = "all" | "basic" | "medium" | "advanced";
@@ -42,7 +42,7 @@ function DifficultyDots({ level }: { level: number }) {
   );
 }
 
-export function HomeTasks({ tasks, limit = 12 }: { tasks: OfflineTask[]; limit?: number }) {
+export function HomeTasks({ tasks, limit = 12 }: { tasks: readonly IndexTask[]; limit?: number }) {
   const [filter, setFilter] = useState<FilterId>("all");
 
   const rows = useMemo(() => {

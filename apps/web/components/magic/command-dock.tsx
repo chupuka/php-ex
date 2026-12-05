@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { safeFetch } from "@/lib/api";
-import { OFFLINE_TASKS, offlineSolved } from "@/lib/offline";
+import { INDEX_TASKS } from "@/lib/catalog-index";
+import { offlineSolved } from "@/lib/local-progress";
 
 type TaskItem = {
   id: number;
@@ -39,11 +40,11 @@ export function CommandDock() {
     setError(false);
     try {
       const data = await safeFetch<TaskList>("/api/tasks/static", {
-        tasks: OFFLINE_TASKS.map((task) => ({
+        tasks: INDEX_TASKS.map((task) => ({
           id: task.id, title: task.title, module: task.module, difficulty: task.difficulty,
           solved_percent: 0, status: "new" as const,
         })),
-        total: OFFLINE_TASKS.length,
+        total: INDEX_TASKS.length,
       });
       if (!Array.isArray(data.tasks)) throw new Error("invalid payload");
       setTasks(data.tasks);
@@ -100,7 +101,7 @@ export function CommandDock() {
   // Пока задачи грузятся / API недоступен — оффлайн-снимок, не «Ничего не найдено».
   const pool: TaskItem[] = tasks.length > 0
     ? tasks
-    : OFFLINE_TASKS.map((task) => ({
+    : INDEX_TASKS.map((task) => ({
         id: task.id, title: task.title, module: task.module, difficulty: task.difficulty,
         solved_percent: 0, status: "new" as const,
       }));

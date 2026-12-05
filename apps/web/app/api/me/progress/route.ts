@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@php-ex/db";
 import { getCurrentUser } from "@/lib/auth";
+import { withDbDeadline } from "@/lib/db-guard";
 
 /**
  * Только прогресс конкретного пользователя — один лёгкий запрос к БД.
@@ -9,7 +10,7 @@ import { getCurrentUser } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const user = await getCurrentUser();
+  const user = await withDbDeadline(() => getCurrentUser(), () => null);
   if (!user) return NextResponse.json({ tasks: {}, theory: {}, anonymous: true });
 
   const [taskProgress, theoryProgress] = await Promise.all([

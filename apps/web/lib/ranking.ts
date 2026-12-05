@@ -1,5 +1,7 @@
 import { prisma } from "@php-ex/db";
 import { getCurrentUser } from "./auth";
+import { OFFLINE_LEADERS, OFFLINE_TASKS } from "./offline";
+import { withDbDeadline } from "./db-guard";
 
 export const RATING_PERIODS = ["all", "week"] as const;
 export type RatingPeriod = (typeof RATING_PERIODS)[number];
@@ -14,10 +16,27 @@ export interface RankRow {
 }
 
 /**
- * Единый расчёт рейтинга: используется /api/rating, /track и лендингом.
- * place присваивается после сортировки, top-50 отрезается только на выводе API.
+ * Единый расчёт рейтинга: используется /api/rating. place присваивается после
+ * сортировки; top-50 отрезается только на выводе API. Если БД недоступна —
+ * быстрый фоллбэк из локального снимка вместо 5-секундного ожидания таймаута.
  */
+function offlineRanking(period: RatingPeriod) {
+  const rows: RankRow[] = OFFLINE_LEADERS.map((row, index) => ({
+    place: index + 1,
+    userId: 0,
+    nick: row.nick,
+    solved: row.solved,
+    rating: row.rating,
+    lastAc: null,
+  }));
+  return { period, rows, me: null, total: rows.length, totalTasks: OFFLINE_TASKS.length };
+}
+
 export async function getRanking(period: RatingPeriod = "all") {
+  return withDbDeadline(() => loadRanking(period), () => offlineRanking(period));
+}
+
+async function loadRanking(period: RatingPeriod) {
   const user = await getCurrentUser();
   const weekStart = Date.now() - 7 * 86_400_000;
 

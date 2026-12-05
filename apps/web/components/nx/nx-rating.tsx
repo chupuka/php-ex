@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { NxShell } from "@/components/nx/nx-shell";
-import { OFFLINE_LEADERS, OFFLINE_TASKS } from "@/lib/offline";
+import { INDEX_LEADERS, INDEX_TASK_COUNT } from "@/lib/catalog-index";
 import { safeFetch } from "@/lib/api";
 import { withBase } from "@/lib/base-path";
 
@@ -50,10 +50,10 @@ export function NxRating({ initialPeriod = "all" }: { initialPeriod?: "all" | "w
     const load = async () => {
       const fallback = (): Payload => ({
         period: "all" as const,
-        rows: OFFLINE_LEADERS.map((row, index) => ({ ...row, place: index + 1, lastAc: null, solved: row.solved })),
+        rows: INDEX_LEADERS.map((row, index) => ({ ...row, place: index + 1, lastAc: null, solved: row.solved })),
         me: null,
-        total: OFFLINE_LEADERS.length,
-        totalTasks: OFFLINE_TASKS.length,
+        total: INDEX_LEADERS.length,
+        totalTasks: INDEX_TASK_COUNT,
       });
       const data = await safeFetch<Payload>(`/api/rating?period=${period}`, fallback);
       if (active) setPayload(data.period === period ? data : { ...data, period });

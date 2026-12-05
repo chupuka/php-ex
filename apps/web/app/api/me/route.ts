@@ -1,11 +1,13 @@
 import { prisma } from "@php-ex/db";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { withDbDeadline } from "@/lib/db-guard";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const user = await getCurrentUser();
+  // Выключенная БД в dev: быстрый 401 вместо 5-секундного ожидания Prisma.
+  const user = await withDbDeadline(() => getCurrentUser(), () => null);
   if (!user) return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Войдите в аккаунт" } }, { status: 401 });
 
   const [progress, events, repeatSubmissions] = await Promise.all([
