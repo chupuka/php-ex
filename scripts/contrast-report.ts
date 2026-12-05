@@ -2,13 +2,13 @@ import { chromium } from "@playwright/test";
 
 /** Контраст токенов v1.1 по WCAG 2.1 (отчёт для README). */
 const PAIRS: Array<{ name: string; fg: string; bg: string; min: number }> = [
-  { name: "--ink / --bg", fg: "#eef0fb", bg: "#0b0e1c", min: 4.5 },
+  { name: "--ink / --bg", fg: "#eef0fb", bg: "#08090D", min: 4.5 },
   { name: "--ink / --surface", fg: "#eef0fb", bg: "#141936", min: 4.5 },
-  { name: "--muted / --bg", fg: "#a6adcf", bg: "#0b0e1c", min: 4.5 },
+  { name: "--muted / --bg", fg: "#a6adcf", bg: "#08090D", min: 4.5 },
   { name: "--muted / --surface", fg: "#a6adcf", bg: "#141936", min: 4.5 },
   { name: "--faint / --surface", fg: "#7c84ad", bg: "#141936", min: 4.5 },
-  { name: "--cyan / --bg (UI/focus)", fg: "#3ee0ff", bg: "#0b0e1c", min: 3 },
-  { name: "--php / --bg (UI)", fg: "#777bb4", bg: "#0b0e1c", min: 3 },
+  { name: "--cyan / --bg (UI/focus)", fg: "#3ee0ff", bg: "#08090D", min: 3 },
+  { name: "--php / --bg (UI)", fg: "#777bb4", bg: "#08090D", min: 3 },
   { name: "--success / --surface", fg: "#3ddc97", bg: "#141936", min: 4.5 },
   { name: "--danger / --surface", fg: "#ff5470", bg: "#141936", min: 4.5 },
   { name: "--warning / --surface", fg: "#ffb224", bg: "#141936", min: 4.5 },
@@ -47,7 +47,7 @@ async function main() {
     };
   });
   await browser.close();
-  const expected = { bg: "#0b0e1c", surface: "#141936", ink: "#eef0fb", muted: "#a6adcf" };
+  const expected = { bg: "#08090d", surface: "#141936", ink: "#eef0fb", muted: "#a6adcf" };
   const tokensOk = JSON.stringify(actual) === JSON.stringify(expected);
   console.log(`${tokensOk ? "PASS" : "FAIL"}  computed-токены совпадают с отчётом: ${JSON.stringify(actual)}`);
   if (!tokensOk) failures.push("computed tokens");

@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
@@ -10,6 +10,7 @@ import {
 import type { TaskModuleNav } from "@/components/task/task-workspace";
 import { CodeEditor } from "@/components/editor/code-editor";
 import { pluralDays } from "@/lib/plural";
+import { offlineModule, offlineTheoryHtml } from "@/lib/offline";
 
 export interface NxTaskLayoutProps {
   id: number;
@@ -56,7 +57,7 @@ export interface NxTaskLayoutProps {
 const VERDICT_ICON = { AC: Check, WA: X, CE: AlertTriangle, RE: AlertTriangle, TLE: Clock3, ML: Cpu } as const;
 const MODULE_COLORS = ["mint", "blue", "peach", "lilac", "sand", "blue", "mint", "peach"];
 
-type LeftTab = "condition" | "hints" | "solutions";
+type LeftTab = "condition" | "hints" | "solutions" | "theory";
 
 const LEFT_TABS: Array<{ id: LeftTab; label: string }> = [
   { id: "condition", label: "Условие" },
@@ -182,7 +183,7 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
             {/* ЛЕВАЯ ПАНЕЛЬ: независимый скролл + компактные табы. */}
             <section className="nx-card nx-lesson-card" aria-label="Условие задачи">
               <div className="nx-panel-tabs nx-lesson-tabs" role="tablist" aria-label="Материалы задачи">
-                {LEFT_TABS.map((tab) => {
+                {[...LEFT_TABS, { id: "theory" as const, label: `Теория (${module})` }].map((tab) => {
                   const selected = leftTab === tab.id;
                   return (
                     <button
@@ -232,6 +233,23 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
                       <pre className="nx-signature">{signature}</pre>
                     </div>
                   </>
+                ) : leftTab === "theory" ? (
+                  <div className="nx-theory-inline nx-panel-section">
+                    {(() => {
+                      const screens = offlineModule(module)?.theory ?? [];
+                      const first = screens[0];
+                      const html = first ? offlineTheoryHtml(module, first.id) : null;
+                      return html ? (
+                        <>
+                          <div className="nx-theory-inline-head">
+                            <BookOpen size={14} /> <strong>{first?.title}</strong>
+                            <Link href={`/learn/${module}`} className="nx-next">Вся теория {module} <ArrowRight size={13} /></Link>
+                          </div>
+                          <div className="nx-theory-body" dangerouslySetInnerHTML={{ __html: html }} />
+                        </>
+                      ) : <p className="nx-hint-note">Теория модуля {module} недоступна.</p>;
+                    })()}
+                  </div>
                 ) : leftTab === "hints" ? (
                   <div className="nx-hint-wrap nx-panel-section">
                     {guest ? (
@@ -332,7 +350,7 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
                           const hidden = !test.is_open;
                           const status = test.status === "OK" ? "OK" : test.status === "FAIL" ? "FAIL" : test.status === "skipped" ? "пропущен" : test.status === "running" ? "выполняется" : "ожидает";
                           return (
-                            <tr key={test.n}>
+                            <tr key={test.n} style={{ animationDelay: `${(test.n - 1) * 60}ms` }}>
                               <td className="nx-num">{test.n}</td>
                               <td>{hidden ? "•••" : formatValue(test.input)}</td>
                               <td>{hidden ? "•••" : formatValue(test.expected)}</td>

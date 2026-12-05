@@ -183,7 +183,7 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
       for (const test of payload.tests ?? []) {
         if (test.status === "OK" && !tickedRef.current.has(test.n)) {
           tickedRef.current.add(test.n);
-          sound.testTick();
+          window.setTimeout(() => sound.testTick(), (test.n - 1) * 60);
         }
       }
       if (payload.status === "done" && !deltaAppliedRef.current && payload.rating_delta) {

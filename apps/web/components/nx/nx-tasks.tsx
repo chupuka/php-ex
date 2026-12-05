@@ -35,7 +35,7 @@ function StarPips({ level }: { level: number }) {
   );
 }
 
-export function NxTasks() {
+export function NxTasks({ embedded = false }: { embedded?: boolean } = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [items, setItems] = useState<Item[]>([]);
@@ -106,15 +106,8 @@ export function NxTasks() {
 
   const STATUS_LABEL: Record<Status, string> = { new: "Новая", in_progress: "В процессе", solved: "Решена" };
 
-  return (
-    <NxShell>
-      <section className="nx-page nx-tasks-page" aria-label="Каталог задач">
-        <header className="nx-page-head">
-          <span className="nx-page-kicker">Курс PHP 8.6 · 8 модулей</span>
-          <h1 className="nx-page-title">Каталог задач</h1>
-          <p className="nx-page-lede">100 задач с мгновенной проверкой. Фильтруй по модулю и сложности — поиск и порядок сохраняются в адресе.</p>
-        </header>
-        <div className="nx-paper nx-tasks-paper">
+  const body = (
+        <div className="nx-paper nx-tasks-paper nx-spotlight-card">
           <div className="nx-tasks-top">
             <div className="nx-tasks-head">
               <label className="nx-search">
@@ -208,6 +201,19 @@ export function NxTasks() {
             </div>
           </div>
         </div>
+  );
+
+  if (embedded) return body;
+
+  return (
+    <NxShell>
+      <section className="nx-page nx-tasks-page" aria-label="Каталог задач">
+        <header className="nx-page-head">
+          <span className="nx-page-kicker">Курс PHP 8.6 · 8 модулей</span>
+          <h1 className="nx-page-title">Каталог задач</h1>
+          <p className="nx-page-lede">100 задач с мгновенной проверкой. Фильтруй по модулю и сложности — поиск и порядок сохраняются в адресе.</p>
+        </header>
+        {body}
       </section>
     </NxShell>
   );

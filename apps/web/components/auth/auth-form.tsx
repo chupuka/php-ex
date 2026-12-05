@@ -16,11 +16,11 @@ interface Props {
 
 /** Возврат только на локальный путь — защита от open redirect через ?next= (WHATWG URL-нормализация). */
 function safeNext(value: string | null): string {
-  if (!value) return "/track";
+  if (!value) return "/tasks";
   try {
-    return new URL(value, window.location.origin).origin === window.location.origin ? value : "/track";
+    return new URL(value, window.location.origin).origin === window.location.origin ? value : "/tasks";
   } catch {
-    return "/track";
+    return "/tasks";
   }
 }
 

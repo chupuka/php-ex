@@ -58,7 +58,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
           totalSolved: 0,
           totalTasks: OFFLINE_TASKS.length,
           streak: 0,
-          profileHref: "/track",
+          profileHref: "/tasks",
           profileNick: "",
         }}
       />

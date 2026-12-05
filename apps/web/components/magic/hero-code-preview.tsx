@@ -1,35 +1,20 @@
 "use client";
 
 import { useId, useState } from "react";
+import { SpotlightCard } from "@/components/magic/spotlight-card";
 
 /** Сниппеты современного PHP 8.6 для живого превью в hero. */
 interface Snippet {
   id: string;
   file: string;
   html: string;
+  /** Локальный/предзаписанный вывод. */
+  output: string;
   /** Подпись под карточкой, привязанная к активной вкладке. */
   foot: string;
 }
 
 const SNIPPETS: Snippet[] = [
-  {
-    id: "sumEven",
-    file: "sumEven.php",
-    html: [
-      `<span class="t-tag">&lt;?php</span>`,
-      ``,
-      `<span class="t-keyword">function</span> <span class="t-fn">sumEven</span>(<span class="t-keyword">array</span> <span class="t-var">$nums</span>): <span class="t-keyword">int</span> {`,
-      `  <span class="t-var">$sum</span> = <span class="t-number">0</span>;`,
-      `  <span class="t-keyword">foreach</span> (<span class="t-var">$nums</span> <span class="t-keyword">as</span> <span class="t-var">$n</span>) {`,
-      `    <span class="t-keyword">if</span> (<span class="t-var">$n</span> % <span class="t-number">2</span> === <span class="t-number">0</span>) {`,
-      `      <span class="t-var">$sum</span> += <span class="t-var">$n</span>;`,
-      `    }`,
-      `  }`,
-      `  <span class="t-keyword">return</span> <span class="t-var">$sum</span>;`,
-      `}`,
-    ].join("\n"),
-    foot: "PHP 8.6 · типизированная функция sumEven(array $nums): int",
-  },
   {
     id: "pipe",
     file: "pipe.php",
@@ -43,33 +28,47 @@ const SNIPPETS: Snippet[] = [
       ``,
       `<span class="t-keyword">echo</span> <span class="t-var">$report</span>;`,
     ].join("\n"),
+    output: "1840.5",
     foot: "PHP 8.6 · оператор конвейера |> (pipe) для цепочки трансформаций",
   },
   {
-    id: "readonly",
-    file: "readonly.php",
+    id: "hooks",
+    file: "hooks.php",
     html: [
       `<span class="t-tag">&lt;?php</span>`,
       ``,
-      `<span class="t-keyword">readonly class</span> <span class="t-fn">Config</span> {`,
-      `  <span class="t-keyword">public function</span> <span class="t-fn">__construct</span>(`,
-      `    <span class="t-keyword">public string</span> <span class="t-var">$env</span>,`,
-      `    <span class="t-keyword">public bool</span> <span class="t-var">$debug</span> = <span class="t-keyword">false</span>,`,
-      `  ) {}`,
+      `<span class="t-keyword">class</span> <span class="t-fn">User</span> {`,
+      `  <span class="t-keyword">public string</span> <span class="t-var">$email</span> {`,
+      `    <span class="t-keyword">get</span> =&gt; <span class="t-var">$this</span>-&gt;email;`,
+      `    <span class="t-keyword">set</span>(<span class="t-keyword">string</span> <span class="t-var">$v</span>) { <span class="t-var">$this</span>-&gt;email = <span class="t-fn">mb_strtolower</span>(<span class="t-var">$v</span>); }`,
+      `  }`,
       `}`,
-      ``,
-      `<span class="t-var">$prod</span> = <span class="t-keyword">clone</span> <span class="t-var">$config</span> <span class="t-keyword">with</span> { <span class="t-var">debug</span>: <span class="t-keyword">false</span> };`,
     ].join("\n"),
-    foot: "PHP 8.6 · readonly class + clone with (модификация при клонировании)",
+    output: "user@example.com",
+    foot: "PHP 8.6 · property hooks: get/set для типизированных свойств",
+  },
+  {
+    id: "clamp",
+    file: "clamp.php",
+    html: [
+      `<span class="t-tag">&lt;?php</span>`,
+      ``,
+      `<span class="t-var">$volume</span> = <span class="t-number">137</span>;`,
+      `<span class="t-keyword">echo</span> <span class="t-fn">clamp</span>(<span class="t-var">$volume</span>, <span class="t-number">0</span>, <span class="t-number">100</span>); <span class="t-comment">// 100</span>`,
+    ].join("\n"),
+    output: "100",
+    foot: "PHP 8.6 · clamp($v, $min, $max) — ограничение диапазона",
   },
 ];
 
 /**
- * Переключаемое превью кода. Клавиатура: стрелки ←/→, Home/End, Enter/Space.
- * ARIA tabs: выбранная вкладка стилизуется через [aria-selected], панель role=tabpanel.
+ * Переключаемое превью кода + «запуск» (300 мс анимация, локальный/предзаписанный вывод).
+ * Клавиатура: стрелки ←/→, Home/End. ARIA tabs.
  */
 export function HeroCodePreview() {
   const [active, setActive] = useState(0);
+  const [running, setRunning] = useState(false);
+  const [ran, setRan] = useState(true);
   const baseId = useId();
   const snippet = SNIPPETS[active];
 
@@ -88,15 +87,16 @@ export function HeroCodePreview() {
     buttons[next]?.focus();
   };
 
+  const run = () => {
+    setRunning(true);
+    setRan(false);
+    window.setTimeout(() => { setRunning(false); setRan(true); }, 300); // 300 мс анимация выполнения
+  };
+
   return (
-    <div className="home-tui__sample hero-preview" aria-label="Примеры кода PHP 8.6">
+    <SpotlightCard className="home-tui__sample hero-preview" aria-label="Примеры кода PHP 8.6">
       <div className="home-tui__sample-head hero-preview__head">
-        <div
-          className="hero-preview__tabs"
-          role="tablist"
-          aria-label="Примеры современного PHP 8.6"
-          onKeyDown={onKeyDown}
-        >
+        <div className="hero-preview__tabs" role="tablist" aria-label="Примеры современного PHP 8.6" onKeyDown={onKeyDown}>
           {SNIPPETS.map((item, index) => {
             const selected = index === active;
             return (
@@ -109,26 +109,26 @@ export function HeroCodePreview() {
                 aria-controls={`${baseId}-panel`}
                 tabIndex={selected ? 0 : -1}
                 className={`hero-preview__tab${selected ? " is-active" : ""}`}
-                onClick={() => setActive(index)}
+                onClick={() => { setActive(index); setRan(true); }}
               >
                 {item.file}
               </button>
             );
           })}
         </div>
-        <span className="hero-preview__lang">PHP 8.6</span>
+        <button type="button" className="hero-preview__run nx-btn-primary" onClick={run} disabled={running} aria-label="Запустить пример">
+          {running ? "…" : "▶"} {running ? "Запуск" : "Запустить"}
+        </button>
       </div>
-      <pre
-        role="tabpanel"
-        id={`${baseId}-panel`}
-        aria-labelledby={`${baseId}-tab-${snippet.id}`}
-        tabIndex={0}
-      >
+      <pre role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${snippet.id}`} tabIndex={0}>
         <code dangerouslySetInnerHTML={{ __html: snippet.html }} />
       </pre>
+      <div className={`hero-preview__output${ran ? " is-shown" : ""}${running ? " is-running" : ""}`} aria-live="polite">
+        <span className="hero-preview__output-label">$</span> {snippet.output}
+      </div>
       <div className="home-tui__sample-foot">
         <span className="hero-preview__foot">{snippet.foot}</span>
       </div>
-    </div>
+    </SpotlightCard>
   );
 }

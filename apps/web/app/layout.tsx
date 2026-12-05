@@ -5,6 +5,7 @@ import { CommandDock } from "@/components/magic/command-dock";
 import { DotMatrixLogo } from "@/components/magic/dot-matrix-logo";
 import { SpotlightEnhancer } from "@/components/magic/spotlight";
 import { NxHeader } from "@/components/nx/nx-header";
+import { AmbientBackground } from "@/components/magic/ambient-background";
 import "./styles/tokens.css";
 import "./styles/fonts.css";
 import "./globals.css";
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {/* Шрифты self-hosted: локальные WOFF2 в public/fonts, без запросов к Google. */}
       </head>
       <body>
+        <AmbientBackground />
         <a className="skip-link" href="#content">Перейти к содержимому</a>
         <AppSidebar />
         <NxHeader />
@@ -56,7 +58,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <footer className="nx-global-foot">
           <span>PHP-EX · блок обучения PHP в портале CodeEx</span>
           <span>ядро бесплатно · без пейвола</span>
-          <span className="nx-foot-spacer"><Link href="/tasks">Задачи</Link> · <Link href="/track">Карта</Link> · <Link href="/rating">Рейтинг</Link></span>
+          <span className="nx-foot-spacer"><Link href="/tasks">Курс</Link> · <Link href="/learn/M0">Теория</Link> · <Link href="/rating">Рейтинг</Link></span>
           <DotMatrixLogo />
         </footer>
         <CommandDock />

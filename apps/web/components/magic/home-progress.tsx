@@ -26,7 +26,7 @@ export function HomeCta() {
           setHref(withBase("/tasks/1"));
           setLabel("Начать с 1-й задачи");
         } else {
-          setHref(withBase("/track"));
+          setHref(withBase("/tasks"));
           setLabel("Все задачи решены");
         }
       } catch {

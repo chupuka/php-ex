@@ -83,8 +83,7 @@ export function NxHeader() {
       {menuOpen ? (
         <nav className="nx-mobile-nav" id="nx-mobile-nav" aria-label="Мобильная навигация">
           <Link href="/" onClick={() => setMenuOpen(false)}>Главная</Link>
-          <Link href="/tasks" onClick={() => setMenuOpen(false)}>Задачи</Link>
-          <Link href="/track" onClick={() => setMenuOpen(false)}>Карта</Link>
+          <Link href="/tasks" onClick={() => setMenuOpen(false)}>Курс</Link>
           <Link href="/learn/M0" onClick={() => setMenuOpen(false)}>Теория</Link>
           <Link href="/rating" onClick={() => setMenuOpen(false)}>Рейтинг</Link>
         </nav>

@@ -1,39 +1,9 @@
-import { NxTrack } from "@/components/nx/nx-track";
-import { OFFLINE_MODULES, OFFLINE_TASKS } from "@/lib/offline";
+import { redirect } from "next/navigation";
 
-interface ModuleView {
-  slug: string;
-  title: string;
-  ord: number;
-  total: number;
-  solved: number;
-  difficulty: number;
-  status: "solved" | "current" | "ahead";
-}
-
-/** Карта модулей статична: снимок + локальный прогресс подмешивается на клиенте. */
+/**
+ * v2.0: `/track` объединён с `/tasks` в единый раздел «Курс».
+ * Оставляем редирект на `/tasks` для совместимости ссылок.
+ */
 export default function TrackPage() {
-  const views: ModuleView[] = OFFLINE_MODULES
-    .map((module, ord) => {
-      const items = OFFLINE_TASKS.filter((task) => task.module === module.slug);
-      return {
-        slug: module.slug,
-        title: module.title,
-        ord,
-        total: items.length,
-        solved: 0,
-        difficulty: items.length > 0 ? Math.max(...items.map((task) => task.difficulty)) : 0,
-        status: "ahead" as const,
-      };
-    })
-    .filter((view) => view.total > 0);
-
-  let currentAssigned = false;
-  for (const view of views) {
-    if (view.solved === view.total) view.status = "solved";
-    else if (!currentAssigned) { view.status = "current"; currentAssigned = true; }
-    else view.status = "ahead";
-  }
-
-  return <NxTrack views={views} summary={{ solved: 0, rating: 0, streak: 0, place: null }} />;
+  redirect("/tasks");
 }

@@ -298,3 +298,89 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
 .magic-sidebar__module-count { color: var(--ink-2, #A1A1AA); }
 .hero-preview__file { color: var(--ink, #F2F2F5); font: 600 11px/1 var(--mono-font, ui-monospace, monospace); flex: 0 0 auto; }
 .hero-preview__foot { color: var(--ink-2, #A1A1AA); font: 400 11px/1.4 var(--mono-font, ui-monospace, monospace); }
+
+/* v2.0: главная — убираем левый сайдбар-список модулей M0–M7 (остаётся в /tasks Курс) */
+body:has(.home-tui) .magic-sidebar__modules,
+body:has(.home-tui) .magic-sidebar__section { display: none; }
+
+/* ============================================================
+   v2.0 glassmorphism + <AmbientBackground />
+   ============================================================ */
+:root { --bg-canvas: #08090D; }
+body { --bg-canvas: #08090D; }
+body:has(.nx-root.nx-mesh-shell) { --bg-canvas: #08090D; background: #08090D; }
+
+.ambient-background {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.ambient-background__blob {
+  position: absolute; width: 60vw; height: 60vh; border-radius: 50%;
+  filter: blur(120px); opacity: .10; will-change: transform;
+  animation: ambient-drift 32s ease-in-out infinite;
+}
+.ambient-background__blob--a { top: -10%; left: -8%; background: radial-gradient(circle, #3ee0ff, transparent 70%); }
+.ambient-background__blob--b { top: 8%; right: -10%; background: radial-gradient(circle, #4f5b93, transparent 70%); opacity: .12; animation-duration: 38s; animation-delay: -8s; }
+.ambient-background__blob--c { bottom: -12%; left: 20%; background: radial-gradient(circle, #3a3f8f, transparent 70%); opacity: .09; animation-duration: 44s; animation-delay: -16s; }
+@keyframes ambient-drift {
+  0% { transform: translate3d(0,0,0) scale(1); }
+  50% { transform: translate3d(3%, -2%, 0) scale(1.08); }
+  100% { transform: translate3d(0,0,0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .ambient-background__blob { animation: none; } }
+
+/* glassmorphism карточки */
+body:has(.nx-root.nx-mesh-shell) .nx-paper,
+body:has(.nx-root.nx-mesh-shell) .nx-card,
+body:has(.nx-root.nx-mesh-shell) .nx-aside-card,
+body:has(.nx-root.nx-mesh-shell) .nx-editor,
+body:has(.nx-root.nx-mesh-shell) .nx-tests-card,
+body:has(.nx-page) .nx-paper,
+body:has(.nx-page) .nx-card,
+body:has(.nx-page) .nx-aside-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 40px -24px rgba(0,0,0,.6);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+/* keep readable overlay under content */
+body:has(.nx-root.nx-mesh-shell) .nx-paper { background: linear-gradient(rgba(255,255,255,.03), rgba(255,255,255,.03)), rgba(23,23,26,.55); }
+
+/* SpotlightCard */
+.nx-spotlight-card { position: relative; }
+.nx-spotlight-card::before, .nx-spotlight-card::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .2s ease;
+}
+.nx-spotlight-card::before {
+  background: radial-gradient(220px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(255,255,255,.06), transparent 60%);
+}
+.nx-spotlight-card::after {
+  background: radial-gradient(220px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(62,224,255,.18), transparent 60%);
+  padding: 1px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  inset: -1px;
+}
+.nx-spotlight-card:hover::before, .nx-spotlight-card:hover::after, .nx-spotlight-card.is-spotlit::before, .nx-spotlight-card.is-spotlit::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .nx-spotlight-card::before, .nx-spotlight-card::after { transition: none; } }
+
+/* тактильный отклик кнопок */
+.tui-task .nx-run-button, .nx-btn-primary, .home-tui__btn--primary { transition: transform .12s ease, box-shadow .2s ease, background-color .15s ease; }
+.tui-task .nx-run-button:active, .nx-btn-primary:active, .home-tui__btn--primary:active { transform: scale(0.98); }
+.tui-task .nx-run-button:hover { box-shadow: 0 0 0 1px rgba(255,166,61,.35), 0 8px 24px -12px rgba(255,166,61,.5); }
+@media (prefers-reduced-motion: reduce) { .tui-task .nx-run-button:active, .nx-btn-primary:active { transform: none; } }
+
+/* cascade test reveal */
+@keyframes nx-test-reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.tui-task .nx-tests-table tbody tr { animation: nx-test-reveal .26s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .tui-task .nx-tests-table tbody tr { animation: none; } }
+
+/* view toggle */
+.nx-view-toggle { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 16px; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; background: rgba(255,255,255,.03); }
+.nx-view-tab { min-height: 34px; padding: 6px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2, #A1A1AA); font: 600 12px/1 var(--body-font, system-ui); cursor: pointer; border-block-end: 2px solid transparent; }
+.nx-view-tab.active { color: var(--on-accent, #1C1204); background: var(--accent, #FFA63D); border-block-end-color: var(--accent, #FFA63D); }
+.nx-view-tab[aria-selected="true"] { color: var(--on-accent, #1C1204); }
+.nx-view-tab:focus-visible { outline: 2px solid var(--cyan, #3ee0ff); outline-offset: 2px; }
+.hero-preview__run { flex:0 0 auto; min-height:26px; padding:3px 10px; border-radius:8px; font:600 11px/1 var(--mono-font, ui-monospace, monospace); }
+.hero-preview__output { margin:0 10px 8px; padding:6px 10px; border:1px solid rgba(255,255,255,.08); border-radius:8px; background:rgba(0,0,0,.35); color:var(--success,#56D9A3); font:400 11px/1.4 var(--mono-font,ui-monospace,monospace); opacity:.6; transition:opacity .15s ease; }
+.hero-preview__output.is-shown { opacity:1; }
+.hero-preview__output.is-running { animation:nx-test-reveal .3s ease-out both; }
+.hero-preview__output-label { color:var(--ink-3,#6E6E77); }

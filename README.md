@@ -38,11 +38,11 @@ npm run dev          # отдельный терминал
 
 100 задач / 600 тестов / 200 подсказок / 300 эталонов; 8 модулей; 100 экранов теории. PHP 8.6.0: `clamp` (M3), `Time\Duration` (M6), `Direction` (M6), readonly-defaults (M6), pack/unpack (M7); `clone($obj, ['prop' => value])` работает в методе readonly-класса (задача 33); из глобальной области — `Cannot modify protected(set) readonly property ... from global scope`. Pipe `|>` доступен (M3).
 
-## Визуал v1.1 и тач-цели
+## Визуал v2.0 и a11y
 
-Токены: сплошной фон, без glow/gradient-text/idle-анимаций, радиусы 10/8/6, lucide, ноль эмодзи. Napkin-слой только в теории/онбординге. Ключевые тач-цели ≥44×44 px (узлы /track, Проверить/Сброс, drawer, prev/next, sound toggle, табы /rating); вторичные ≥24 px (WCAG 2.1 AA, axe-core + responsive:smoke) — осознанное решение.
+**v2.0 glassmorphism.** База `#08090D` + `<AmbientBackground />` (2–3 плавно переливающихся радиальных градиента циан/индиго, opacity 0.08–0.12, `filter: blur(120px)`, отключается при `prefers-reduced-motion`). Карточки `rgba(255,255,255,0.03)`, `backdrop-filter: blur(12px)`, `1px solid rgba(255,255,255,0.08)`, `inset 0 1px 0 rgba(255,255,255,0.08)`. `<SpotlightCard>` подсвечивает рамку/фон курсором (`--mouse-x/--mouse-y`). Навигация: единый раздел «Курс» `/tasks` (`Граф модулей` | `Список всех задач`, `/track` → redirect `/tasks`); 4 пункта `Главная/Курс/Теория/Рейтинг` + `Ctrl+K` + звук. `Теория (M{n})` на странице задачи. Каскад тестов `60ms`. `active:scale(0.98)`. Циан строго `:focus-visible`. Клавиатура WCAG 2.1 AA; `npm run contrast:report` (≥4.5:1), `a11y:audit`, `keyboard:smoke`, `responsive:smoke`. Ключевые тач-цели ≥44×44 px (узлы курса, Проверить/Сброс, drawer, prev/next, sound toggle, табы); вторичные ≥24 px.
 
-Скриншоты: `D:\rabotika\EXPERIMENTS\PHP\screenshots\` — `final-01..10-*.jpeg` и `t13-*.jpeg`, валидированы визуально.
+Скриншоты: `screenshots/` (не коммитится).
 
 Ограничения MVP: FR-8 (группы) и M8 вне MVP; в проде нужен реальный SMTP (dev — mailpit).
 

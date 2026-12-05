@@ -20,8 +20,7 @@ type Progress = { total: number; solved: number; percent: number };
 
 const NAV = [
   { href: "/", label: "Главная" },
-  { href: "/tasks", label: "Задачи" },
-  { href: "/track", label: "Карта" },
+  { href: "/tasks", label: "Курс" },
   { href: "/learn/M0", label: "Теория" },
   { href: "/rating", label: "Рейтинг" },
 ] as const;

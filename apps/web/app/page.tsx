@@ -1,9 +1,8 @@
 import Link from "next/link";
-import { ActivityHeatmap } from "@/components/magic/activity-heatmap";
 import { HomeCta } from "@/components/magic/home-progress";
 import { HomeTasks } from "@/components/magic/home-tasks";
 import { HeroCodePreview } from "@/components/magic/hero-code-preview";
-import { OFFLINE_LEADERS, OFFLINE_TASKS } from "@/lib/offline";
+import { OFFLINE_TASKS } from "@/lib/offline";
 
 /**
  * Главная полностью статична: данные из локального снимка, без серверных
@@ -17,7 +16,6 @@ const STATIC_MODE =
   process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
 
 export default function HomePage() {
-  const top = OFFLINE_LEADERS.slice(0, 5);
   const testCount = OFFLINE_TASKS.length * 6;
 
   return (
@@ -36,7 +34,7 @@ export default function HomePage() {
             <p>{OFFLINE_TASKS.length} задач с автопроверкой: пишешь функцию и получаешь вердикт за 2 секунды.</p>
             <div className="home-tui__actions">
               <HomeCta />
-              <Link className="home-tui__btn" href="/track">Карта модулей</Link>
+              <Link className="home-tui__btn" href="/tasks">Карта модулей</Link>
             </div>
           </div>
           <HeroCodePreview />
@@ -54,21 +52,12 @@ export default function HomePage() {
               <div className="home-tui__meter" aria-hidden="true"><i style={{ width: "0%" }} /></div>
               <div className="home-tui__kv"><span>Рейтинг</span><b>—</b></div>
               <div className="home-tui__kv"><span>Место</span><b>—</b></div>
-              <ActivityHeatmap />
             </section>
 
-            <section className="home-tui__block home-tui__leaders" aria-label="Лидеры рейтинга">
-              <div className="home-tui__block-head"><h2>Лидеры рейтинга</h2><Link href="/rating">Весь рейтинг →</Link></div>
-              <ol className="home-tui__leaderlist">
-                {top.map((row) => (
-                  <li key={row.nick}>
-                    <span className="home-tui__leaderplace">{String(row.place).padStart(2, "0")}</span>
-                    <Link href={`/u/${row.nick}`} className="home-tui__leadernick">{row.nick}</Link>
-                    <span className="home-tui__leaderrating">{row.rating > 0 ? `+${row.rating}` : row.rating}</span>
-                  </li>
-                ))}
-              </ol>
-            </section>
+            <Link className="home-tui__block home-tui__rating-link" href="/rating" aria-label="Рейтинг">
+              <span className="home-tui__block-head"><h2>Рейтинг</h2><span>→</span></span>
+              <p className="home-tui__hint">Таблица лидеров курса</p>
+            </Link>
           </aside>
         </div>
       </div>
