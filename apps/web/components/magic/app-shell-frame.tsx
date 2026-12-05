@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AppSidebar } from "@/components/magic/app-sidebar";
 import { NxHeader } from "@/components/nx/nx-header";
 import { CommandDock } from "@/components/magic/command-dock";
 import { DotMatrixLogo } from "@/components/magic/dot-matrix-logo";
@@ -10,8 +9,8 @@ import { SpotlightEnhancer } from "@/components/magic/spotlight";
 import { AmbientBackground } from "@/components/magic/ambient-background";
 
 /**
- * v2.0 (4): общий каркас. `/auth/*` (route-группа `(auth)`) — изолированный
- * лейаут без сайдбара/шапки с метриками гостя; только AmbientBackground + контент.
+ * v2.0: общий каркас без левого сайдбара — навигация только в NxHeader.
+ * `/auth/*` (route-группа `(auth)`) — изолированный лейаут без шапки с метриками гостя.
  */
 export function AppShellFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() ?? "/";
@@ -21,7 +20,6 @@ export function AppShellFrame({ children }: { children: React.ReactNode }) {
     <>
       <AmbientBackground />
       <a className="skip-link" href="#content">Перейти к содержимому</a>
-      {isAuth ? null : <AppSidebar />}
       {isAuth ? null : <NxHeader />}
       <main id="content" tabIndex={-1} className={isAuth ? "app-main--auth" : undefined}>{children}</main>
       {isAuth ? null : (

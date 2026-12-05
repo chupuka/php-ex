@@ -802,3 +802,110 @@ body:has(.nx-course-page) .nx-tasks-paper,
 .nx-tasks-paper .nx-table td.nx-title { font-size: 14px; font-weight: 600; color: #F4F4F6; line-height: 1.4; margin: 0; }
 .nx-local-card { display: block; } .nx-local-section { display: block; } .nx-local-divider { height: 1px; background: rgba(255,255,255,.08); margin: 16px 0; border: 0; }
 .nx-tasks-paper { --font-sans: "Manrope", "Golos Text", system-ui, sans-serif; } .nx-tasks-paper .nx-table .nx-title, .nx-tasks-paper .nx-table .nx-link, .nx-tasks-paper .nx-table td.nx-title .nx-link { font-family: var(--font-sans) !important; } .nx-tasks-paper .nx-icon-btn, .nx-tasks-paper .nx-btn.nx-icon-btn { min-height: 36px; height: 36px; }
+
+/* global header active nav underline: cyan, never orange */
+.nx-statusbar .nx-nav a[aria-current="page"],
+.home-tui .nx-nav a[aria-current="page"] { border-bottom-color: var(--cyan, #3EE0FF) !important; }
+
+
+/* ============================================================
+   /learn/* + /rating — v2.0 unified design (cyan/mono, no orange)
+   ============================================================ */
+body:has(.nx-learn-page),
+body:has(.nx-rating-page) {
+  --accent: var(--cyan, #3EE0FF);
+  --accent-hi: #7CE8FF;
+  --accent-lo: #2DD4BF;
+  --accent-edge: rgba(62,224,255,.35);
+  --accent-glow: rgba(62,224,255,.22);
+  --on-accent: #05080D;
+}
+/* no leftover sidebar shift, centered content */
+body:has(.nx-learn-page) #content,
+body:has(.nx-rating-page) #content,
+body:has(.nx-learn-page) .nx-topbar,
+body:has(.nx-rating-page) .nx-topbar { margin-left: 0; }
+
+/* header like /tasks */
+body:has(.nx-learn-page) .nx-page-title,
+body:has(.nx-rating-page) .nx-page-title {
+  font-family: "Manrope", var(--f-body, system-ui); font-size: 28px; font-weight: 600;
+  color: #F4F4F6; letter-spacing: -0.02em; line-height: 1.15;
+}
+body:has(.nx-learn-page) .nx-page-lede,
+body:has(.nx-rating-page) .nx-page-lede { color: #9CA3AF; }
+.nx-learn-subtitle { font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace)) !important; }
+body:has(.nx-learn-page) .nx-page-kicker,
+body:has(.nx-rating-page) .nx-page-kicker { display: none; }
+
+/* module tab strip M0-M7 (like /tasks toggle) */
+.nx-module-strip {
+  display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px;
+}
+.nx-module-strip__tab {
+  min-height: 34px; padding: 6px 14px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,.1); border-radius: 8px;
+  background: rgba(255,255,255,.04); color: #9CA3AF; text-decoration: none;
+  font: 600 12px/1 var(--font-mono, var(--f-mono, ui-monospace, monospace));
+}
+.nx-module-strip__tab:hover { color: #F4F4F6; border-color: rgba(62,224,255,.35); }
+.nx-module-strip__tab.active {
+  background: rgba(62,224,255,.08); border-color: rgba(62,224,255,.3); color: var(--cyan, #3EE0FF);
+}
+.nx-module-strip__tab:focus-visible { outline: 2px solid var(--cyan, #3EE0FF); outline-offset: 2px; }
+
+/* theory: active screen glass plate + cyan number */
+body:has(.nx-learn-page) .nx-screen-dot {
+  border: 1px solid rgba(255,255,255,.08); border-radius: 9px;
+  background: rgba(255,255,255,.03); color: #9CA3AF;
+}
+body:has(.nx-learn-page) .nx-screen-dot.active {
+  border: 1px solid rgba(62,224,255,.3); background: rgba(62,224,255,.08); color: #F4F4F6; box-shadow: none;
+}
+body:has(.nx-learn-page) .nx-screen-dot.active .nx-screen-num {
+  background: rgba(62,224,255,.12); color: var(--cyan, #3EE0FF); border: 1px solid rgba(62,224,255,.3); border-radius: 6px;
+}
+body:has(.nx-learn-page) .nx-screen-dot:hover { border-color: rgba(62,224,255,.35); color: #F4F4F6; }
+body:has(.nx-learn-page) .nx-screen-dot.done { color: var(--success, #56D9A3); }
+
+/* theory: inline code neat cyan plates (no thick grey borders) */
+body:has(.nx-learn-page) .nx-theory-body code {
+  background: rgba(62,224,255,.08); color: #7CE8FF; border: 1px solid rgba(62,224,255,.2);
+  border-radius: 5px; padding: 1px 6px; font: 400 12px/1.6 var(--font-mono, var(--f-mono, ui-monospace, monospace));
+}
+body:has(.nx-learn-page) .nx-theory-body a { color: var(--cyan, #3EE0FF); }
+body:has(.nx-learn-page) .nx-theory-body a:hover { color: #7CE8FF; }
+
+/* theory: sandbox button compact white, next primary cyan */
+body:has(.nx-learn-page) .nx-theory-actions .nx-btn-primary,
+body:has(.nx-learn-page) .nx-learn-next {
+  background: #F4F4F6; color: #08090D; border-color: #F4F4F6; font-weight: 600;
+}
+body:has(.nx-learn-page) .nx-theory-actions .nx-btn-primary:hover { background: var(--cyan, #3EE0FF); color: #05080D; border-color: var(--cyan, #3EE0FF); }
+body:has(.nx-learn-page) .nx-learn-next { background: var(--cyan, #3EE0FF); color: #05080D; border-color: var(--cyan, #3EE0FF); }
+body:has(.nx-learn-page) .nx-learn-next:hover { background: #7CE8FF; border-color: #7CE8FF; }
+body:has(.nx-learn-page) .nx-theory-foot .nx-btn-secondary { background: rgba(255,255,255,.04); border-color: rgba(255,255,255,.1); color: #9CA3AF; }
+body:has(.nx-learn-page) .nx-theory-input:focus-visible { outline: 2px solid var(--cyan, #3EE0FF); }
+body:has(.nx-learn-page) .nx-theory-out-label { color: var(--cyan, #3EE0FF); }
+
+/* rating: segmented toggle like /tasks */
+body:has(.nx-rating-page) .nx-paper-head .nx-tabs {
+  display: inline-flex; gap: 4px; padding: 4px; margin: 0;
+  border: 1px solid rgba(255,255,255,.08); border-radius: 10px; background: rgba(255,255,255,.04);
+}
+body:has(.nx-rating-page) .nx-paper-head .nx-tab {
+  min-height: 32px; padding: 6px 14px; border: 0; border-radius: 7px;
+  background: transparent; color: #9CA3AF; font: 500 12px/1 "Manrope", var(--f-body, system-ui);
+}
+body:has(.nx-rating-page) .nx-paper-head .nx-tab:hover { color: #F4F4F6; }
+body:has(.nx-rating-page) .nx-paper-head .nx-tab.active {
+  color: #F4F4F6; background: rgba(255,255,255,.1); border-color: transparent; font-weight: 500;
+}
+body:has(.nx-rating-page) .nx-paper-head .nx-tab.active::after { display: none; }
+
+/* rating: top-3 places muted noble accents */
+body:has(.nx-rating-page) .nx-place.p1 { border-color: var(--cyan, #3EE0FF); background: rgba(62,224,255,.12); color: var(--cyan, #3EE0FF); }
+body:has(.nx-rating-page) .nx-place.p2 { border-color: #CBD5E1; background: rgba(203,213,225,.1); color: #CBD5E1; }
+body:has(.nx-rating-page) .nx-place.p3 { border-color: #64748B; background: rgba(100,116,139,.1); color: #94A3B8; }
+body:has(.nx-rating-page) .nx-aside-rule b { color: var(--cyan, #3EE0FF); }
+body:has(.nx-rating-page) .nx-aside-rule.neg b { color: var(--danger, #FA586A); }

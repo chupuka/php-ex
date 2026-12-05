@@ -4,7 +4,8 @@ import { Check, ChevronLeft, ChevronRight, Play, RotateCcw, Terminal } from "luc
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { NxShell } from "@/components/nx/nx-shell";
-import { mockJudge, offlineProgress, offlineSaveTheory } from "@/lib/offline";
+import { OFFLINE_MODULES, mockJudge, offlineProgress, offlineSaveTheory } from "@/lib/offline";
+import { withBase } from "@/lib/base-path";
 
 export interface TheoryScreenView {
   id: number;
@@ -117,12 +118,25 @@ export function NxLearn({ slug, title, screens, solvedCodes }: Props) {
     <NxShell>
       <section className="nx-page nx-learn-page" aria-label="Модуль теории">
         <header className="nx-page-head nx-learn-head">
-          <span className="nx-page-kicker">Теория · модуль {slug}</span>
           <h1 className="nx-page-title">{screen.title}</h1>
-          <p className="nx-page-lede">
-            Экран {current + 1} из {screens.length} · пройдено {solvedCount} из {screens.length} · зачёт — только после верного вывода.
+          <p className="nx-page-lede nx-learn-subtitle">
+            {slug} · Экран {current + 1} из {screens.length} · пройдено {solvedCount} из {screens.length} · зачёт — только после верного вывода.
           </p>
         </header>
+
+        <nav className="nx-module-strip" role="tablist" aria-label="Модули теории">
+          {OFFLINE_MODULES.map((item) => (
+            <Link
+              key={item.slug}
+              href={withBase(`/learn/${item.slug}`)}
+              role="tab"
+              aria-selected={item.slug === slug}
+              className={`nx-module-strip__tab${item.slug === slug ? " active" : ""}`}
+              title={item.title}
+            >{item.slug}</Link>
+          ))}
+        </nav>
+
         <div className="nx-paper nx-learn-paper">
           <div className="nx-screens" role="group" aria-label="Экраны модуля">
             {screens.map((item, index) => (
@@ -188,10 +202,10 @@ export function NxLearn({ slug, title, screens, solvedCodes }: Props) {
             <button type="button" className="nx-btn nx-btn-secondary" onClick={() => go(current - 1)} disabled={current === 0}>
               <ChevronLeft size={14} /> Назад
             </button>
-            <Link href={`/tasks?module=${slug}`} className="nx-btn nx-btn-primary">
+            <Link href={withBase(`/tasks?module=${slug}`)} className="nx-btn nx-btn-secondary">
               <RotateCcw size={13} /> К задачам модуля
             </Link>
-            <button type="button" className="nx-btn nx-btn-secondary" onClick={() => go(current + 1)} disabled={current === screens.length - 1}>
+            <button type="button" className="nx-btn nx-learn-next" onClick={() => go(current + 1)} disabled={current === screens.length - 1}>
               Далее <ChevronRight size={14} />
             </button>
           </div>
