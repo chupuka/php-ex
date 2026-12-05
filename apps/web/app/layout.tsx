@@ -1,11 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
-import { AppSidebar } from "@/components/magic/app-sidebar";
-import { CommandDock } from "@/components/magic/command-dock";
-import { DotMatrixLogo } from "@/components/magic/dot-matrix-logo";
-import { SpotlightEnhancer } from "@/components/magic/spotlight";
-import { NxHeader } from "@/components/nx/nx-header";
-import { AmbientBackground } from "@/components/magic/ambient-background";
+import { AppShellFrame } from "@/components/magic/app-shell-frame";
 import "./styles/tokens.css";
 import "./styles/fonts.css";
 import "./globals.css";
@@ -29,9 +23,9 @@ import "./styles/statusbar.css";
 import "./styles/app-unified.css";
 
 export const metadata: Metadata = {
-  title: "PHP-EX — блок обучения PHP | CodeEx",
+  title: "PHP-EX - блок обучения PHP | CodeEx",
   description:
-    "100 задач по PHP 8.6 с автопроверкой, редактором кода и разборами решений. Теория → код → вердикт.",
+    "100 задач на PHP 8.6 с автопроверкой, редактором кода и разбором решений. Старт за 1 клик, без регистрации.",
   applicationName: "CodeEx",
 };
 
@@ -47,22 +41,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ru">
       <head>
-        {/* Шрифты self-hosted: локальные WOFF2 в public/fonts, без запросов к Google. */}
+        {/* Шрифты self-hosted: локальные WOFF2 в public/fonts, без запросов в Google. */}
       </head>
       <body>
-        <AmbientBackground />
-        <a className="skip-link" href="#content">Перейти к содержимому</a>
-        <AppSidebar />
-        <NxHeader />
-        <main id="content" tabIndex={-1}>{children}</main>
-        <footer className="nx-global-foot">
-          <span>PHP-EX · блок обучения PHP в портале CodeEx</span>
-          <span>ядро бесплатно · без пейвола</span>
-          <span className="nx-foot-spacer"><Link href="/tasks">Курс</Link> · <Link href="/learn/M0">Теория</Link> · <Link href="/rating">Рейтинг</Link></span>
-          <DotMatrixLogo />
-        </footer>
-        <CommandDock />
-        <SpotlightEnhancer />
+        <AppShellFrame>{children}</AppShellFrame>
       </body>
     </html>
   );

@@ -4,6 +4,8 @@ import { ArrowDown, ArrowUp, Filter, Search, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { NxShell } from "@/components/nx/nx-shell";
+import { OFFLINE_MODULES, OFFLINE_TASKS, offlineProgress } from "@/lib/offline";
+import { STATIC_DEMO } from "@/lib/static-mode";
 import { getCatalog, getMyProgress, type CatalogTask } from "@/lib/catalog-client";
 
 type Status = "new" | "in_progress" | "solved";
@@ -51,8 +53,21 @@ export function NxTasks({ embedded = false }: { embedded?: boolean } = {}) {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
     setError(false);
+
+    // v2.0 (4): статический демо-режим — немедленно предзагруженный JSON, без loading.
+    if (STATIC_DEMO) {
+      const personal = offlineProgress();
+      setItems(OFFLINE_TASKS.map((task) => ({
+        ...task,
+        status: (personal.tasks[task.id] as Status) ?? "new",
+        solved_percent: percentSolved(task.solvedCount ?? 0, task.startedCount ?? 0),
+      })));
+      setLoading(false);
+      return () => { active = false; };
+    }
+
+    setLoading(true);
 
     // Справочник (100 задач) из static-снимка: мгновенно, без БД.
     // Прогресс конкретного пользователя — отдельным лёгким запросом.

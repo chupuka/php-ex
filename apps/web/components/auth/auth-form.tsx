@@ -140,6 +140,7 @@ export function AuthForm({ mode, resetToken }: Props) {
           <span className="nx-page-kicker">PHP-EX · аккаунт</span>
           <h1 id="auth-title" className="nx-page-title">{titles[mode]}</h1>
           <p className="nx-page-lede">Прогресс и решения сохраняются в вашем профиле.</p>
+          <p className="auth-back-home"><Link href="/">← На главную</Link></p>
         </header>
       <form className="auth-form nx-paper" onSubmit={(event) => void submit(event)} noValidate aria-labelledby="auth-title">
 

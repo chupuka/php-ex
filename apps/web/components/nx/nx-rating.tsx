@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { NxShell } from "@/components/nx/nx-shell";
-import { OFFLINE_LEADERS } from "@/lib/offline";
+import { OFFLINE_LEADERS, OFFLINE_TASKS } from "@/lib/offline";
+import { STATIC_DEMO } from "@/lib/static-mode";
 import { withBase } from "@/lib/base-path";
 
 interface Row {
@@ -24,6 +25,16 @@ interface Payload {
 
 const dateText = (value: string | null) =>
   value ? new Date(value).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" }) : "—";
+
+function offlinePayload(period: "all" | "week"): Payload {
+  return {
+    period,
+    rows: period === "week" ? [] : OFFLINE_LEADERS.map((row, index) => ({ ...row, place: index + 1, lastAc: null, solved: row.solved })),
+    me: null,
+    total: OFFLINE_LEADERS.length,
+    totalTasks: OFFLINE_TASKS.length,
+  };
+}
 
 export function NxRating({ initialPeriod = "all" }: { initialPeriod?: "all" | "week" }) {
   const [period, setPeriod] = useState<"all" | "week">(initialPeriod);
@@ -47,6 +58,11 @@ export function NxRating({ initialPeriod = "all" }: { initialPeriod?: "all" | "w
     let active = true;
     let timer: number | null = null;
     const load = async () => {
+      // v2.0 (4): статический демо-режим — предзагруженный рейтинг, без loading.
+      if (STATIC_DEMO) {
+        if (active) setPayload(offlinePayload(period));
+        return;
+      }
       try {
         const response = await fetch(`/api/rating?period=${period}`, { cache: "no-store" });
         const contentType = response.headers.get("content-type") ?? "";

@@ -384,3 +384,61 @@ body:has(.nx-root.nx-mesh-shell) .nx-paper { background: linear-gradient(rgba(25
 .hero-preview__output.is-shown { opacity:1; }
 .hero-preview__output.is-running { animation:nx-test-reveal .3s ease-out both; }
 .hero-preview__output-label { color:var(--ink-3,#6E6E77); }
+
+/* v2.0 (4): route-группа (auth) — центрированная glass-карточка, без сайдбара/шапки */
+body:has(.auth-route-group) .magic-sidebar, body:has(.nx-auth-page) .magic-sidebar { display: none; }
+body:has(.auth-route-group) .nx-statusbar, body:has(.nx-auth-page) .nx-statusbar { display: none; }
+body:has(.auth-route-group) .nx-global-foot, body:has(.nx-auth-page) .nx-global-foot { display: none; }
+body:has(.auth-route-group) .magic-cmd-dock, body:has(.nx-auth-page) .magic-cmd-dock { display: none; }
+body:has(.auth-route-group) #content, body:has(.nx-auth-page) #content, .app-main--auth {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 100vh; margin: 0; padding: 24px;
+}
+.auth-route-group { width: 100%; max-width: 460px; }
+.auth-route-group .nx-auth-page { width: 100%; margin: 0; padding: 0; }
+.auth-route-group .nx-page-head { text-align: center; }
+
+/* v2.0 (5): профиль — 3 секции, tooltip, двухколоночный блок; убран дубль «Продолжить путь» */
+.nx-profile-page { display: grid; gap: 16px; }
+.nx-profile-section { padding: 18px 20px; }
+.nx-profile-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.nx-profile-map-paper .nx-map-cell { position: relative; }
+.nx-map-tip {
+  position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%) translateY(4px);
+  z-index: 30; white-space: nowrap; padding: 5px 9px; border-radius: 8px;
+  border: 1px solid rgba(255,255,255,.08); background: rgba(16,17,22,.96); color: var(--ink, #F2F2F5);
+  font: 400 11px/1.3 var(--body-font, system-ui); box-shadow: 0 8px 24px -8px rgba(0,0,0,.6);
+  opacity: 0; pointer-events: none; transition: opacity .12s ease, transform .12s ease;
+}
+.nx-profile-map-paper .nx-map-cell:hover .nx-map-tip, .nx-profile-map-paper .nx-map-cell:focus-visible .nx-map-tip { opacity: 1; transform: translateX(-50%) translateY(0); }
+.nx-profile-bottom { display: grid; grid-template-columns: 1fr 1.2fr; gap: 16px; align-items: start; }
+.nx-profile-bottom .nx-profile-heat, .nx-profile-bottom .nx-profile-feed { min-width: 0; }
+.nx-profile-feed .nx-profile-recent { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
+@media (max-width: 860px) { .nx-profile-bottom { grid-template-columns: 1fr; } }
+
+/* v2.0 (6): connected-карточки модулей <SpotlightCard>, линия прогресса, бейдж сложности */
+.nx-track-embedded { display: grid; gap: 16px; }
+.nx-track-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+@media (max-width: 860px) { .nx-track-grid { grid-template-columns: 1fr; } }
+.nx-track-card { position: relative; padding: 16px; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; background: rgba(255,255,255,.03); }
+.nx-track-card + .nx-track-card::before { content: ""; }
+.nx-track-rail { position: absolute; inset-inline-start: 0; top: 18px; bottom: 18px; width: 2px; }
+.nx-track-dotmark { position: absolute; inset-inline-start: -3px; top: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3, #6E6E77); }
+.nx-track-dotmark.solved { background: var(--success, #56D9A3); }
+.nx-track-dotmark.current { background: var(--accent, #FFA63D); box-shadow: 0 0 0 3px rgba(255,166,61,.2); }
+.nx-track-connector { display: block; width: 2px; height: 100%; background: rgba(255,255,255,.08); margin-inline-start: 3px; }
+.nx-track-card-body { padding-inline-start: 10px; }
+.nx-track-card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.nx-track-code { font: 700 11px/1 var(--mono-font, ui-monospace, monospace); color: var(--accent, #FFA63D); }
+.nx-difficulty-badge { margin-inline-start: auto; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); font: 600 10px/1.4 var(--mono-font, ui-monospace, monospace); color: var(--ink-2, #A1A1AA); }
+.nx-difficulty-badge.basic { color: var(--success, #56D9A3); }
+.nx-difficulty-badge.medium { color: var(--accent, #FFA63D); }
+.nx-difficulty-badge.hard { color: var(--danger, #FA586A); }
+.nx-track-card .nx-track-meter { height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin: 8px 0 6px; }
+.nx-track-card .nx-track-meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent, #FFA63D), var(--accent-hi, #FFC56B)); border-radius: inherit; }
+.nx-track-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.nx-track-quick { flex: 1 1 auto; text-align: center; min-height: 32px; padding: 6px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); color: var(--ink-2, #A1A1AA); font: 600 11px/1.3 var(--body-font, system-ui); text-decoration: none; }
+.nx-track-quick:hover { color: var(--accent-hi, #FFC56B); border-color: rgba(255,166,61,.35); }
+.nx-track-quick--primary { color: var(--on-accent, #1C1204); background: var(--accent, #FFA63D); border-color: var(--accent, #FFA63D); }
+.nx-track-quick--primary:hover { background: var(--accent-hi, #FFC56B); }
+.nx-profile-page { overflow-x: clip; } .nx-map-tip { max-width: 140px; white-space: normal; overflow-wrap: anywhere; } .nx-profile-map-paper { overflow-x: clip; }
