@@ -1,9 +1,7 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NxShell } from "@/components/nx/nx-shell";
-import { pluralDays } from "@/lib/plural";
 import { OFFLINE_TASKS, offlineSolved } from "@/lib/offline";
 import { withBase } from "@/lib/base-path";
 import { SpotlightCard } from "@/components/magic/spotlight-card";
@@ -18,19 +16,8 @@ interface ModuleView {
   status: "solved" | "current" | "ahead";
 }
 
-interface SideSummary {
-  solved: number;
-  rating: number;
-  streak: number;
-  place: number | null;
-}
-
-/**
- * v2.0 (6): карта модулей M0–M7 как сетка connected-карточек `<SpotlightCard>`
- * (вместо текстового нумерованного списка): визуальная линия прогресса,
- * бейдж сложности, быстрый переход к теории `/learn/M{n}` и к первой нерешённой задаче.
- */
-export function NxTrack({ views, summary, embedded = false }: { views: ModuleView[]; summary: SideSummary; embedded?: boolean }) {
+/** Компактная сетка модулей M0–M7 в стиле Linear/Vercel/Raycast. */
+export function NxTrack({ views, embedded = false }: { views: ModuleView[]; embedded?: boolean }) {
   const [localSolved, setLocalSolved] = useState<Set<number>>(new Set());
   useEffect(() => {
     const refresh = () => setLocalSolved(offlineSolved());
@@ -39,71 +26,51 @@ export function NxTrack({ views, summary, embedded = false }: { views: ModuleVie
     return () => window.removeEventListener("php-ex:auth-changed", refresh);
   }, []);
 
-  const localViews = views.map((view) => {
+  const cards = views.map((view) => {
     const ids = OFFLINE_TASKS.filter((task) => task.module === view.slug);
     const idSet = new Set(ids.map((task) => task.id));
     const solved = [...localSolved].filter((id) => idSet.has(id)).length;
     const firstUnsolved = ids.find((task) => !localSolved.has(task.id));
-    return {
-      ...view,
-      solved,
-      firstTaskHref: firstUnsolved ? `/tasks/${firstUnsolved.id}` : ids.length > 0 ? `/tasks/${ids[0].id}` : `/tasks?module=${view.slug}`,
-      status: solved === view.total && view.total > 0 ? "solved" as const : view.status,
-    };
+    const firstHref = firstUnsolved ? `/tasks/${firstUnsolved.id}` : ids.length > 0 ? `/tasks/${ids[0].id}` : `/tasks?module=${view.slug}`;
+    const pct = view.total ? Math.round((100 * solved) / view.total) : 0;
+    const isDone = solved === view.total && view.total > 0;
+    const isCurrent = !isDone && (view.status === "current" || solved > 0);
+    const dots = Math.max(1, Math.min(4, Math.round(view.difficulty * 4 / 5)));
+
+    return (
+      <SpotlightCard key={view.slug} as="article" className={`nx-module-card${isCurrent ? " is-current" : ""}${isDone ? " is-done" : ""}`}>
+        <div className="nx-module-card__top">
+          <span className="nx-module-card__code">M{view.ord}</span>
+          <span className="nx-module-card__top-right">
+            <span className="nx-module-card__diff" role="img" aria-label={`Сложность ${view.difficulty} из 5`}>
+              {Array.from({ length: 4 }, (_, i) => <i key={i} className={i < dots ? "on" : ""} />)}
+            </span>
+            <span className="nx-module-card__stat">
+              {isCurrent ? <span className="nx-module-card__pulse" aria-hidden="true" /> : null}
+              {isCurrent ? "В процессе" : isDone ? "Пройден" : `${solved}/${view.total}`}
+            </span>
+          </span>
+        </div>
+
+        <h3 className="nx-module-card__title">{String(view.ord + 1).padStart(2, "0")} · {view.title}</h3>
+        <div className="nx-module-card__meter" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Прогресс модуля ${view.slug}: ${pct}%`}>
+          <i style={{ width: `${pct}%` }} />
+        </div>
+
+        <div className="nx-module-card__actions">
+          <a className="nx-module-card__theory" href={withBase(`/learn/${view.slug}`)}>Теория</a>
+          <a className={`nx-module-card__solve${isCurrent ? " is-primary" : ""}`} href={withBase(firstHref)}>Решать <span aria-hidden="true">→</span></a>
+        </div>
+      </SpotlightCard>
+    );
   });
 
-  const grid = (
-    <div className="nx-track-grid" aria-label="Модули курса M0–M7">
-      {localViews.map((view) => {
-        const pct = view.total ? Math.round((100 * view.solved) / view.total) : 0;
-        const n = String(view.ord + 1).padStart(2, "0");
-        return (
-          <SpotlightCard key={view.slug} as="article" className={`nx-track-card nx-track-node ${view.status}`}>
-            <div className="nx-track-rail" aria-hidden="true">
-              <span className={`nx-track-dotmark ${view.status}`} />
-              <span className="nx-track-connector" />
-            </div>
-            <div className="nx-track-card-body">
-              <div className="nx-track-card-top">
-                <span className="nx-track-code">M{view.ord}</span>
-                <span className={`nx-difficulty-badge ${view.difficulty >= 4 ? "hard" : view.difficulty >= 3 ? "medium" : "basic"}`} title={`Сложность ${view.difficulty} из 5`}>
-                  ★{view.difficulty}
-                </span>
-                {view.status === "solved" ? <span className="nx-tst nx-tst-done">пройден</span> : view.status === "current" ? <span className="nx-tst nx-tst-current">в процессе</span> : <span className="nx-tst nx-tst-ahead">не пройден</span>}
-              </div>
-              <h3 className="nx-track-title">{n}{" "}{view.title}</h3>
-              <div className="nx-track-meter" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`Прогресс ${pct}%`}>
-                <i style={{ width: `${pct}%` }} />
-              </div>
-              <span className="nx-track-meta">{view.solved}/{view.total} · {pct}%{view.status === "ahead" ? " · не пройден" : view.status === "current" ? " · текущий модуль" : " · пройден"}</span>
-              <div className="nx-track-actions">
-                <a href={withBase(`/learn/${view.slug}`)} className="nx-track-quick">Теория модуля →</a>
-                <a href={withBase(view.firstTaskHref)} className="nx-track-quick nx-track-quick--primary">Первая нерешённая →</a>
-              </div>
-            </div>
-          </SpotlightCard>
-        );
-      })}
-    </div>
-  );
-
-  const aside = (
-    <aside className="nx-aside-card nx-card" aria-label="Сводка прогресса">
-      <h2>Ваш прогресс</h2>
-      <div className="nx-aside-rule"><span>Пройдено</span><b>{localSolved.size || summary.solved}</b></div>
-      <div className="nx-aside-rule"><span>Рейтинг</span><b>{summary.rating > 0 ? `+${summary.rating}` : summary.rating}</b></div>
-      <div className="nx-aside-rule"><span>Серия</span><b>{summary.streak} {pluralDays(summary.streak)}</b></div>
-      <div className="nx-aside-rule"><span>Место</span><b>{summary.place ? `#${summary.place}` : "—"}</b></div>
-    </aside>
-  );
-
-  if (embedded) return <div className="nx-track-embedded">{grid}{aside}</div>;
+  if (embedded) return <div className="nx-module-grid">{cards}</div>;
 
   return (
-    <NxShell>
+    <NxShell shellVariant="wide">
       <section className="nx-page nx-track-page" aria-label="Карта модулей">
-        <header className="nx-page-head"><h1 className="nx-page-title">Карта модулей</h1></header>
-        {grid}{aside}
+        <div className="nx-module-grid">{cards}</div>
       </section>
     </NxShell>
   );

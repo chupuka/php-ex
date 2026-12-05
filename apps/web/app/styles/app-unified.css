@@ -374,10 +374,9 @@ body:has(.nx-root.nx-mesh-shell) .nx-paper { background: linear-gradient(rgba(25
 @media (prefers-reduced-motion: reduce) { .tui-task .nx-tests-table tbody tr { animation: none; } }
 
 /* view toggle */
-.nx-view-toggle { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 16px; border: 1px solid rgba(255,255,255,.08); border-radius: 12px; background: rgba(255,255,255,.03); }
-.nx-view-tab { min-height: 34px; padding: 6px 14px; border: 0; border-radius: 9px; background: transparent; color: var(--ink-2, #A1A1AA); font: 600 12px/1 var(--body-font, system-ui); cursor: pointer; border-block-end: 2px solid transparent; }
-.nx-view-tab.active { color: var(--on-accent, #1C1204); background: var(--accent, #FFA63D); border-block-end-color: var(--accent, #FFA63D); }
-.nx-view-tab[aria-selected="true"] { color: var(--on-accent, #1C1204); }
+.nx-view-toggle { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 20px; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; background: rgba(255,255,255,.04); }
+.nx-view-tab { min-height: 32px; padding: 6px 14px; border: 0; border-radius: 7px; background: transparent; color: #A1A1AA; font: 500 12px/1 "Manrope", var(--body-font, system-ui); cursor: pointer; }
+.nx-view-tab.active, .nx-view-tab[aria-selected="true"] { color: #F4F4F6; background: rgba(255,255,255,.1); }
 .nx-view-tab:focus-visible { outline: 2px solid var(--cyan, #3ee0ff); outline-offset: 2px; }
 .hero-preview__run { flex:0 0 auto; min-height:26px; padding:3px 10px; border-radius:8px; font:600 11px/1 var(--mono-font, ui-monospace, monospace); }
 .hero-preview__output { margin:0 10px 8px; padding:6px 10px; border:1px solid rgba(255,255,255,.08); border-radius:8px; background:rgba(0,0,0,.35); color:var(--success,#56D9A3); font:400 11px/1.4 var(--mono-font,ui-monospace,monospace); opacity:.6; transition:opacity .15s ease; }
@@ -442,3 +441,50 @@ body:has(.auth-route-group) #content, body:has(.nx-auth-page) #content, .app-mai
 .nx-track-quick--primary { color: var(--on-accent, #1C1204); background: var(--accent, #FFA63D); border-color: var(--accent, #FFA63D); }
 .nx-track-quick--primary:hover { background: var(--accent-hi, #FFC56B); }
 .nx-profile-page { overflow-x: clip; } .nx-map-tip { max-width: 140px; white-space: normal; overflow-wrap: anywhere; } .nx-profile-map-paper { overflow-x: clip; }
+
+/* /tasks: no sidebar, wide centered content */
+body:has(.nx-shell-wide) .magic-sidebar, body:has(.nx-shell-wide) .nx-statusbar { display: none; }
+body:has(.nx-shell-wide) #content { margin-left: 0; }
+.nx-shell-wide .nx-page { max-width: 1120px; margin: 0 auto; padding: 36px 24px 56px; }
+@media (max-width: 640px) { .nx-shell-wide .nx-page { padding: 24px 14px 40px; } }
+
+/* /tasks: Linear/Vercel/Raycast module cards */
+.nx-course-page .nx-page-title, .nx-track-page .nx-page-title, .nx-tasks-page .nx-page-title {
+  font-family: "Manrope", var(--body-font, system-ui);
+  color: #F4F4F6; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1;
+}
+.nx-module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.nx-module-card {
+  display: grid; grid-template-rows: auto 1fr auto auto; gap: 10px;
+  min-height: 0; padding: 16px; border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03);
+}
+.nx-module-card:hover { background: rgba(255,255,255,.06); }
+.nx-module-card__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 18px; }
+.nx-module-card__code { font: 500 11px/1.2 "JetBrains Mono", var(--mono-font, ui-monospace, monospace); color: var(--cyan, #3ee0ff); letter-spacing: .04em; }
+.nx-module-card__top-right { display: inline-flex; align-items: center; gap: 8px; }
+.nx-module-card__diff { display: inline-flex; align-items: center; gap: 3px; }
+.nx-module-card__diff i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.18); }
+.nx-module-card__diff i.on { background: var(--cyan, #3ee0ff); }
+.nx-module-card__stat { font: 500 11px/1.2 "JetBrains Mono", var(--mono-font, ui-monospace, monospace); color: #8E8E96; white-space: nowrap; }
+.nx-module-card__pulse { display: inline-block; width: 6px; height: 6px; margin-inline-end: 5px; border-radius: 50%; background: var(--cyan, #3ee0ff); box-shadow: 0 0 0 3px rgba(62,224,255,.12); }
+.nx-module-card__title {
+  margin: 0; font-family: "Manrope", var(--body-font, system-ui);
+  color: #F4F4F6; font-weight: 600; letter-spacing: -0.02em; font-size: 15px; line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.nx-module-card__meter { height: 3px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.nx-module-card__meter i { display: block; height: 100%; background: var(--cyan, #3ee0ff); border-radius: inherit; }
+.nx-module-card__actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.nx-module-card__theory, .nx-module-card__solve {
+  min-height: 30px; display: inline-flex; align-items: center; justify-content: center;
+  padding: 5px 10px; border-radius: 7px; text-decoration: none; font: 500 12px/1.2 "Manrope", var(--body-font, system-ui);
+}
+.nx-module-card__theory { color: #A1A1AA; }
+.nx-module-card__theory:hover { color: #F4F4F6; }
+.nx-module-card__solve { border: 1px solid rgba(255,255,255,.1); color: #F4F4F6; background: transparent; }
+.nx-module-card__solve:hover { border-color: rgba(62,224,255,.5); color: var(--cyan, #3ee0ff); }
+.nx-module-card__solve.is-primary { background: #F4F4F6; color: #101012; border-color: #F4F4F6; }
+.nx-module-card__solve.is-primary:hover { background: var(--cyan, #3ee0ff); border-color: var(--cyan, #3ee0ff); color: #101012; }
+.nx-module-card__theory:focus-visible, .nx-module-card__solve:focus-visible { outline: 2px solid var(--cyan, #3ee0ff); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .nx-module-card { transition: none; } }

@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { NxCourse } from "@/components/nx/nx-course";
 import { OFFLINE_MODULES, OFFLINE_TASKS } from "@/lib/offline";
 
@@ -12,10 +11,7 @@ interface ModuleView {
   status: "solved" | "current" | "ahead";
 }
 
-/**
- * v2.0: единый раздел «Курс» (`/tasks`) — `/track` редиректит сюда.
- * По умолчанию `Граф модулей`, переключатель на `Список всех задач`.
- */
+/** Единый раздел «Курс» (`/tasks`). SSG: без loading/fallback в DOM. */
 export default function TasksPage() {
   const views: ModuleView[] = OFFLINE_MODULES
     .map((module, ord) => {
@@ -39,11 +35,5 @@ export default function TasksPage() {
     else view.status = "ahead";
   }
 
-  return (
-    <div className="tui-tasks">
-      <Suspense fallback={<div className="nx-root"><div className="nx-page">Загрузка курса…</div></div>}>
-        <NxCourse views={views} summary={{ solved: 0, rating: 0, streak: 0, place: null }} />
-      </Suspense>
-    </div>
-  );
+  return <NxCourse views={views} />;
 }

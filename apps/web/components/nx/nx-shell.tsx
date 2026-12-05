@@ -1,7 +1,7 @@
 /**
- * Общий враппер страниц. `nx-mesh-shell` добавляет единый mesh-фон
- * (body::before из mesh-glass.css) и тонкие полупрозрачные слои.
+ * Общий враппер страниц. `nx-mesh-shell` добавляет mesh-фон и тонкие слои.
+ * `shellVariant="wide"` расширяет контент до 1120px (курс без сайдбара).
  */
-export function NxShell({ children }: { children: React.ReactNode }) {
-  return <div className="nx-root nx-mesh-shell">{children}</div>;
+export function NxShell({ children, shellVariant = "default" }: { children: React.ReactNode; shellVariant?: "default" | "wide" }) {
+  return <div className={`nx-root nx-mesh-shell${shellVariant === "wide" ? " nx-shell-wide" : ""}`}>{children}</div>;
 }
