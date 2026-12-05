@@ -156,7 +156,7 @@ export function NxLearn({ slug, title, screens, solvedCodes }: Props) {
             ))}
           </div>
 
-          <div className="nx-theory-body" dangerouslySetInnerHTML={{ __html: screen.bodyHtml }} />
+          <div key={screen.id} className="nx-theory-body nx-theory-body--animated" dangerouslySetInnerHTML={{ __html: screen.bodyHtml }} />
 
           <div className="nx-theory-editor">
             <div className="nx-theory-head">
@@ -166,7 +166,7 @@ export function NxLearn({ slug, title, screens, solvedCodes }: Props) {
                 <span className="nx-theory-status">{isSolved ? "решено ✓" : "ожидает проверки"}</span>
               </div>
             </div>
-            <div className="nx-theory-code" aria-label="Код примера PHP" spellCheck={false} tabIndex={0}>
+            <div key={`code-${screen.id}`} className="nx-theory-code nx-theory-body--animated" aria-label="Код примера PHP" spellCheck={false} tabIndex={0}>
               <textarea
                 className="nx-theory-input"
                 value={code}

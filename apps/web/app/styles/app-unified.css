@@ -909,3 +909,60 @@ body:has(.nx-rating-page) .nx-place.p2 { border-color: #CBD5E1; background: rgba
 body:has(.nx-rating-page) .nx-place.p3 { border-color: #64748B; background: rgba(100,116,139,.1); color: #94A3B8; }
 body:has(.nx-rating-page) .nx-aside-rule b { color: var(--cyan, #3EE0FF); }
 body:has(.nx-rating-page) .nx-aside-rule.neg b { color: var(--danger, #FA586A); }
+
+
+/* ============================================================
+   Micro-interactions (v2.0), all gated by prefers-reduced-motion
+   ============================================================ */
+/* hero execution flash: smooth appearance + soft cyan glow, ~240ms */
+@keyframes nx-hero-run {
+  0% { opacity: .2; transform: translateY(3px); box-shadow: 0 0 0 0 rgba(62,224,255,0); }
+  60% { opacity: 1; box-shadow: 0 0 18px -4px rgba(62,224,255,.45); }
+  100% { opacity: 1; transform: translateY(0); box-shadow: 0 0 0 0 rgba(62,224,255,0); }
+}
+.hero-preview__output.is-flash { animation: nx-hero-run .24s ease-out both; }
+.hero-preview__output.is-running { color: #7CE8FF; }
+
+/* test cascade: opacity 0->1 + translateX(-4px)->0, 60ms stagger, synced with sound tick */
+@keyframes nx-test-cascade { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: translateX(0); } }
+.tui-task .nx-tests-table tbody tr {
+  animation: nx-test-cascade .22s ease-out both;
+  animation-delay: calc((var(--test-index, 0)) * 60ms);
+}
+/* AC celebration: soft green-cyan border pulse + animated rating gain */
+@keyframes nx-verdict-ac-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(86,217,163,0), inset 0 0 0 1px rgba(86,217,163,0); }
+  50% { box-shadow: 0 0 22px -6px rgba(86,217,163,.45), inset 0 0 0 1px rgba(62,224,255,.35); }
+  100% { box-shadow: 0 0 0 0 rgba(86,217,163,0), inset 0 0 0 1px rgba(86,217,163,0); }
+}
+.tui-task .nx-verdict.is-celebrating { animation: nx-verdict-ac-pulse 1.2s ease-out 1; }
+@keyframes nx-rating-count { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.tui-task .nx-rating-gain {
+  display: inline-block; margin-top: 4px; color: var(--cyan, #3EE0FF);
+  font: 600 12px/1.3 var(--font-mono, var(--f-mono, ui-monospace, monospace));
+  font-variant-numeric: tabular-nums;
+  animation: nx-rating-count .35s ease-out .3s both;
+}
+
+/* theory screen transition: opacity + translateY(6px), 180ms */
+@keyframes nx-theory-swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.nx-theory-body--animated { animation: nx-theory-swap .18s ease-out both; }
+
+/* SpotlightCard cyan reaction everywhere */
+.nx-spotlight-card { transition: box-shadow .22s ease, border-color .22s ease; }
+.nx-spotlight-card.is-spotlit { box-shadow: 0 0 0 1px rgba(62,224,255,.28), 0 12px 30px -18px rgba(62,224,255,.35); }
+.hero-preview.is-spotlit { box-shadow: 0 0 0 1px rgba(62,224,255,.3), 0 18px 40px -20px rgba(62,224,255,.4); }
+
+/* tactile primary buttons */
+.home-tui__btn--primary, .nx-run-button, .nx-theory-actions .nx-btn-primary, .nx-learn-next { transition: transform .12s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.home-tui__btn--primary:active, .nx-run-button:active, .nx-theory-actions .nx-btn-primary:active, .nx-learn-next:active { transform: scale(.98); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-preview__output.is-flash,
+  .tui-task .nx-tests-table tbody tr,
+  .tui-task .nx-verdict.is-celebrating,
+  .tui-task .nx-rating-gain,
+  .nx-theory-body--animated { animation: none !important; }
+  .nx-spotlight-card, .hero-preview, .home-tui__btn--primary, .nx-run-button, .nx-theory-actions .nx-btn-primary, .nx-learn-next { transition: none !important; }
+  .home-tui__btn--primary:active, .nx-run-button:active, .nx-theory-actions .nx-btn-primary:active, .nx-learn-next:active { transform: none !important; }
+}

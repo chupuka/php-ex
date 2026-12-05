@@ -69,6 +69,7 @@ export function HeroCodePreview() {
   const [active, setActive] = useState(0);
   const [running, setRunning] = useState(false);
   const [ran, setRan] = useState(true);
+  const [flash, setFlash] = useState(0);
   const baseId = useId();
   const snippet = SNIPPETS[active];
 
@@ -82,6 +83,7 @@ export function HeroCodePreview() {
     else return;
     event.preventDefault();
     setActive(next);
+    setFlash((n) => n + 1);
     const list = event.currentTarget;
     const buttons = list.querySelectorAll<HTMLButtonElement>("[role='tab']");
     buttons[next]?.focus();
@@ -90,7 +92,9 @@ export function HeroCodePreview() {
   const run = () => {
     setRunning(true);
     setRan(false);
-    window.setTimeout(() => { setRunning(false); setRan(true); }, 300); // 300 мс анимация выполнения
+    setFlash((n) => n + 1);
+    // 250 мс анимация выполнения: подсветка строки результата с циановым свечением.
+    window.setTimeout(() => { setRunning(false); setRan(true); }, 250);
   };
 
   return (
@@ -109,7 +113,7 @@ export function HeroCodePreview() {
                 aria-controls={`${baseId}-panel`}
                 tabIndex={selected ? 0 : -1}
                 className={`hero-preview__tab${selected ? " is-active" : ""}`}
-                onClick={() => { setActive(index); setRan(true); }}
+                onClick={() => { setActive(index); setRan(true); setFlash((n) => n + 1); }}
               >
                 {item.file}
               </button>
@@ -123,7 +127,7 @@ export function HeroCodePreview() {
       <pre role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${snippet.id}`} tabIndex={0}>
         <code dangerouslySetInnerHTML={{ __html: snippet.html }} />
       </pre>
-      <div className={`hero-preview__output${ran ? " is-shown" : ""}${running ? " is-running" : ""}`} aria-live="polite">
+      <div key={flash} className={`hero-preview__output${ran ? " is-shown" : ""}${running ? " is-running" : ""}${flash > 0 ? " is-flash" : ""}`} aria-live="polite">
         <span className="hero-preview__output-label">$</span> {snippet.output}
       </div>
       <div className="home-tui__sample-foot">

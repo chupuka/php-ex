@@ -7477,7 +7477,7 @@
           "id": 24,
           "idx": 6,
           "title": "Pipe-оператор (8.5)",
-          "bodyMd": "`|>` передаёт значение слева первым аргументом функции справа. Цепочка заменяет вложенные вызовы.\n\n- `|>` доступен с PHP 8.5 и в 8.6.\n- Функция справа — first-class callable `fn(...)`.\n- Читается слева направо.",
+          "bodyMd": "`|>` передаёт значение слева первым аргументом функции справа. Цепочка заменяет вложенные вызовы.\n\n- `|>` доступен с PHP 8.5 и сохраняется в 8.6.\n- Функция справа — first-class callable `fn(...)`.\n- Читается слева направо.",
           "exampleCode": "<?php\ndeclare(strict_types=1);\n$length = \"php\" |> strtoupper(...) |> strlen(...);\necho $length, \"\\n\";\n"
         },
         {
@@ -7505,15 +7505,20 @@
           "id": 278,
           "idx": 10,
           "title": "first-class callable",
-          "bodyMd": "Синтаксис `strlen(...)` создаёт `Closure` из функции без её вызова. Это основа partial function application в PHP 8.6.\n\n- `f(...)` — замыкание.\n- Работает с методами: `$obj->m(...)`.\n- База для PFA.",
+          "bodyMd": "Синтаксис `strlen(...)` создаёт `Closure` из функции без её вызова. Это основа partial function application (PHP 8.5).\n\n- `f(...)` — замыкание.\n- Работает с методами: `$obj->m(...)`.\n- База для PFA.",
           "exampleCode": "<?php\ndeclare(strict_types=1);\n$len = strlen(...);\necho $len(\"php\"), \"\\n\";\n"
         },
         {
           "id": 279,
           "idx": 11,
           "title": "Partial application",
-          "bodyMd": "PHP 8.6: `f(1, ?, 3)` возвращает замыкание с одним незаполненным аргументом. `?` — плейсхолдер.\n\n- `?` — плейсхолдер аргумента.\n- Возвращает `Closure`.\n- Доступно с PHP 8.6.",
-          "exampleCode": "<?php\ndeclare(strict_types=1);\nfunction volume(int $w, int $h, int $d): int { return $w * $h * $d; }\n$box = volume(2, ?, 4);\necho $box(3), \"\\n\";\n"
+          "bodyMd": "PHP 8.5: `f(1, ?, 3)` возвращает замыкание с одним незаполненным аргументом. `?` — плейсхолдер.\n\n- `?` — плейсхолдер аргумента.\n- Возвращает `Closure`.\n- Доступно с PHP 8.5.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfunction volume(int $w, int $h, int $d): int { return $w * $h * $d; }\n$box = volume(2, ?, 4);\necho $box(3), \"\\n\";\n",
+          "points": [
+            "`?` — плейсхолдер аргумента.",
+            "Возвращает `Closure`.",
+            "Доступно с PHP 8.5."
+          ]
         },
         {
           "id": 280,
@@ -7747,8 +7752,13 @@
           "id": 42,
           "idx": 6,
           "title": "clone with (8.5)",
-          "bodyMd": "`clone($obj, ['prop' => value])` копирует объект и меняет поля копии. Для readonly-свойств это работает только внутри метода класса: снаружи свойство защищено.\n\n- Синтаксис: `clone($obj, [...])`.\n- Исходный объект не меняется.\n- Попытка записи извне даёт ошибку protected(set).",
-          "exampleCode": "<?php\ndeclare(strict_types=1);\nfinal readonly class Counter {\n    public function __construct(public int $value) {}\n    public function inc(): Counter {\n        return clone($this, [\"value\" => $this->value + 1]);\n    }\n}\necho (new Counter(1))->inc()->value, \"\\n\";\n"
+          "bodyMd": "`clone($obj, ['prop' => value])` копирует объект и меняет поля копии. В PHP 8.4+ `readonly`-свойства неявно получают `protected(set)`: записать их можно только изнутри класса, из глобальной области видимости — ошибка.\n\n- Синтаксис: `clone($obj, [...])` (PHP 8.5).\n- Исходный объект не меняется.\n- Попытка изменений извне даёт ошибку доступа к `protected(set)`.",
+          "exampleCode": "<?php\ndeclare(strict_types=1);\nfinal readonly class Counter {\n    public function __construct(public int $value) {}\n    public function with(int $value): Counter {\n        return clone($this, [\"value\" => $value]);\n    }\n}\necho (new Counter(1))->with(2)->value, \"\\n\";\n",
+          "points": [
+            "`clone($obj, [...])` — PHP 8.5.",
+            "readonly-свойства — неявный `protected(set)`.",
+            "Из глобальной области видимости запись — ошибка."
+          ]
         },
         {
           "id": 146,
@@ -7775,7 +7785,7 @@
           "id": 149,
           "idx": 10,
           "title": "Readonly-свойства с default",
-          "bodyMd": "В PHP 8.6 readonly-свойства могут иметь default-значение. `public string $parser = 'SlugParser'` — default инициализирует свойство — перезаписать его в конструкторе нельзя.\n\n- Default — инициализация; в конструкторе — перезапись.\n- Удобно для неизменяемых значений.\n- Ошибка при попытке записи извне: readonly.",
+          "bodyMd": "В PHP 8.6 readonly-свойства могут иметь default-значение. `public string $parser = 'SlugParser'` — default инициализирует свойство, перезаписать его в конструкторе нельзя.",
           "exampleCode": "<?php\ndeclare(strict_types=1);\nfinal readonly class SlugRule {\n    public string $parser = 'SlugParser';\n}\necho (new SlugRule())->parser, \"\\n\";\n"
         },
         {

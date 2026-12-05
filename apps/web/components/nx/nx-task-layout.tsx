@@ -356,9 +356,15 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
 
               <div className="nx-verdict-panel" aria-live="polite">
                 {(verdict || error || running) ? (
-                  <div className={`nx-verdict nx-tone-${bannerTone}`} role="status">
+                  <div className={`nx-verdict nx-tone-${bannerTone}${verdict === "AC" ? " is-celebrating" : ""}`} role="status">
                     <BannerIcon aria-hidden="true" className={running ? "nx-spin" : ""} />
-                    <div><strong>{bannerTitle}{verdict ? ` · ${verdict}` : ""}</strong><span>{bannerText}</span></div>
+                    <div>
+                      <strong>{bannerTitle}{verdict ? ` · ${verdict}` : ""}</strong>
+                      <span>{bannerText}</span>
+                      {verdict === "AC" && rating > 0 ? (
+                        <span className="nx-rating-gain" aria-label={`Начислено ${rating} очков рейтинга`}>+{rating} рейтинга</span>
+                      ) : null}
+                    </div>
                   </div>
                 ) : (
                   <div className={`nx-verdict nx-tone-idle`} role="status">
@@ -377,7 +383,7 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
                           const hidden = !test.is_open;
                           const status = test.status === "OK" ? "OK" : test.status === "FAIL" ? "FAIL" : test.status === "skipped" ? "пропущен" : test.status === "running" ? "выполняется" : "ожидает";
                           return (
-                            <tr key={test.n} style={{ animationDelay: `${(test.n - 1) * 60}ms` }}>
+                            <tr key={test.n} style={{ "--test-index": test.n - 1 } as React.CSSProperties}>
                               <td className="nx-num">{test.n}</td>
                               <td>{hidden ? "•••" : formatValue(test.input)}</td>
                               <td>{hidden ? "•••" : formatValue(test.expected)}</td>
