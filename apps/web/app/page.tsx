@@ -16,10 +16,6 @@ const STATIC_MODE =
   process.env.NEXT_PUBLIC_STATIC_EXPORT === "1" ||
   process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
 
-function percent(solved: number, started: number) {
-  return started > 0 ? Math.round((100 * solved) / started) : 0;
-}
-
 export default function HomePage() {
   const top = OFFLINE_LEADERS.slice(0, 5);
   const testCount = OFFLINE_TASKS.length * 6;
@@ -56,21 +52,9 @@ export default function HomePage() {
               <div className="home-tui__block-head"><h2>Ваш прогресс</h2></div>
               <p className="home-tui__progress-num"><b>0</b><span>/ {OFFLINE_TASKS.length} решено</span></p>
               <div className="home-tui__meter" aria-hidden="true"><i style={{ width: "0%" }} /></div>
-              <div className="home-tui__kv"><span>Пройдено</span><b>0 / {OFFLINE_TASKS.length}</b></div>
               <div className="home-tui__kv"><span>Рейтинг</span><b>—</b></div>
               <div className="home-tui__kv"><span>Место</span><b>—</b></div>
-              <div className="home-tui__kv"><span>Решают в среднем</span><b>{percent(OFFLINE_TASKS.reduce((s, r) => s + r.solvedCount, 0), OFFLINE_TASKS.reduce((s, r) => s + r.startedCount, 0))}%</b></div>
               <ActivityHeatmap />
-              {STATIC_MODE ? (
-                <Link href="/u/guest" className="home-tui__local-badge">
-                  Локальный режим · браузер
-                </Link>
-              ) : (
-                <>
-                  <Link className="home-tui__btn home-tui__btn--primary" href="/auth/login">Войти и сохранить прогресс</Link>
-                  <p className="home-tui__hint">В статической версии прогресс хранится локально в браузере.</p>
-                </>
-              )}
             </section>
 
             <section className="home-tui__block home-tui__leaders" aria-label="Лидеры рейтинга">

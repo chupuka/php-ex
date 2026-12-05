@@ -157,16 +157,16 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
 
 /* ── Левый сайдбар: бейдж локального режима ── */
 .magic-sidebar__local-badge {
-  display: flex; align-items: center; gap: 10px; width: 100%;
-  padding: 8px 10px; border: 1px solid var(--border-subtle, rgba(255,255,255,.08));
+  display: flex; align-items: flex-start; gap: 10px; width: 100%;
+  margin-top: 6px; padding: 10px 12px; border: 1px solid var(--border-subtle, rgba(255,255,255,.08));
   border-radius: 10px; background: var(--layer-container, rgba(255,255,255,.03));
   color: inherit; text-decoration: none;
 }
 .magic-sidebar__local-badge:hover { background: var(--layer-card-hover, rgba(255,255,255,.06)); }
 .magic-sidebar__local-badge:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .magic-sidebar__local-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success, #56D9A3); flex: 0 0 auto; }
-.magic-sidebar__local-badge .magic-sidebar__user-meta { display: grid; gap: 1px; min-width: 0; }
-.magic-sidebar__local-badge strong { font-size: 12px; }
+.magic-sidebar__local-badge .magic-sidebar__user-meta { display: grid; gap: 3px; min-width: 0; flex: 1 1 auto; padding-top: 1px; }
+.magic-sidebar__local-badge strong { font-size: 12px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
 .magic-sidebar__local-badge small { color: var(--ink-3, #6E6E77); font-size: 10px; }
 
 /* ============================================================
@@ -297,3 +297,4 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
 .magic-sidebar__section { color: var(--ink-2, #A1A1AA); }
 .magic-sidebar__module-count { color: var(--ink-2, #A1A1AA); }
 .hero-preview__file { color: var(--ink, #F2F2F5); font: 600 11px/1 var(--mono-font, ui-monospace, monospace); flex: 0 0 auto; }
+.hero-preview__foot { color: var(--ink-2, #A1A1AA); font: 400 11px/1.4 var(--mono-font, ui-monospace, monospace); }

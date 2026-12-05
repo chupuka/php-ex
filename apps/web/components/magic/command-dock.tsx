@@ -98,15 +98,21 @@ export function CommandDock() {
   const term = query.trim().toLowerCase();
   const solvedIds = offlineSolved();
   const isUnsolved = (task: TaskItem) => task.status !== "solved" && !solvedIds.has(task.id);
+  // Пока задачи грузятся / API недоступен — оффлайн-снимок, не «Ничего не найдено».
+  const pool: TaskItem[] = tasks.length > 0
+    ? tasks
+    : OFFLINE_TASKS.map((task) => ({
+        id: task.id, title: task.title, module: task.module, difficulty: task.difficulty,
+        solved_percent: 0, status: "new" as const,
+      }));
   let results: TaskItem[];
   if (!term) {
     // Пустой запрос НЕ дублирует M0–M7 из левого меню:
     // сразу 5–6 рекомендованных / первых нерешённых задач с быстрым переходом по Enter.
-    const unsolved = tasks.filter(isUnsolved);
-    const recommended = (unsolved.length > 0 ? unsolved : tasks).slice(0, RECOMMENDED);
-    results = recommended;
+    const unsolved = pool.filter(isUnsolved);
+    results = (unsolved.length > 0 ? unsolved : pool).slice(0, RECOMMENDED);
   } else {
-    results = tasks.filter((task) => {
+    results = pool.filter((task) => {
       return (
         String(task.id).includes(term) ||
         task.title.toLowerCase().includes(term) ||
@@ -187,7 +193,7 @@ export function CommandDock() {
             </div>
           ) : (
             <>
-              {results.length === 0 && <p className="magic-cmd__empty">Ничего не найдено</p>}
+              {results.length === 0 && term ? <p className="magic-cmd__empty">Ничего не найдено</p> : null}
 
               {results.map((task, index) => (
                 <Link

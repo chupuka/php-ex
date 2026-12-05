@@ -7,6 +7,8 @@ interface Snippet {
   id: string;
   file: string;
   html: string;
+  /** Подпись под карточкой, привязанная к активной вкладке. */
+  foot: string;
 }
 
 const SNIPPETS: Snippet[] = [
@@ -26,6 +28,7 @@ const SNIPPETS: Snippet[] = [
       `  <span class="t-keyword">return</span> <span class="t-var">$sum</span>;`,
       `}`,
     ].join("\n"),
+    foot: "PHP 8.6 · типизированная функция sumEven(array $nums): int",
   },
   {
     id: "pipe",
@@ -40,6 +43,7 @@ const SNIPPETS: Snippet[] = [
       ``,
       `<span class="t-keyword">echo</span> <span class="t-var">$report</span>;`,
     ].join("\n"),
+    foot: "PHP 8.6 · оператор конвейера |> (pipe) для цепочки трансформаций",
   },
   {
     id: "readonly",
@@ -56,6 +60,7 @@ const SNIPPETS: Snippet[] = [
       ``,
       `<span class="t-var">$prod</span> = <span class="t-keyword">clone</span> <span class="t-var">$config</span> <span class="t-keyword">with</span> { <span class="t-var">debug</span>: <span class="t-keyword">false</span> };`,
     ].join("\n"),
+    foot: "PHP 8.6 · readonly class + clone with (модификация при клонировании)",
   },
 ];
 
@@ -86,7 +91,6 @@ export function HeroCodePreview() {
   return (
     <div className="home-tui__sample hero-preview" aria-label="Примеры кода PHP 8.6">
       <div className="home-tui__sample-head hero-preview__head">
-        <span className="hero-preview__file">task_20.php</span>
         <div
           className="hero-preview__tabs"
           role="tablist"
@@ -123,8 +127,7 @@ export function HeroCodePreview() {
         <code dangerouslySetInnerHTML={{ __html: snippet.html }} />
       </pre>
       <div className="home-tui__sample-foot">
-        <span>6 тестов · 2 с · 128 МБ</span>
-        <span className="home-tui__sample-verdict">AC</span>
+        <span className="hero-preview__foot">{snippet.foot}</span>
       </div>
     </div>
   );

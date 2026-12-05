@@ -22,6 +22,10 @@ const STATUSES = [
   { value: "solved", label: "Решена", dot: "nx-dot-green" },
 ];
 
+function percentSolved(solved: number, started: number): number {
+  return started > 0 ? Math.round((100 * solved) / started) : 0;
+}
+
 function StarPips({ level }: { level: number }) {
   const clamped = Math.max(1, Math.min(5, Math.round(level)));
   return (
@@ -62,7 +66,9 @@ export function NxTasks() {
         const merged: Item[] = data.tasks.map((task) => ({
           ...task,
           status: (statusMap[task.id] as Status) ?? "new",
-          solved_percent: task.solved_percent ?? 0,
+          solved_percent:
+            task.solved_percent ??
+            percentSolved(task.solvedCount ?? 0, task.startedCount ?? 0),
         }));
         setItems(merged);
       })
