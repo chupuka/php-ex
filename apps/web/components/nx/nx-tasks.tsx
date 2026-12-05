@@ -5,7 +5,7 @@ import { ArrowDown, ArrowUp, Filter, Search, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { NxShell } from "@/components/nx/nx-shell";
-import { getCatalog, getMyProgress, type CatalogTask } from "@/lib/catalog-client";
+import { getCatalog, getMyProgress, type CatalogTask } from "@/lib/api";
 
 type Status = "new" | "in_progress" | "solved";
 

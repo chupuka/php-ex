@@ -1,6 +1,9 @@
+import "../../styles/tui-task.css";
+import "../../styles/app-task-split.css";
+
 import { notFound } from "next/navigation";
 import { TaskWorkspace } from "@/components/task/task-workspace";
-import { OFFLINE_MODULES, OFFLINE_TASKS } from "@/lib/offline";
+import { OFFLINE_MODULES, OFFLINE_TASKS } from "@/lib/static-store";
 import { renderMarkdown } from "@/lib/markdown";
 
 /** Страница задачи prerender'ится из снимка; редактор и проверка работают на клиенте. */
@@ -65,3 +68,4 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
     </div>
   );
 }
+

@@ -7,6 +7,7 @@ import { loginSchema, toPublicUser } from "@/lib/auth-validation";
 import { forbidden, originAllowed } from "@/lib/csrf";
 import { allow } from "@/lib/rate-limit";
 import { migrateGuest } from "@/lib/guest-migration";
+import { withDbDeadline } from "@/lib/db-guard";
 
 /** IP клиента — X-Forwarded-For первая запись (reverse proxy деплой), hash — не сырой IP. */
 function clientIpHash(request: Request): string {
@@ -30,7 +31,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: { code: "RATE_LIMIT", message: "Слишком много попыток входа" } }, { status: 429 });
   }
 
-  const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
+  const user = await withDbDeadline(
+    () => prisma.user.findUnique({ where: { email: parsed.data.email } }),
+    () => null,
+  );
   if (!user || user.isGuest || !(await verifyPassword(user.passwordHash, parsed.data.password))) {
     return NextResponse.json(
       { error: { code: "INVALID_CREDENTIALS", message: "Неверный email или пароль" } },
@@ -41,8 +45,11 @@ export async function POST(request: Request) {
   let migration = { migrated: false, credited: 0, tasks: 0 };
   const guestToken = (await cookies()).get(GUEST_COOKIE)?.value;
   if (guestToken) {
-    const guest = await prisma.user.findUnique({ where: { guestToken }, select: { id: true, isGuest: true } });
-    if (guest?.isGuest) migration = await migrateGuest(guest.id, user.id);
+    const guest = await withDbDeadline(
+      () => prisma.user.findUnique({ where: { guestToken }, select: { id: true, isGuest: true } }),
+      () => null,
+    );
+    if (guest?.isGuest) migration = await withDbDeadline(() => migrateGuest(guest.id, user.id), () => ({ migrated: false, credited: 0, tasks: 0 }));
   }
 
   const token = await createSession(user.id);

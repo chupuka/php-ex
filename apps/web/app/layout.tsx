@@ -1,25 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import { AppShellFrame } from "@/components/magic/app-shell-frame";
+/* Базовые токены + шрифты + общий каркас + glass-утилиты.
+   Page-specific стили подключаются в соответствующих роутах. */
 import "./styles/tokens.css";
 import "./styles/fonts.css";
 import "./globals.css";
 import "./nx.css";
-import "./styles/home-tui.css";
-import "./styles/tui-tasks.css";
-import "./styles/tui-task.css";
 import "./styles/app-shell.css";
-import "./styles/app-pages.css";
-import "./styles/app-catalog.css";
-import "./styles/app-learn-rating.css";
-import "./styles/app-auth.css";
-import "./styles/app-task-split.css";
+import "./styles/statusbar.css";
+import "./styles/home-tui.css";
 import "./styles/magic-logo.css";
 import "./styles/magic-command.css";
 import "./styles/magic-spotlight.css";
 import "./styles/magic-progress.css";
 import "./styles/mesh-glass.css";
-import "./styles/magic-sidebar.css";
-import "./styles/statusbar.css";
 import "./styles/app-unified.css";
 
 export const metadata: Metadata = {

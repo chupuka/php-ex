@@ -1,9 +1,3 @@
-/* ============================================================
-   PHP-EX /tasks/[id] — тёмная тема страницы задачи.
-   Стиль изолирован классом .tui-task: исходные классы и DOM
-   сохраняются, переопределяется только визуал nx.css.
-   ============================================================ */
-
 .tui-task,
 .tui-task .nx-root {
   color-scheme: dark;
@@ -16,21 +10,16 @@
   accent-color: var(--ht-cyan);
   caret-color: var(--ht-cyan);
 }
-
 .tui-task,
 .tui-task *,
 .tui-task *::before,
 .tui-task *::after { box-sizing: border-box; }
-
 body:has(.tui-task),
 body:has(.tui-task) #content { background: var(--ht-bg); }
-
 .tui-task a { color: inherit; text-decoration: none; }
 .tui-task a:hover { color: var(--ht-cyan); }
 .tui-task ::selection,
 .tui-task .nx-root ::selection { background: #1d4c5c; color: #ffffff; }
-
-/* Фокус: 2px циан, без смещения и скругления. */
 .tui-task :focus-visible,
 .tui-task.nx-root :focus-visible,
 .tui-task .nx-root :focus-visible,
@@ -42,8 +31,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
   outline-offset: 0;
   border-radius: 0;
 }
-
-/* Заголовки: перебиваем бумажный серый и сериф из nx.css. */
 .tui-task :is(h1, h2, h3, h4),
 .tui-task.nx-root :is(h1, h2, h3, h4),
 .tui-task .nx-root :is(h1, h2, h3, h4) {
@@ -63,8 +50,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
   font-size: 14px;
   margin: 14px 0 6px;
 }
-
-/* Поверхности: жёсткая 1px рамка, без радиуса, теней и градиентов. */
 .tui-task .nx-card,
 .tui-task .nx-paper,
 .tui-task .nx-progress-card,
@@ -78,8 +63,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
 .tui-task .nx-paper::after { display: none; }
 .tui-task .nx-page-kicker { display: none; }
 .tui-task .nx-page-kicker::before { content: none; display: none; }
-
-/* Рабочая область и боковая панель. */
 .tui-task .nx-workspace { min-height: calc(100vh - 58px); }
 .tui-task .nx-sidebar {
   background: var(--ht-panel);
@@ -106,8 +89,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
 .tui-task .nx-settings-row input[type="checkbox"] { accent-color: var(--ht-cyan); }
 .tui-task .nx-settings-row { color: var(--ht-muted); }
 .tui-task .nx-num { font-variant-numeric: tabular-nums; }
-
-/* Прогресс: 3px без радиуса. */
 .tui-task .nx-progress-card { padding: 14px 12px 12px; }
 .tui-task .nx-progress-top h2 { font-size: 12px; color: var(--ht-ink); }
 .tui-task .nx-eyebrow {
@@ -141,8 +122,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
 }
 .tui-task .nx-progress-foot span:first-child { color: var(--ht-muted); }
 .tui-task .nx-progress-foot svg { color: var(--ht-green); }
-
-/* Модули: моно-номера вместо пастельных плашек. */
 .tui-task .nx-module-list { margin-top: 16px; gap: 2px; }
 .tui-task .nx-module-row {
   padding: 8px 7px;
@@ -179,8 +158,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
   width: 18px;
   height: 18px;
 }
-
-/* Заметка внизу сайдбара — тихая, без пастели. */
 .tui-task .nx-side-bottom { margin-top: auto; }
 .tui-task .nx-daily-note {
   background: var(--ht-bg);
@@ -197,8 +174,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
   padding-top: 12px;
 }
 .tui-task .nx-legal svg { color: var(--ht-faint); }
-
-/* Хлебные крошки и метаданные. */
 .tui-task .nx-lesson { min-width: 0; padding: 19px 24px 14px; }
 .tui-task .nx-breadcrumb {
   color: var(--ht-muted);
@@ -213,8 +188,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
   background: var(--ht-panel);
   color: var(--ht-muted);
 }
-
-/* Карточка условия. */
 .tui-task .nx-lesson-grid { grid-template-columns: minmax(280px, 0.88fr) minmax(330px, 1.12fr); gap: 12px; }
 .tui-task .nx-lesson-card { min-height: 500px; overflow: hidden; }
 .tui-task .nx-lesson-tabs {
@@ -256,8 +229,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
   padding: 1px 4px;
   font: 400 11px/1.5 var(--ht-mono);
 }
-
-/* Вердикт: без заливки, семантическая рамка и моно-код в заголовке. */
 .tui-task .nx-verdict {
   gap: 10px;
   align-items: flex-start;
@@ -287,8 +258,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
 .tui-task .nx-tone-runtime { border-left-color: var(--ht-red); color: var(--ht-red); }
 .tui-task .nx-tone-running { border-left-color: var(--ht-cyan); color: var(--ht-cyan); }
 .tui-task .nx-tone-idle { border-left-color: var(--ht-line); color: var(--ht-muted); }
-
-/* Сигнатура и подсказки. */
 .tui-task .nx-requirements {
   margin: 16px 20px 0;
   padding: 12px;
@@ -331,8 +300,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
 }
 .tui-task .nx-footer-dot { width: 3px; height: 3px; border-radius: 0; background: var(--ht-faint); }
 .tui-task .nx-next { color: var(--ht-cyan); font: 400 10px/1.4 var(--ht-mono); }
-
-/* Общие кнопки. */
 .tui-task .nx-btn,
 .tui-task .nx-icon-btn {
   min-height: 40px;
@@ -350,8 +317,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
   background: var(--ht-cyan);
   color: var(--ht-bg);
 }
-
-/* Редактор: одна тёмная плита, хром оформлен, внутренний холст не трогаем. */
 .tui-task .nx-editor {
   position: relative;
   background: #161d28;
@@ -421,8 +386,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
   color: var(--ht-ink);
 }
 .tui-task .nx-editor-more:hover { border-color: var(--ht-cyan); color: var(--ht-cyan); }
-
-/* Нижняя полоса модуля. */
 .tui-task .nx-bottom-bar { padding: 12px 0 0; gap: 12px; flex-wrap: wrap; min-width: 0; }
 .tui-task .nx-bottom-label {
   color: var(--ht-faint);
@@ -445,8 +408,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
 .tui-task .nx-all-tasks { color: var(--ht-cyan); font: 400 10px/1.4 var(--ht-mono); }
 .tui-task .nx-online-note { color: var(--ht-muted); font: 400 10px/1.4 var(--ht-mono); white-space: normal; }
 .tui-task .nx-online-note svg { color: var(--ht-green); }
-
-/* Таблица тестов: локальная прокрутка, моно-числа, стабильные nx-классы. */
 .tui-task .nx-tests-card { margin-top: 16px; padding: 16px; }
 .tui-task .nx-panel-head { margin-bottom: 12px; }
 .tui-task .nx-panel-head h3 { margin: 0; }
@@ -505,8 +466,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
 .tui-task .nx-status-pending,
 .tui-task .nx-status-skipped { color: var(--ht-muted); }
 .tui-task .nx-status-running { color: var(--ht-cyan); }
-
-/* Разборы решений. */
 .tui-task .nx-solution { padding: 10px 0; border-bottom: 1px solid var(--ht-line-soft); }
 .tui-task .nx-solution p { color: var(--ht-muted); font-size: 11px; }
 .tui-task .nx-solution pre {
@@ -516,8 +475,6 @@ body:has(.tui-task) #content { background: var(--ht-bg); }
   color: var(--ht-ink);
   font: 400 11px/1.6 var(--ht-mono);
 }
-
-/* Шапка: только на странице задачи. */
 body:has(.tui-task) .nx-topbar {
   background: var(--ht-bg);
   border-bottom-color: var(--ht-line);
@@ -566,12 +523,9 @@ body:has(.tui-task) .nx-mobile-nav a[aria-current="page"] {
   background: var(--ht-panel-hover);
   color: var(--ht-ink);
 }
-
-/* Узкий экран: сайдбар выезжает поверх контента. */
 @media (max-width: 900px) {
   .tui-task .nx-lesson-grid { grid-template-columns: minmax(0, 1fr); }
 }
-
 @media (max-width: 800px) {
   .tui-task .nx-workspace { grid-template-columns: minmax(0, 1fr); }
   .tui-task .nx-sidebar {
@@ -605,7 +559,6 @@ body:has(.tui-task) .nx-mobile-nav a[aria-current="page"] {
   .tui-task .nx-bottom-bar { flex-direction: column; align-items: flex-start; }
   .tui-task .nx-key-hint { display: none; }
 }
-
 @media (max-width: 620px) {
   body:has(.tui-task) .nx-topbar { height: 54px; padding: 0 14px; gap: 10px; }
   body:has(.tui-task) .nx-brand-caption { display: none; }
@@ -619,7 +572,6 @@ body:has(.tui-task) .nx-mobile-nav a[aria-current="page"] {
   .tui-task .nx-hint-wrap { padding-left: 16px; padding-right: 16px; }
   .tui-task .nx-task-heading h1 { font-size: 20px; }
   .tui-task .nx-bottom-challenges { width: 100%; min-width: 0; flex-wrap: wrap; }
-  /* Панель действий остаётся закреплённой с учётом клавиатуры. */
   .tui-task .nx-editor-actions {
     position: fixed;
     inset-inline: 0;

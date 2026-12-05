@@ -3,14 +3,18 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  ArrowRight, BookOpen, Check, ChevronRight, Circle, Clock3, Code2,
-  Flame, Lightbulb, Loader2, Menu, Play, RotateCcw,
+  ArrowRight, Check, ChevronRight, Circle, Clock3, Code2,
+  Flame, Loader2, Menu, Play, RotateCcw,
   Settings2, ShieldCheck, Sparkles, Terminal, Trophy, X, AlertTriangle, Cpu,
 } from "lucide-react";
 import type { TaskModuleNav } from "@/components/task/task-workspace";
 import { CodeEditor } from "@/components/editor/code-editor";
 import { pluralDays } from "@/lib/plural";
-import { offlineModule, offlineTheoryHtml } from "@/lib/offline";
+import { TestResultsPanel, type TestRow } from "@/components/task/test-results-panel";
+import { ConditionTab } from "@/components/task/condition-tab";
+import { HintsTab, type HintView } from "@/components/task/hints-tab";
+import { TheoryTab } from "@/components/task/theory-tab";
+import { SolutionsTab, type SolutionView } from "@/components/task/solutions-tab";
 
 export interface NxTaskLayoutProps {
   id: number;
@@ -41,20 +45,19 @@ export interface NxTaskLayoutProps {
   onReset: () => void;
   onSubmit: () => void;
   guestBlocked: boolean;
-  hints: Array<{ level: number; cost: number; purchased: boolean; text: string | null }>;
+  hints: HintView[];
   confirmLevel: number | null;
   hintBusy: boolean;
-  onOpenHint: (hint: { level: number; cost: number; purchased: boolean; text: string | null }) => void;
+  onOpenHint: (hint: HintView) => void;
   onConfirmHint: () => void;
   onCancelHint: () => void;
-  tests: Array<{ n: number; is_open: boolean; input?: unknown[]; expected?: unknown; got?: unknown; status: string; ms?: number }>;
-  solutions: Array<{ title: string; code: string; note: string }>;
+  tests: TestRow[];
+  solutions: SolutionView[];
   rating: number;
   solved: boolean;
   formatValue: (value: unknown) => string;
 }
 
-const VERDICT_ICON = { AC: Check, WA: X, CE: AlertTriangle, RE: AlertTriangle, TLE: Clock3, ML: Cpu } as const;
 const MODULE_COLORS = ["mint", "blue", "peach", "lilac", "sand", "blue", "mint", "peach"];
 
 type LeftTab = "condition" | "hints" | "solutions" | "theory";
@@ -64,24 +67,6 @@ const LEFT_TABS: Array<{ id: LeftTab; label: string }> = [
   { id: "hints", label: "Подсказки" },
   { id: "solutions", label: "Решения" },
 ];
-
-/** Лёгкая подсветка сигнатуры PHP без внешних зависимостей. */
-function escapeHtmlText(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
-
-function highlightSignature(signature: string): string {
-  const escaped = escapeHtmlText(signature);
-  // single tokenizing pass so inserted markup is never re-scanned
-  const master = /(\$[A-Za-z_]\w*)|\b(function|return|fn)\b|\b(array|int|float|string|bool|void|null|mixed|callable|iterable|self|static|never)\b|(=|:|,|\(|\)|\?)/g;
-  return escaped.replace(master, (m, v: string | undefined, kw: string | undefined, type: string | undefined, punct: string | undefined) => {
-    if (v) return `<span class="t-var">${v}</span>`;
-    if (kw) return `<span class="t-keyword">${kw}</span>`;
-    if (type) return `<span class="t-type">${type}</span>`;
-    if (punct) return `<span class="t-punct">${punct}</span>`;
-    return m;
-  });
-}
 
 function pluralTasks(count: number): string {
   const mod10 = count % 10;
@@ -97,7 +82,7 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
     code, onCode, modules, totalSolved, totalTasks, streak, profileHref,
     guest, draftState, running, verdict, bannerTitle, bannerText, BannerIcon, bannerTone,
     error, onReset, onSubmit, guestBlocked, hints, confirmLevel, hintBusy,
-    onOpenHint, onConfirmHint, onCancelHint, tests, solutions, rating, solved, formatValue,
+    onOpenHint, onConfirmHint, onCancelHint, tests, solutions, rating, formatValue,
   } = props;
   const currentModule = modules.find((item) => item.slug === module);
   const [editorSettings, setEditorSettings] = useState(false);
@@ -222,87 +207,32 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
 
               <div className="nx-panel-scroll" role="tabpanel">
                 {leftTab === "condition" ? (
-                  <>
-                    <div className="nx-task-heading">
-                      <div className="nx-task-number">ЗАДАЧА {String(id).padStart(2, "0")} <span>ИЗ {totalTasks}</span></div>
-                      <h1>{title}</h1>
-                      <div className="nx-task-meta">
-                        <span className={`nx-difficulty nx-diff-${difficulty}`} role="img" aria-label={`Сложность ${difficulty} из 5`}>
-                          {Array.from({ length: 5 }, (_, i) => <i key={i} className={i < difficulty ? "on" : ""} />)}
-                        </span>
-                        <span>решено {solvedPercent}% · {limits}</span>
-                      </div>
-                      <div className="nx-markdown" dangerouslySetInnerHTML={{ __html: statementHtml }} />
-                    </div>
-
-                    <div className="nx-io-grid">
-                      <div className="nx-io-block">
-                        <div className="nx-io-label">Вход</div>
-                        <pre className="nx-io-pre">{inputExample ?? signature}</pre>
-                      </div>
-                      <div className="nx-io-block">
-                        <div className="nx-io-label">Выход</div>
-                        <pre className="nx-io-pre">{outputExample ?? "—"}</pre>
-                      </div>
-                    </div>
-
-                    <div className="nx-requirements">
-                      <div className="nx-requirement-title"><span className="nx-requirement-dot" /> Сигнатура</div>
-                      <pre className="nx-signature" dangerouslySetInnerHTML={{ __html: highlightSignature(signature) }} />
-                    </div>
-                  </>
+                  <ConditionTab
+                    id={id}
+                    title={title}
+                    totalTasks={totalTasks}
+                    difficulty={difficulty}
+                    solvedPercent={solvedPercent}
+                    limits={limits}
+                    statementHtml={statementHtml}
+                    signature={signature}
+                    inputExample={inputExample}
+                    outputExample={outputExample}
+                  />
                 ) : leftTab === "theory" ? (
-                  <div className="nx-theory-inline nx-panel-section">
-                    {(() => {
-                      const screens = offlineModule(module)?.theory ?? [];
-                      const first = screens[0];
-                      const html = first ? offlineTheoryHtml(module, first.id) : null;
-                      return html ? (
-                        <>
-                          <div className="nx-theory-inline-head">
-                            <BookOpen size={14} /> <strong>{first?.title}</strong>
-                            <Link href={`/learn/${module}`} className="nx-next">Вся теория {module} <ArrowRight size={13} /></Link>
-                          </div>
-                          <div className="nx-theory-body" dangerouslySetInnerHTML={{ __html: html }} />
-                        </>
-                      ) : <p className="nx-hint-note">Теория модуля {module} недоступна.</p>;
-                    })()}
-                  </div>
+                  <TheoryTab module={module} />
                 ) : leftTab === "hints" ? (
-                  <div className="nx-hint-wrap nx-panel-section">
-                    {guest ? (
-                      <p className="nx-hint-note">Подсказки доступны после входа в аккаунт.</p>
-                    ) : (
-                      <>
-                        {hints.length === 0 ? <p className="nx-hint-note">Для этой задачи подсказок пока нет.</p> : null}
-                        {hints.map((hint) => (
-                          <div key={hint.level} className="nx-hint-item">
-                            <button className="nx-hint-trigger" type="button" onClick={() => onOpenHint(hint)} aria-expanded={hint.purchased || confirmLevel === hint.level}>
-                              <Lightbulb size={15} /> <span>Подсказка {hint.level}</span> <ChevronRight size={14} />
-                            </button>
-                            {hint.text ? <p className="nx-hint-content">{hint.text}</p> : null}
-                          </div>
-                        ))}
-                        {confirmLevel !== null ? (
-                          <div className="nx-hint-confirm" role="group" aria-label="Подтверждение списания">
-                            <span>Списать {hints.find((item) => item.level === confirmLevel)?.cost} очков?</span>
-                            <button className="nx-btn nx-btn-primary" type="button" onClick={onConfirmHint} disabled={hintBusy}>Да, показать</button>
-                            <button className="nx-btn" type="button" onClick={onCancelHint} disabled={hintBusy}>Отмена</button>
-                          </div>
-                        ) : null}
-                      </>
-                    )}
-                  </div>
+                  <HintsTab
+                    guest={guest}
+                    hints={hints}
+                    confirmLevel={confirmLevel}
+                    hintBusy={hintBusy}
+                    onOpenHint={onOpenHint}
+                    onConfirmHint={onConfirmHint}
+                    onCancelHint={onCancelHint}
+                  />
                 ) : (
-                  <div className="nx-solutions nx-panel-section">
-                    {solutions.length === 0 ? (
-                      <p className="nx-hint-note">Решения откроются после верной проверки (AC).</p>
-                    ) : solutions.map((solution) => (
-                      <article key={solution.title} className="nx-solution">
-                        <h4>{solution.title}</h4><p>{solution.note}</p><pre>{solution.code}</pre>
-                      </article>
-                    ))}
-                  </div>
+                  <SolutionsTab solutions={solutions} />
                 )}
               </div>
 
@@ -373,32 +303,7 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
                   </div>
                 )}
 
-                <div className="nx-tests-mini nx-tests-card" aria-label="Результаты тестов">
-                  <div className="nx-panel-head"><h3>Тесты</h3><span className="nx-num">{tests.length}</span></div>
-                  <div className="nx-table-scroll" role="region" aria-label="Результаты тестов" tabIndex={0}>
-                    <table className="nx-tests-table">
-                      <thead><tr><th>№</th><th>Вход</th><th>Ожидание</th><th>Получено</th><th>Статус</th><th>мс</th></tr></thead>
-                      <tbody>
-                        {tests.map((test) => {
-                          const hidden = !test.is_open;
-                          const status = test.status === "OK" ? "OK" : test.status === "FAIL" ? "FAIL" : test.status === "skipped" ? "пропущен" : test.status === "running" ? "выполняется" : "ожидает";
-                          return (
-                            <tr key={test.n} style={{ "--test-index": test.n - 1 } as React.CSSProperties}>
-                              <td className="nx-num">{test.n}</td>
-                              <td>{hidden ? "•••" : formatValue(test.input)}</td>
-                              <td>{hidden ? "•••" : formatValue(test.expected)}</td>
-                              <td>{hidden ? "•••" : formatValue(test.got)}</td>
-                              <td className={`nx-status-${test.status.toLowerCase()}`}>{status}</td>
-                              <td className="nx-num">{test.ms ?? "—"}</td>
-                            </tr>
-                          );
-                        })}
-                        {tests.length === 0 ? <tr><td colSpan={6} className="nx-empty-cell">Тесты появятся после проверки.</td></tr> : null}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
+                <TestResultsPanel tests={tests} formatValue={formatValue} />
               </div>
             </section>
           </div>

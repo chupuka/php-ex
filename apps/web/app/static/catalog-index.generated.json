@@ -903,6 +903,40 @@
       "solvedCount": 98
     }
   ],
+  "modules": [
+    {
+      "slug": "M0",
+      "title": "Первый скрипт"
+    },
+    {
+      "slug": "M1",
+      "title": "Типы и операторы"
+    },
+    {
+      "slug": "M2",
+      "title": "Условия и циклы"
+    },
+    {
+      "slug": "M3",
+      "title": "Функции и match"
+    },
+    {
+      "slug": "M4",
+      "title": "Массивы (ядро)"
+    },
+    {
+      "slug": "M5",
+      "title": "Строки и regex"
+    },
+    {
+      "slug": "M6",
+      "title": "ООП: классы, enum, hooks"
+    },
+    {
+      "slug": "M7",
+      "title": "Данные: JSON, CSV, PDO"
+    }
+  ],
   "leaders": [
     {
       "nick": "alex_dev",

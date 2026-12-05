@@ -1,21 +1,14 @@
-/* php-ex /tasks/[id] — сплит-экран на полную высоту в living-dark graphite+amber.
-   Нагружается после tui-task.css/nx.css: только переопределения, все .nx-* классы
-   и селекторы e2e сохраняются. Токены --ht-* и общие токены не переопределяются. */
-
-/* 1. Оболочка на 100dvh без скролла страницы. */
 body:has(.tui-task) {
   height: 100dvh;
   overflow: hidden;
   margin: 0;
 }
-/* #content sits below the 58px topbar: subtract it so the document never scrolls. */
 body:has(.tui-task) #content {
   height: calc(100dvh - 58px);
   overflow: hidden;
   margin: 0;
 }
 body:has(.tui-task) .nx-global-foot { display: none; }
-
 .tui-task,
 .tui-task .nx-root.nx-task,
 .tui-task .nx-workspace {
@@ -24,15 +17,11 @@ body:has(.tui-task) .nx-global-foot { display: none; }
   overflow: hidden;
 }
 .tui-task .nx-root.nx-task { overflow: hidden; }
-
-/* Рабочая область: две колонки — маршрут и урок. */
 .tui-task .nx-workspace {
   display: grid;
   grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
   gap: 0;
 }
-
-/* 5. Боковая панель маршрута. */
 .tui-task .nx-sidebar {
   grid-column: 1;
   min-height: 0;
@@ -59,7 +48,7 @@ body:has(.tui-task) .nx-global-foot { display: none; }
 .tui-task .nx-module-row { border-radius: 10px; padding: 7px 8px; }
 .tui-task .nx-module-row:hover { background: var(--surface-2); }
 .tui-task .nx-module-row.selected {
-  background: rgb(255 166 61 / .10);
+  background: rgb(62 224 255 / .10);
   border-color: var(--accent-edge);
   box-shadow: inset 2px 0 0 var(--accent);
 }
@@ -107,8 +96,6 @@ body:has(.tui-task) .nx-global-foot { display: none; }
 }
 .tui-task .nx-settings-row input[type="range"],
 .tui-task .nx-settings-row input[type="checkbox"] { accent-color: var(--accent); }
-
-/* Урок: 4 строки — крошки, сплит, нижняя полоса, результаты. */
 .tui-task .nx-lesson {
   grid-column: 2;
   display: grid;
@@ -134,8 +121,6 @@ body:has(.tui-task) .nx-global-foot { display: none; }
   background: var(--surface-2);
   color: var(--ink-2);
 }
-
-/* 1. Основной сплит: условие слева, редактор справа. */
 .tui-task .nx-lesson-grid {
   grid-row: 2;
   display: grid;
@@ -146,8 +131,6 @@ body:has(.tui-task) .nx-global-foot { display: none; }
   padding: 0 0 10px;
   align-items: stretch;
 }
-
-/* 2. Левая панель — условие задачи. */
 .tui-task .nx-lesson-card {
   min-height: 0;
   min-width: 0;
@@ -175,7 +158,7 @@ body:has(.tui-task) .nx-global-foot { display: none; }
 .tui-task .nx-lesson-tabs > a:hover { color: var(--accent-hi); }
 .tui-task .nx-lesson-tabs .active {
   color: var(--accent);
-  background: rgb(255 166 61 / .10);
+  background: rgb(62 224 255 / .10);
   border-radius: 8px 8px 0 0;
   padding: 0 8px;
 }
@@ -239,8 +222,6 @@ body:has(.tui-task) .nx-global-foot { display: none; }
   scrollbar-gutter: stable;
 }
 .tui-task .nx-markdown pre code { padding: 0; color: var(--ink-2); }
-
-/* Вердикт: тона на существующих токенах, без свечения. */
 .tui-task .nx-verdict {
   margin: 6px 16px 0;
   padding: 9px 11px;
@@ -266,7 +247,6 @@ body:has(.tui-task) .nx-global-foot { display: none; }
 .tui-task .nx-tone-runtime { border-left-color: var(--accent-lo); color: var(--accent-hi); }
 .tui-task .nx-tone-running { border-left-color: var(--accent); color: var(--accent); }
 .tui-task .nx-tone-idle { border-left-color: var(--hairline); color: var(--ink-3); }
-
 .tui-task .nx-requirements {
   margin: 12px 16px 0;
   padding: 10px 12px;
@@ -314,8 +294,6 @@ body:has(.tui-task) .nx-global-foot { display: none; }
 }
 .tui-task .nx-next { color: var(--accent); }
 .tui-task .nx-footer-dot { background: var(--ink-3); }
-
-/* Общие кнопки внутри задачи. */
 .tui-task .nx-btn,
 .tui-task .nx-icon-btn {
   min-height: 40px;
@@ -332,8 +310,6 @@ body:has(.tui-task) .nx-global-foot { display: none; }
   background: var(--accent);
   color: var(--on-accent);
 }
-
-/* 3. Правая панель — редактор. */
 .tui-task .nx-editor {
   min-height: 0;
   min-width: 0;
@@ -423,8 +399,6 @@ body:has(.tui-task) .nx-global-foot { display: none; }
   color: var(--ink);
 }
 .tui-task .nx-editor-more:hover { border-color: var(--accent-edge); color: var(--accent-hi); }
-
-/* Нижняя полоса модуля. */
 .tui-task .nx-bottom-bar {
   grid-row: 3;
   min-height: 34px;
@@ -448,8 +422,6 @@ body:has(.tui-task) .nx-global-foot { display: none; }
 .tui-task .nx-challenge-dot.locked { color: var(--ink-3); background: transparent; }
 .tui-task .nx-all-tasks { color: var(--accent); font: 400 10px/1.4 var(--mono-font); }
 .tui-task .nx-online-note { color: var(--ink-3); font: 400 10px/1.4 var(--mono-font); }
-
-/* 4. Результаты тестов — компактный нижний ящик. */
 .tui-task .nx-tests-card {
   grid-row: 4;
   max-height: 170px;
@@ -539,8 +511,6 @@ body:has(.tui-task) .nx-global-foot { display: none; }
   font: 400 11px/1.6 var(--mono-font);
 }
 .tui-task .nx-tests-card:has(.nx-solution) { max-height: 210px; }
-
-/* 6. Шапка: parity с home-tui.css (строки 49–76). */
 body:has(.tui-task) .nx-topbar {
   background: rgb(23 23 26 / .96);
   border-bottom-color: var(--hairline);
@@ -569,8 +539,6 @@ body:has(.tui-task) .nx-menu-btn { color: var(--ink); }
 body:has(.tui-task) .nx-mobile-nav { background: var(--surface-1); border-bottom-color: var(--hairline); }
 body:has(.tui-task) .nx-mobile-nav a { color: var(--ink-2); transition: color .15s ease; }
 body:has(.tui-task) .nx-mobile-nav a[aria-current="page"] { background: var(--surface-3); color: var(--ink); }
-
-/* Фокус: серый акцент вместо циана из tui-task.css. */
 .tui-task :focus-visible,
 .tui-task .nx-root :focus-visible,
 .tui-task input:focus-visible,
@@ -583,14 +551,11 @@ body:has(.tui-task) .nx-mobile-nav a[aria-current="page"] { background: var(--su
 .tui-task ::selection,
 .tui-task .nx-root ::selection { background: var(--accent-glow); color: var(--ink); }
 .tui-task a:hover { color: var(--accent-hi); }
-
-/* 7. Адаптив. */
 @media (max-width: 900px) {
   .tui-task .nx-lesson-grid { grid-template-columns: minmax(0, 1fr); }
   .tui-task .nx-lesson-card { max-height: 46%; }
   .tui-task .nx-editor { min-height: 240px; }
 }
-
 @media (max-width: 800px) {
   .tui-task .nx-workspace { grid-template-columns: minmax(0, 1fr); }
   .tui-task .nx-sidebar {
@@ -622,7 +587,6 @@ body:has(.tui-task) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   }
   .tui-task .nx-lesson { grid-column: 1; padding: 12px; }
 }
-
 @media (max-width: 620px) {
   body:has(.tui-task) .nx-topbar { height: 54px; padding: 0 14px; gap: 10px; }
   body:has(.tui-task) #content { height: calc(100dvh - 54px); }
@@ -645,7 +609,6 @@ body:has(.tui-task) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   .tui-task .nx-verdict,
   .tui-task .nx-requirements,
   .tui-task .nx-hint-wrap { margin-left: 12px; margin-right: 12px; }
-  /* На узком экране полоса модулей скрыта; результаты — компактный ящик снизу. */
   .tui-task .nx-bottom-bar { display: none; }
   .tui-task .nx-tests-card {
     grid-row: 3;
@@ -669,7 +632,6 @@ body:has(.tui-task) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   .tui-task .nx-editor-more { width: 44px; min-height: 44px; }
   .tui-task .nx-editor-body { padding-bottom: 68px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .tui-task .nx-sidebar { transition: none; }
   .tui-task .nx-run-button { transition: none; }

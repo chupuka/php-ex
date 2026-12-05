@@ -1,13 +1,14 @@
 import { prisma } from "@php-ex/db";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { withDbDeadline } from "@/lib/db-guard";
 import { serializeTestsForClient } from "@/lib/serialize-task";
 
 export const dynamic = "force-dynamic";
 
 /**
  * GET /api/tasks/:id — задача без скрытых тестов (только open + `n`/`is_open` у скрытых), черновик, купленные подсказки.
- * Доступна аутентифицированным/гостей — полный REST-маршрут (PRD §9).
+ * Доступна аутентифицированным/гостям — полный REST-маршрут (PRD §9).
  */
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const taskId = Number((await params).id);
@@ -15,23 +16,37 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: { code: "BAD_REQUEST", message: "Некорректный ID" } }, { status: 400 });
   }
 
-  const task = await prisma.task.findUnique({
-    where: { id: taskId },
-    include: { module: true, tests: { orderBy: { n: "asc" } }, hints: { orderBy: { level: "asc" } } },
-  });
+  const task = await withDbDeadline(
+    () => prisma.task.findUnique({
+      where: { id: taskId },
+      include: { module: true, tests: { orderBy: { n: "asc" } }, hints: { orderBy: { level: "asc" } } },
+    }),
+    () => null,
+  );
   if (!task) {
     return NextResponse.json({ error: { code: "NOT_FOUND", message: "Задача не найдена" } }, { status: 404 });
   }
 
   const user = await getCurrentUser();
   const draft = user
-    ? await prisma.draft.findUnique({ where: { userId_taskId: { userId: user.id, taskId } }, select: { code: true } })
+    ? await withDbDeadline(
+        () => prisma.draft.findUnique({ where: { userId_taskId: { userId: user.id, taskId } }, select: { code: true } }),
+        () => null,
+      )
     : null;
   const purchasedHints = user
-    ? new Set((await prisma.hintPurchase.findMany({ where: { userId: user.id, hintId: { in: task.hints.map((h) => h.id) } } })).map((p) => p.hintId))
+    ? new Set(
+        (await withDbDeadline(
+          () => prisma.hintPurchase.findMany({ where: { userId: user.id, hintId: { in: task.hints.map((h) => h.id) } } }),
+          () => [] as { hintId: number }[],
+        )).map((p) => p.hintId),
+      )
     : new Set<number>();
   const progress = user
-    ? await prisma.taskProgress.findUnique({ where: { userId_taskId: { userId: user.id, taskId } } })
+    ? await withDbDeadline(
+        () => prisma.taskProgress.findUnique({ where: { userId_taskId: { userId: user.id, taskId } } }),
+        () => null,
+      )
     : null;
 
   return NextResponse.json({

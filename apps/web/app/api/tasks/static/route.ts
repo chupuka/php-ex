@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { STATIC_TASKS, STATIC_MODULES } from "@/lib/static-catalog";
+import { STATIC_TASKS, STATIC_MODULES } from "@/lib/static-store";
 
 /**
  * Статический список задач для личного прогресса: клиент берёт структуру

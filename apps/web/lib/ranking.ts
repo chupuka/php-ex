@@ -1,6 +1,6 @@
 import { prisma } from "@php-ex/db";
 import { getCurrentUser } from "./auth";
-import { OFFLINE_LEADERS, OFFLINE_TASKS } from "./offline";
+import { OFFLINE_LEADERS, OFFLINE_TASKS } from "./static-store";
 import { withDbDeadline } from "./db-guard";
 
 export const RATING_PERIODS = ["all", "week"] as const;

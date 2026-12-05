@@ -8,6 +8,7 @@ import { registerSchema, toPublicUser } from "@/lib/auth-validation";
 import { forbidden, originAllowed } from "@/lib/csrf";
 import { allow } from "@/lib/rate-limit";
 import { migrateGuest } from "@/lib/guest-migration";
+import { withDbDeadline } from "@/lib/db-guard";
 
 function clientIpHash(request: Request): string {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
@@ -31,7 +32,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: { code: "RATE_LIMIT", message: "Слишком много регистраций" } }, { status: 429 });
   }
 
-  const exists = await prisma.user.findFirst({ where: { OR: [{ email }, { nick }] }, select: { id: true } });
+  const exists = await withDbDeadline(
+    () => prisma.user.findFirst({ where: { OR: [{ email }, { nick }] }, select: { id: true } }),
+    () => null,
+  );
   if (exists) {
     return NextResponse.json(
       { error: { code: "CONFLICT", message: "Email или ник уже заняты" } },
@@ -40,16 +44,21 @@ export async function POST(request: Request) {
   }
 
   const passwordHash = await hashPassword(password);
-  const user = await prisma.user.create({
-    data: { nick, email, passwordHash, isGuest: false },
-  });
+  const user = await withDbDeadline(
+    () => prisma.user.create({ data: { nick, email, passwordHash, isGuest: false } }),
+    () => null,
+  );
+  if (!user) return NextResponse.json({ error: { code: "SERVICE_UNAVAILABLE", message: "База данных недоступна" } }, { status: 503 });
 
   // Переносим гостевые решения, если гость решал задачи до регистрации.
   let migration = { migrated: false, credited: 0, tasks: 0 };
   const guestToken = (await cookies()).get(GUEST_COOKIE)?.value;
   if (guestToken) {
-    const guestUser = await prisma.user.findUnique({ where: { guestToken }, select: { id: true, isGuest: true } });
-    if (guestUser?.isGuest) migration = await migrateGuest(guestUser.id, user.id);
+    const guestUser = await withDbDeadline(
+      () => prisma.user.findUnique({ where: { guestToken }, select: { id: true, isGuest: true } }),
+      () => null,
+    );
+    if (guestUser?.isGuest) migration = await withDbDeadline(() => migrateGuest(guestUser.id, user.id), () => ({ migrated: false, credited: 0, tasks: 0 }));
   }
 
   const token = await createSession(user.id);

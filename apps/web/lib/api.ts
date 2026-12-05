@@ -3,6 +3,8 @@
  * сетевых вызовов: сразу возвращает локальные данные. Иначе — безопасный JSON:
  * проверяем res.ok и content-type, пустой/битый ответ даёт fallback, а не
  * `SyntaxError: Unexpected end of JSON input`.
+ *
+ * Сюда же влит lib/catalog-client.ts: getCatalog / getMyProgress / invalidateProgress.
  */
 import { INDEX_LEADERS, INDEX_TASKS, INDEX_TASK_COUNT } from "@/lib/catalog-index";
 import { offlineProgress } from "@/lib/local-progress";
@@ -67,4 +69,50 @@ export async function safeResponse<T>(url: string, fallback: T, init?: Init): Pr
 
 function resolve<T>(value: T | (() => T | Promise<T>)): T | Promise<T> {
   return typeof value === "function" ? (value as () => T | Promise<T>)() : value;
+}
+
+/* =====================================================================
+ * Каталог + прогресс (бывший lib/catalog-client.ts)
+ * Источник справочника — лёгкий lib/catalog-index, НЕ полный снимок.
+ * ===================================================================*/
+
+export interface CatalogTask {
+  id: number;
+  title: string;
+  module: string;
+  difficulty: number;
+  description: string;
+  startedCount?: number;
+  solvedCount?: number;
+  solved_percent?: number;
+  status?: "new" | "in_progress" | "solved";
+}
+
+export interface CatalogPayload {
+  tasks: CatalogTask[];
+  modules: Array<{ slug: string; title: string; theory: Array<{ id: number; idx: number; title: string; bodyMd: string; exampleCode: string }> }>;
+  total: number;
+}
+
+export interface ProgressPayload {
+  tasks: Record<number, string>;
+  theory: Record<number, string>;
+}
+
+/** Статический справочник: API → лёгкий индекс на GitHub Pages. */
+export function getCatalog(): Promise<CatalogPayload> {
+  return safeFetch<CatalogPayload>("/api/tasks/static", {
+    tasks: INDEX_TASKS as CatalogTask[],
+    modules: [],
+    total: INDEX_TASK_COUNT,
+  });
+}
+
+/** Прогресс: API → localStorage в статической версии. */
+export function getMyProgress(): Promise<ProgressPayload> {
+  return safeFetch<ProgressPayload>("/api/me/progress", () => offlineProgress());
+}
+
+export function invalidateProgress(): void {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("php-ex:auth-changed"));
 }

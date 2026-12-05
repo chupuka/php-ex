@@ -2,7 +2,7 @@ import { prisma } from "@php-ex/db";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { withDbDeadline } from "@/lib/db-guard";
-import { STATIC_TASKS } from "@/lib/static-catalog";
+import { STATIC_TASKS } from "@/lib/static-store";
 
 export const dynamic = "force-dynamic";
 

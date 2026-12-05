@@ -1,17 +1,11 @@
-/* ============================================================
-   app-unified.css — единая дизайн-система поверх всех разделов.
-   Подключается ПОСЛЕДНИМ. Стиль: тёмный графит + янтарь + мягкий
-   mesh-фон (body::before из mesh-glass.css) и тонкие слои.
-   ============================================================ */
-
 :root {
-  /* Слои: тонкая разница в прозрачности + волосяная граница. */
+  
   --layer-container: rgba(255, 255, 255, 0.03);
   --layer-card-hover: rgba(255, 255, 255, 0.06);
   --border-subtle: rgba(255, 255, 255, 0.08);
 }
 
-/* NxShell: корневой слой прозрачный, mesh-фон body просвечивает. */
+
 body:has(.nx-root.nx-mesh-shell) .nx-root.nx-mesh-shell,
 .nx-root.nx-mesh-shell {
   position: relative;
@@ -25,14 +19,14 @@ body:has(.nx-root.nx-mesh-shell) .nx-root.nx-mesh-shell,
   background: transparent;
 }
 
-/* Контейнеры: 0.03; карточки при наведении: 0.06; граница: 1px solid rgba(255,255,255,.08). */
+
 body:has(.nx-root) .nx-paper,
 body:has(.nx-root) .nx-card,
 body:has(.nx-root) .nx-aside-card,
 body:has(.nx-root) .nx-lesson-card,
 body:has(.nx-root) .nx-tests-card,
 body:has(.nx-root) .nx-editor,
-body:has(.nx-root) .nx-lesson-paper,
+
 body:has(.nx-root) .nx-progress-card,
 body:has(.nx-page) .nx-paper,
 body:has(.nx-page) .nx-card,
@@ -60,7 +54,7 @@ body:has(.nx-page) .nx-aside-card:hover {
   border-color: rgba(255, 255, 255, 0.12);
 }
 
-/* Убираем циановые рамки в обычных состояниях — циан только :focus-visible. */
+
 body:has(.nx-root) .btn-outline:hover,
 body:has(.nx-root) .editor-shell:focus-within,
 body:has(.nx-root) .tab.active,
@@ -73,9 +67,9 @@ body:has(.nx-root) .icon-btn:hover {
 }
 body:has(.nx-root) .track-current .track-link { box-shadow: none; }
 
-/* Циан — строго для :focus-visible (правило в tokens.css), не в обычных состояниях. */
 
-/* Мягкие скроллбары внутри слоёв. */
+
+
 .nx-root.nx-mesh-shell * {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
@@ -86,7 +80,7 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
   body:has(.nx-root) .nx-aside-card { transition: none; }
 }
 
-/* ── Главная: упрощённая мета-строка, фильтры, точки сложности ── */
+
 .home-tui__meta {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   margin: 0 0 14px; padding: 8px 12px;
@@ -110,9 +104,9 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
   font: 500 12px/1 var(--body-font, system-ui);
   cursor: pointer; transition: color .15s ease, border-color .15s ease, background-color .15s ease;
 }
-.home-tui__filter:hover { color: var(--accent-hi, #FFC56B); border-color: var(--accent-edge, rgba(255,166,61,.35)); }
+.home-tui__filter:hover { color: var(--accent-hi, #3EE0FF); border-color: var(--accent-edge, rgba(62,224,255,.35)); }
 .home-tui__filter.is-active {
-  color: var(--on-accent, #1C1204); background: var(--accent, #FFA63D); border-color: var(--accent, #FFA63D);
+  color: var(--on-accent, #1C1204); background: var(--accent, #3EE0FF); border-color: var(--accent, #3EE0FF);
 }
 .home-tui__filter:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .home-tui__dots { display: inline-flex; align-items: center; gap: 3px; }
@@ -120,7 +114,7 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
   width: 7px; height: 7px; border-radius: 50%;
   background: rgba(255,255,255,.18); border: 0;
 }
-.home-tui__dots .home-tui__pip.is-on { background: var(--accent, #FFA63D); }
+.home-tui__dots .home-tui__pip.is-on { background: var(--accent, #3EE0FF); }
 .home-tui__empty { color: var(--ink-3, #6E6E77); text-align: center; padding: 18px 12px; font: 400 12px var(--body-font, system-ui); }
 .home-tui__local-badge {
   display: inline-flex; align-items: center; gap: 8px; justify-content: center;
@@ -131,10 +125,10 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
   text-decoration: none; letter-spacing: .02em;
 }
 .home-tui__local-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--success, #56D9A3); }
-.home-tui__local-badge:hover { border-color: var(--accent-edge, rgba(255,166,61,.35)); color: var(--accent-hi, #FFC56B); }
+.home-tui__local-badge:hover { border-color: var(--accent-edge, rgba(62,224,255,.35)); color: var(--accent-hi, #3EE0FF); }
 .home-tui__local-badge:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
-/* ── Hero preview: компактные вкладки-переключатели ── */
+
 .hero-preview__head { gap: 8px; flex-wrap: wrap; }
 .hero-preview__tabs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 .hero-preview__tab {
@@ -144,38 +138,21 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
   font: 500 11px/1 var(--mono-font, ui-monospace, monospace);
   cursor: pointer; transition: color .15s ease, border-color .15s ease, background-color .15s ease;
 }
-.hero-preview__tab:hover { color: var(--accent-hi, #FFC56B); }
+.hero-preview__tab:hover { color: var(--accent-hi, #3EE0FF); }
 .hero-preview__tab.is-active {
-  color: var(--accent-hi, #FFC56B); border-color: var(--accent-edge, rgba(255,166,61,.35));
-  background: rgba(255,166,61,.10);
-  border-block-end: 2px solid var(--accent, #FFA63D);
+  color: var(--accent-hi, #3EE0FF); border-color: var(--accent-edge, rgba(62,224,255,.35));
+  background: rgba(62,224,255,.10);
+  border-block-end: 2px solid var(--accent, #3EE0FF);
 }
-.hero-preview__tab[aria-selected="true"] { color: var(--accent, #FFA63D); }
+.hero-preview__tab[aria-selected="true"] { color: var(--accent, #3EE0FF); }
 .hero-preview__tab:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 .hero-preview__lang { color: var(--ink-3, #6E6E77); font: 500 10px/1 var(--mono-font, ui-monospace, monospace); }
 .hero-preview pre { margin: 0; overflow: auto; }
 
-/* ── Левый сайдбар: бейдж локального режима ── */
-.magic-sidebar__local-badge {
-  display: flex; align-items: flex-start; gap: 10px; width: 100%;
-  margin-top: 6px; padding: 10px 12px; border: 1px solid var(--border-subtle, rgba(255,255,255,.08));
-  border-radius: 10px; background: var(--layer-container, rgba(255,255,255,.03));
-  color: inherit; text-decoration: none;
-}
-.magic-sidebar__local-badge:hover { background: var(--layer-card-hover, rgba(255,255,255,.06)); }
-.magic-sidebar__local-badge:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
-.magic-sidebar__local-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success, #56D9A3); flex: 0 0 auto; }
-.magic-sidebar__local-badge .magic-sidebar__user-meta { display: grid; gap: 3px; min-width: 0; flex: 1 1 auto; padding-top: 1px; }
-.magic-sidebar__local-badge strong { font-size: 12px; white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; }
-.magic-sidebar__local-badge small { color: var(--ink-3, #6E6E77); font-size: 10px; }
 
-/* ============================================================
-   Страница задачи /tasks/[id]: 100vh без скролла (desktop ≥1080px).
-   Левая панель — независимый скролл + табы; правая — редактор 70% + панель 30%.
-   ============================================================ */
 .tui-task .nx-lesson-grid { gap: 14px; }
 
-/* Левая панель */
+
 .tui-task .nx-lesson-card {
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   min-height: 0; overflow: hidden;
@@ -195,10 +172,10 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
   cursor: pointer; white-space: nowrap;
   border-block-end: 2px solid transparent;
 }
-.tui-task .nx-panel-tab:hover { color: var(--accent-hi, #FFC56B); }
+.tui-task .nx-panel-tab:hover { color: var(--accent-hi, #3EE0FF); }
 .tui-task .nx-panel-tab.active {
-  color: var(--accent, #FFA63D); border-block-end-color: var(--accent, #FFA63D);
-  background: rgba(255,166,61,.08);
+  color: var(--accent, #3EE0FF); border-block-end-color: var(--accent, #3EE0FF);
+  background: rgba(62,224,255,.08);
 }
 .tui-task .nx-panel-tab:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
 .tui-task .nx-tab-count {
@@ -220,7 +197,7 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
 }
 .tui-task .nx-hint-item { margin: 0 0 8px; }
 
-/* Чёткие блоки Вход / Выход (моноширинные) */
+
 .tui-task .nx-io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 16px 0; }
 .tui-task .nx-io-block { min-width: 0; }
 .tui-task .nx-io-label {
@@ -236,10 +213,10 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
 }
 .tui-task .nx-difficulty { display: inline-flex; gap: 3px; align-items: center; }
 .tui-task .nx-difficulty i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.18); }
-.tui-task .nx-difficulty i.on { background: var(--accent, #FFA63D); }
+.tui-task .nx-difficulty i.on { background: var(--accent, #3EE0FF); }
 .tui-task .nx-task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-/* Правая панель: редактор 70% + панель вердикта/тестов 30% */
+
 .tui-task .nx-editor { display: flex; flex-direction: column; min-height: 0; }
 .tui-task .nx-editor-pane {
   flex: 0 0 70%; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
@@ -263,7 +240,7 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
 .tui-task .nx-tests-mini .nx-table-scroll { flex: 1 1 auto; min-height: 0; max-height: none; }
 .tui-task .nx-empty-cell { color: var(--ink-3, #6E6E77); text-align: center; padding: 10px; }
 
-/* Кнопки: Проверить (Ctrl+Enter) + Сброс */
+
 .tui-task .nx-editor-actions { display: flex; gap: 8px; padding: 0; border: 0; background: transparent; }
 .tui-task .nx-editor-actions .nx-run-button { flex: 1 1 auto; min-height: 38px; }
 .tui-task .nx-editor-actions .nx-run-button span { opacity: .75; }
@@ -274,10 +251,10 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
   background: var(--surface-3, #26262B); color: var(--ink, #F2F2F5);
   font: 600 11px/1 var(--body-font, system-ui); cursor: pointer;
 }
-.tui-task .nx-reset-button:hover { border-color: var(--accent-edge, rgba(255,166,61,.35)); color: var(--accent-hi, #FFC56B); }
+.tui-task .nx-reset-button:hover { border-color: var(--accent-edge, rgba(62,224,255,.35)); color: var(--accent-hi, #3EE0FF); }
 .tui-task .nx-reset-button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
 
-/* Desktop ≥1080px: высота 100vh без прокрутки всей страницы. */
+
 @media (min-width: 1080px) {
   body:has(.tui-task) { height: 100vh; overflow: hidden; margin: 0; }
   body:has(.tui-task) #content { height: calc(100vh - 58px); overflow: hidden; margin: 0; }
@@ -286,26 +263,16 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
   .tui-task .nx-lesson { height: 100%; min-height: 0; overflow: hidden; }
 }
 
-/* ── Теория: левая навигация 01..NN + короткие заголовки (оглавление урока) ── */
+
 .nx-learn-page .nx-screen-dot { align-items: flex-start; }
 .nx-learn-page .nx-screen-label {
   white-space: normal; overflow: visible; text-overflow: clip;
   line-height: 1.3; min-width: 0;
 }
-
-/* Контраст сайдбара (WCAG AA) */
-.magic-sidebar__section { color: var(--ink-2, #A1A1AA); }
-.magic-sidebar__module-count { color: var(--ink-2, #A1A1AA); }
 .hero-preview__file { color: var(--ink, #F2F2F5); font: 600 11px/1 var(--mono-font, ui-monospace, monospace); flex: 0 0 auto; }
 .hero-preview__foot { color: var(--ink-2, #A1A1AA); font: 400 11px/1.4 var(--mono-font, ui-monospace, monospace); }
 
-/* v2.0: главная — убираем левый сайдбар-список модулей M0–M7 (остаётся в /tasks Курс) */
-body:has(.home-tui) .magic-sidebar__modules,
-body:has(.home-tui) .magic-sidebar__section { display: none; }
 
-/* ============================================================
-   v2.0 glassmorphism + <AmbientBackground />
-   ============================================================ */
 :root { --bg-canvas: #08090D; }
 body { --bg-canvas: #08090D; }
 body:has(.nx-root.nx-mesh-shell) { --bg-canvas: #08090D; background: #08090D; }
@@ -328,7 +295,7 @@ body:has(.nx-root.nx-mesh-shell) { --bg-canvas: #08090D; background: #08090D; }
 }
 @media (prefers-reduced-motion: reduce) { .ambient-background__blob { animation: none; } }
 
-/* glassmorphism карточки */
+
 body:has(.nx-root.nx-mesh-shell) .nx-paper,
 body:has(.nx-root.nx-mesh-shell) .nx-card,
 body:has(.nx-root.nx-mesh-shell) .nx-aside-card,
@@ -343,10 +310,10 @@ body:has(.nx-page) .nx-aside-card {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
-/* keep readable overlay under content */
+
 body:has(.nx-root.nx-mesh-shell) .nx-paper { background: linear-gradient(rgba(255,255,255,.03), rgba(255,255,255,.03)), rgba(23,23,26,.55); }
 
-/* SpotlightCard */
+
 .nx-spotlight-card { position: relative; }
 .nx-spotlight-card::before, .nx-spotlight-card::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .2s ease;
@@ -362,18 +329,18 @@ body:has(.nx-root.nx-mesh-shell) .nx-paper { background: linear-gradient(rgba(25
 .nx-spotlight-card:hover::before, .nx-spotlight-card:hover::after, .nx-spotlight-card.is-spotlit::before, .nx-spotlight-card.is-spotlit::after { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .nx-spotlight-card::before, .nx-spotlight-card::after { transition: none; } }
 
-/* тактильный отклик кнопок */
+
 .tui-task .nx-run-button, .nx-btn-primary, .home-tui__btn--primary { transition: transform .12s ease, box-shadow .2s ease, background-color .15s ease; }
 .tui-task .nx-run-button:active, .nx-btn-primary:active, .home-tui__btn--primary:active { transform: scale(0.98); }
-.tui-task .nx-run-button:hover { box-shadow: 0 0 0 1px rgba(255,166,61,.35), 0 8px 24px -12px rgba(255,166,61,.5); }
+.tui-task .nx-run-button:hover { box-shadow: 0 0 0 1px rgba(62,224,255,.35), 0 8px 24px -12px rgba(62,224,255,.5); }
 @media (prefers-reduced-motion: reduce) { .tui-task .nx-run-button:active, .nx-btn-primary:active { transform: none; } }
 
-/* cascade test reveal */
+
 @keyframes nx-test-reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 .tui-task .nx-tests-table tbody tr { animation: nx-test-reveal .26s ease-out both; }
 @media (prefers-reduced-motion: reduce) { .tui-task .nx-tests-table tbody tr { animation: none; } }
 
-/* view toggle */
+
 .nx-view-toggle { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 20px; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; background: rgba(255,255,255,.04); }
 .nx-view-tab { min-height: 32px; padding: 6px 14px; border: 0; border-radius: 7px; background: transparent; color: #A1A1AA; font: 500 12px/1 "Manrope", var(--body-font, system-ui); cursor: pointer; }
 .nx-view-tab.active, .nx-view-tab[aria-selected="true"] { color: #F4F4F6; background: rgba(255,255,255,.1); }
@@ -383,12 +350,8 @@ body:has(.nx-root.nx-mesh-shell) .nx-paper { background: linear-gradient(rgba(25
 .hero-preview__output.is-shown { opacity:1; }
 .hero-preview__output.is-running { animation:nx-test-reveal .3s ease-out both; }
 .hero-preview__output-label { color:var(--ink-3,#6E6E77); }
-
-/* v2.0 (4): route-группа (auth) — центрированная glass-карточка, без сайдбара/шапки */
-body:has(.auth-route-group) .magic-sidebar, body:has(.nx-auth-page) .magic-sidebar { display: none; }
 body:has(.auth-route-group) .nx-statusbar, body:has(.nx-auth-page) .nx-statusbar { display: none; }
 body:has(.auth-route-group) .nx-global-foot, body:has(.nx-auth-page) .nx-global-foot { display: none; }
-body:has(.auth-route-group) .magic-cmd-dock, body:has(.nx-auth-page) .magic-cmd-dock { display: none; }
 body:has(.auth-route-group) #content, body:has(.nx-auth-page) #content, .app-main--auth {
   display: flex; align-items: center; justify-content: center;
   min-height: 100vh; margin: 0; padding: 24px;
@@ -397,7 +360,7 @@ body:has(.auth-route-group) #content, body:has(.nx-auth-page) #content, .app-mai
 .auth-route-group .nx-auth-page { width: 100%; margin: 0; padding: 0; }
 .auth-route-group .nx-page-head { text-align: center; }
 
-/* v2.0 (5): профиль — 3 секции, tooltip, двухколоночный блок; убран дубль «Продолжить путь» */
+
 .nx-profile-page { display: grid; gap: 16px; }
 .nx-profile-section { padding: 18px 20px; }
 .nx-profile-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
@@ -414,46 +377,16 @@ body:has(.auth-route-group) #content, body:has(.nx-auth-page) #content, .app-mai
 .nx-profile-bottom .nx-profile-heat, .nx-profile-bottom .nx-profile-feed { min-width: 0; }
 .nx-profile-feed .nx-profile-recent { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.08); }
 @media (max-width: 860px) { .nx-profile-bottom { grid-template-columns: 1fr; } }
-
-/* v2.0 (6): connected-карточки модулей <SpotlightCard>, линия прогресса, бейдж сложности */
-.nx-track-embedded { display: grid; gap: 16px; }
-.nx-track-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
-@media (max-width: 860px) { .nx-track-grid { grid-template-columns: 1fr; } }
-.nx-track-card { position: relative; padding: 16px; border: 1px solid rgba(255,255,255,.08); border-radius: 14px; background: rgba(255,255,255,.03); }
-.nx-track-card + .nx-track-card::before { content: ""; }
-.nx-track-rail { position: absolute; inset-inline-start: 0; top: 18px; bottom: 18px; width: 2px; }
-.nx-track-dotmark { position: absolute; inset-inline-start: -3px; top: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3, #6E6E77); }
-.nx-track-dotmark.solved { background: var(--success, #56D9A3); }
-.nx-track-dotmark.current { background: var(--accent, #FFA63D); box-shadow: 0 0 0 3px rgba(255,166,61,.2); }
-.nx-track-connector { display: block; width: 2px; height: 100%; background: rgba(255,255,255,.08); margin-inline-start: 3px; }
-.nx-track-card-body { padding-inline-start: 10px; }
-.nx-track-card-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.nx-track-code { font: 700 11px/1 var(--mono-font, ui-monospace, monospace); color: var(--accent, #FFA63D); }
-.nx-difficulty-badge { margin-inline-start: auto; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); font: 600 10px/1.4 var(--mono-font, ui-monospace, monospace); color: var(--ink-2, #A1A1AA); }
-.nx-difficulty-badge.basic { color: var(--success, #56D9A3); }
-.nx-difficulty-badge.medium { color: var(--accent, #FFA63D); }
-.nx-difficulty-badge.hard { color: var(--danger, #FA586A); }
-.nx-track-card .nx-track-meter { height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin: 8px 0 6px; }
-.nx-track-card .nx-track-meter i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent, #FFA63D), var(--accent-hi, #FFC56B)); border-radius: inherit; }
-.nx-track-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.nx-track-quick { flex: 1 1 auto; text-align: center; min-height: 32px; padding: 6px 10px; border-radius: 9px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.03); color: var(--ink-2, #A1A1AA); font: 600 11px/1.3 var(--body-font, system-ui); text-decoration: none; }
-.nx-track-quick:hover { color: var(--accent-hi, #FFC56B); border-color: rgba(255,166,61,.35); }
-.nx-track-quick--primary { color: var(--on-accent, #1C1204); background: var(--accent, #FFA63D); border-color: var(--accent, #FFA63D); }
-.nx-track-quick--primary:hover { background: var(--accent-hi, #FFC56B); }
+@media (max-width: 860px) { }
 .nx-profile-page { overflow-x: clip; } .nx-map-tip { max-width: 140px; white-space: normal; overflow-wrap: anywhere; } .nx-profile-map-paper { overflow-x: clip; }
-
-/* /tasks: no sidebar, wide centered content */
-/* only the LEFT sidebar is hidden — the top statusbar/navCtrl+K stays visible */
-body:has(.nx-shell-wide) .magic-sidebar { display: none; }
 body:has(.nx-shell-wide) #content,
 body:has(.nx-shell-wide) .nx-global-foot { margin-left: 0; }
 body:has(.nx-shell-wide) .nx-topbar { margin-left: 0; width: 100%; position: sticky; top: 0; z-index: 60; }
-body:has(.nx-shell-wide) .magic-cmd-dock { margin-left: 0; }
 .nx-shell-wide .nx-page { max-width: 1240px; margin: 0 auto; padding: 36px 24px 56px; }
 @media (max-width: 640px) { .nx-shell-wide .nx-page { padding: 24px 14px 40px; } }
 
-/* /tasks: Linear/Vercel/Raycast module cards */
-/* Force high contrast on /tasks after paper-theme .nx-root h1/h2/h3 overrides */
+
+
 body:has(.nx-course-page) .nx-root .nx-page-title,
 body:has(.nx-track-page) .nx-root .nx-page-title {
   font-family: "Manrope", var(--body-font, system-ui);
@@ -461,7 +394,7 @@ body:has(.nx-track-page) .nx-root .nx-page-title {
 }
 body:has(.nx-course-page) .nx-root .nx-page-lede,
 body:has(.nx-track-page) .nx-root .nx-page-lede { color: #9CA3AF; font-size: 13px; line-height: 1.5; }
-/* Strict symmetric 4x2 grid on desktop, 2 on tablet, 1 on mobile */
+
 .nx-module-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
 @media (min-width: 640px) and (max-width: 1023px) { .nx-module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .nx-module-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -493,8 +426,8 @@ body:has(.nx-track-page) .nx-root .nx-page-lede { color: #9CA3AF; font-size: 13p
   border-bottom: none; text-decoration: none;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-/* beat the paper-theme rule .nx-root h3 { color:#2b3a37 } (0,1,1) */
-body:has(.nx-course-page) .nx-root h3.nx-module-card__title { color: #F4F4F6 !important; }
+
+body:has(.nx-course-page) .nx-root h3.nx-module-card__title { color: #F4F4F6; }
 .nx-module-card__desc {
   margin: 0; color: #8E95A5; font-size: 13px; line-height: 1.4;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -516,9 +449,7 @@ body:has(.nx-course-page) .nx-root h3.nx-module-card__title { color: #F4F4F6 !im
 @media (prefers-reduced-motion: reduce) { .nx-module-card { transition: none; } }
 
 
-/* ============================================================
-   /tasks/[id] (body:has(.tui-task)) — clean focused IDE, no orange.
-   ============================================================ */
+
 body:has(.tui-task) {
   --accent: var(--cyan, #3EE0FF);
   --accent-hi: #7CE8FF;
@@ -527,9 +458,6 @@ body:has(.tui-task) {
   --accent-glow: rgba(62,224,255,.22);
   --on-accent: #05080D;
 }
-
-/* 1. hide AppSidebar + inner route sidebar; full-width 2-col workspace */
-body:has(.tui-task) .magic-sidebar { display: none; }
 body:has(.tui-task) #content { margin-left: 0; }
 body:has(.tui-task) .nx-topbar { margin-left: 0; width: 100%; }
 body:has(.tui-task) .nx-sidebar { display: none; }
@@ -541,7 +469,7 @@ body:has(.tui-task) .nx-lesson-grid {
   padding: 16px;
 }
 
-/* 2. palette: cyan/monochrome, no orange, readable tabs, inline code */
+
 body:has(.tui-task) .nx-panel-tab { color: #9CA3AF; }
 body:has(.tui-task) .nx-panel-tab:hover { color: #F4F4F6; }
 body:has(.tui-task) .nx-panel-tab.active {
@@ -565,7 +493,7 @@ body:has(.tui-task) .nx-theory-body code {
   padding: 1px 5px;
 }
 
-/* 3. strictly monospace inside editor + keys + signature; no paper serif */
+
 body:has(.tui-task) .nx-editor-pane,
 body:has(.tui-task) .nx-editor-pane .nx-editor-body *,
 body:has(.tui-task) .monaco-editor,
@@ -582,13 +510,13 @@ body:has(.tui-task) .nx-num {
 }
 body:has(.tui-task) .nx-panel-head h3 { font-family: "Manrope", var(--f-body, system-ui); color: #F4F4F6; font-weight: 600; }
 
-/* signature syntax highlighting */
+
 .nx-signature .t-keyword { color: var(--magenta, #e86bff); }
 .nx-signature .t-type { color: #7CE8FF; }
 .nx-signature .t-var { color: var(--cyan, #3ee0ff); }
 .nx-signature .t-punct { color: #9CA3AF; }
 
-/* 4. bottom editor toolbar: height 52px, status left, 2 balanced buttons right */
+
 body:has(.tui-task) .nx-editor-toolbar {
   height: 52px;
   flex: 0 0 52px;
@@ -625,7 +553,7 @@ body:has(.tui-task) .nx-editor-actions .nx-run-button .nx-kbd {
   font-weight: 500;
   opacity: .85;
 }
-/* compact contrast primary */
+
 body:has(.tui-task) .nx-editor-actions .nx-run-button {
   background: #F4F4F6;
   color: #08090D;
@@ -639,7 +567,7 @@ body:has(.tui-task) .nx-editor-actions .nx-run-button:hover:not(:disabled) {
   color: #05080D;
   box-shadow: none;
 }
-/* ghost reset */
+
 body:has(.tui-task) .nx-editor-actions .nx-reset-button {
   border: 1px solid rgba(255,255,255,.12);
   color: #9CA3AF;
@@ -651,32 +579,32 @@ body:has(.tui-task) .nx-editor-actions .nx-reset-button:hover {
   border-color: rgba(62,224,255,.4);
   color: #F4F4F6;
 }
-/* old orange hover shadows off on task page */
+
 body:has(.tui-task) .nx-run-button:hover { box-shadow: none; }
 body:has(.tui-task) .nx-reset-button:hover { border-color: rgba(62,224,255,.4); color: #F4F4F6; }
 
-/* 5. bottom module task nav: clear numbers, solved + current accents */
+
 body:has(.tui-task) .nx-challenge-dot { color: #9CA3AF; border-color: rgba(255,255,255,.14); }
 body:has(.tui-task) .nx-challenge-dot.locked { color: #9CA3AF; }
 body:has(.tui-task) .nx-challenge-dot.done { color: var(--success, #56D9A3); border-color: var(--success, #56D9A3); background: rgba(86,217,163,.10); }
 body:has(.tui-task) .nx-challenge-dot.active { color: #05080D; border-color: var(--cyan, #3EE0FF); background: var(--cyan, #3EE0FF); }
 body:has(.tui-task) .nx-all-tasks { color: var(--cyan, #3EE0FF); }
 
-/* active tab pseudo underline -> cyan (override paper .nx-lesson-tabs .active::after) */
+
 body:has(.tui-task) .nx-lesson-tabs .active::after { background: var(--cyan, #3EE0FF); }
 body:has(.tui-task) .nx-lesson-tabs .active { color: #F4F4F6; }
 body:has(.tui-task) .nx-lesson-tabs > * { color: #9CA3AF; }
 
-/* make var(--font-mono) resolve to self-hosted JetBrains Mono on task page */
+
 body:has(.tui-task) { --font-mono: var(--f-mono, "JetBrains Mono", ui-monospace, Consolas, monospace); }
 
-/* comments: no italic/serif inside Monaco */
+
 .monaco-editor .mtki { font-style: normal !important; font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace)) !important; }
 
-/* also un-italic fallback comment token */
+
 .fallback-editor .t-comment { font-style: normal; font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace)); }
 
-/* /auth/register local profile: no orange; accent + dark-glass buttons */
+
 .nx-local-profile { --accent: var(--cyan, #3EE0FF); }
 .nx-local-profile .nx-local-save,
 .nx-auth-page.nx-local-profile .btn-primary.nx-local-save {
@@ -690,7 +618,7 @@ body:has(.tui-task) { --font-mono: var(--f-mono, "JetBrains Mono", ui-monospace,
 .nx-local-profile .nx-local-secondary:hover { background: rgba(255,255,255,.09); border-color: rgba(62,224,255,.4); color: #F4F4F6; }
 .nx-local-profile .nx-local-actions { gap: 10px; }
 
-/* /tasks/[id] contrast: Все задачи link + first difficulty dot cyan */
+
 body:has(.tui-task) .nx-all-tasks,
 body:has(.tui-task) .nx-lesson-footer .nx-next { color: #9CA3AF; }
 body:has(.tui-task) .nx-all-tasks:hover,
@@ -699,30 +627,21 @@ body:has(.tui-task) .nx-difficulty i { background: rgba(255,255,255,.18); }
 body:has(.tui-task) .nx-difficulty i.on { background: var(--cyan, #3EE0FF); }
 body:has(.tui-task) .nx-difficulty i:first-child.on { background: var(--cyan, #3EE0FF); }
 
-/* header two-part layout: logo+menu left, search+profile right */
+
 .nx-statusbar { justify-content: space-between; }
 .nx-topbar-left { display: inline-flex; align-items: center; gap: 14px; min-width: 0; }
 .nx-topbar-right { display: inline-flex; align-items: center; gap: 16px; min-width: 0; justify-content: flex-end; }
 .nx-statusbar .nx-status-search { margin-right: 0; }
 .nx-statusbar .nx-topbar-right .nx-status-search { margin-left: 0; }
-.nx-statusbar { justify-content: space-between !important; }
-
-
-/* ============================================================
-   / home + /tasks list + /auth/register targeted v2.0 fixes
-   ============================================================ */
-
-/* hide AppSidebar on home (/), full-width table */
-body:has(.home-tui) .magic-sidebar { display: none; }
+.nx-statusbar { justify-content: space-between; }
 body:has(.home-tui) #content,
 body:has(.home-tui) .nx-topbar,
 body:has(.home-tui) .nx-global-foot { margin-left: 0; }
 body:has(.home-tui) .nx-topbar { width: 100%; }
-body:has(.home-tui) .magic-cmd-dock { margin-left: 0; }
-.home-tui__content { grid-template-columns: 1fr !important; }
+.home-tui__content { grid-template-columns: 1fr; }
 .home-tui__content--wide { grid-template-columns: 1fr; }
 
-/* home: no orange; accent cyan + white primary */
+
 body:has(.home-tui) {
   --accent: var(--cyan, #3EE0FF);
   --accent-hi: #7CE8FF;
@@ -746,14 +665,14 @@ body:has(.home-tui) .home-tui__filter { border-color: rgba(255,255,255,.1); }
 body:has(.home-tui) .home-tui__pip.is-on { background: var(--cyan, #3EE0FF); }
 body:has(.home-tui) .home-tui__pbar i { background: var(--cyan, #3EE0FF); }
 
-/* orange avatar -> cyan glass */
+
 .nx-avatar {
   background: rgba(62,224,255,.12) !important;
   border: 1px solid rgba(62,224,255,.3) !important;
   color: #3EE0FF !important;
 }
 
-/* /tasks list (nx-tasks-paper): dark table, compact rows, glass filters */
+
 body:has(.nx-course-page) .nx-tasks-paper,
 .nx-tasks-paper {
   background: var(--surface-1, #17171A);
@@ -785,7 +704,7 @@ body:has(.nx-course-page) .nx-tasks-paper,
   font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace));
   background: rgba(255,255,255,.06); color: #7CE8FF; border-radius: 4px; padding: 1px 4px; font-size: .9em;
 }
-/* glass filters + search */
+
 .nx-tasks-paper .nx-filters select,
 .nx-tasks-paper .nx-search,
 .nx-tasks-paper .nx-search input,
@@ -803,14 +722,12 @@ body:has(.nx-course-page) .nx-tasks-paper,
 .nx-local-card { display: block; } .nx-local-section { display: block; } .nx-local-divider { height: 1px; background: rgba(255,255,255,.08); margin: 16px 0; border: 0; }
 .nx-tasks-paper { --font-sans: "Manrope", "Golos Text", system-ui, sans-serif; } .nx-tasks-paper .nx-table .nx-title, .nx-tasks-paper .nx-table .nx-link, .nx-tasks-paper .nx-table td.nx-title .nx-link { font-family: var(--font-sans) !important; } .nx-tasks-paper .nx-icon-btn, .nx-tasks-paper .nx-btn.nx-icon-btn { min-height: 36px; height: 36px; }
 
-/* global header active nav underline: cyan, never orange */
+
 .nx-statusbar .nx-nav a[aria-current="page"],
 .home-tui .nx-nav a[aria-current="page"] { border-bottom-color: var(--cyan, #3EE0FF) !important; }
 
 
-/* ============================================================
-   /learn/* + /rating — v2.0 unified design (cyan/mono, no orange)
-   ============================================================ */
+
 body:has(.nx-learn-page),
 body:has(.nx-rating-page) {
   --accent: var(--cyan, #3EE0FF);
@@ -820,13 +737,13 @@ body:has(.nx-rating-page) {
   --accent-glow: rgba(62,224,255,.22);
   --on-accent: #05080D;
 }
-/* no leftover sidebar shift, centered content */
+
 body:has(.nx-learn-page) #content,
 body:has(.nx-rating-page) #content,
 body:has(.nx-learn-page) .nx-topbar,
 body:has(.nx-rating-page) .nx-topbar { margin-left: 0; }
 
-/* header like /tasks */
+
 body:has(.nx-learn-page) .nx-page-title,
 body:has(.nx-rating-page) .nx-page-title {
   font-family: "Manrope", var(--f-body, system-ui); font-size: 28px; font-weight: 600;
@@ -834,11 +751,11 @@ body:has(.nx-rating-page) .nx-page-title {
 }
 body:has(.nx-learn-page) .nx-page-lede,
 body:has(.nx-rating-page) .nx-page-lede { color: #9CA3AF; }
-.nx-learn-subtitle { font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace)) !important; }
+.nx-learn-subtitle { font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace)); }
 body:has(.nx-learn-page) .nx-page-kicker,
 body:has(.nx-rating-page) .nx-page-kicker { display: none; }
 
-/* module tab strip M0-M7 (like /tasks toggle) */
+
 .nx-module-strip {
   display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px;
 }
@@ -854,7 +771,7 @@ body:has(.nx-rating-page) .nx-page-kicker { display: none; }
 }
 .nx-module-strip__tab:focus-visible { outline: 2px solid var(--cyan, #3EE0FF); outline-offset: 2px; }
 
-/* theory: active screen glass plate + cyan number */
+
 body:has(.nx-learn-page) .nx-screen-dot {
   border: 1px solid rgba(255,255,255,.08); border-radius: 9px;
   background: rgba(255,255,255,.03); color: #9CA3AF;
@@ -868,7 +785,7 @@ body:has(.nx-learn-page) .nx-screen-dot.active .nx-screen-num {
 body:has(.nx-learn-page) .nx-screen-dot:hover { border-color: rgba(62,224,255,.35); color: #F4F4F6; }
 body:has(.nx-learn-page) .nx-screen-dot.done { color: var(--success, #56D9A3); }
 
-/* theory: inline code neat cyan plates (no thick grey borders) */
+
 body:has(.nx-learn-page) .nx-theory-body code {
   background: rgba(62,224,255,.08); color: #7CE8FF; border: 1px solid rgba(62,224,255,.2);
   border-radius: 5px; padding: 1px 6px; font: 400 12px/1.6 var(--font-mono, var(--f-mono, ui-monospace, monospace));
@@ -876,7 +793,7 @@ body:has(.nx-learn-page) .nx-theory-body code {
 body:has(.nx-learn-page) .nx-theory-body a { color: var(--cyan, #3EE0FF); }
 body:has(.nx-learn-page) .nx-theory-body a:hover { color: #7CE8FF; }
 
-/* theory: sandbox button compact white, next primary cyan */
+
 body:has(.nx-learn-page) .nx-theory-actions .nx-btn-primary,
 body:has(.nx-learn-page) .nx-learn-next {
   background: #F4F4F6; color: #08090D; border-color: #F4F4F6; font-weight: 600;
@@ -888,7 +805,7 @@ body:has(.nx-learn-page) .nx-theory-foot .nx-btn-secondary { background: rgba(25
 body:has(.nx-learn-page) .nx-theory-input:focus-visible { outline: 2px solid var(--cyan, #3EE0FF); }
 body:has(.nx-learn-page) .nx-theory-out-label { color: var(--cyan, #3EE0FF); }
 
-/* rating: segmented toggle like /tasks */
+
 body:has(.nx-rating-page) .nx-paper-head .nx-tabs {
   display: inline-flex; gap: 4px; padding: 4px; margin: 0;
   border: 1px solid rgba(255,255,255,.08); border-radius: 10px; background: rgba(255,255,255,.04);
@@ -903,7 +820,7 @@ body:has(.nx-rating-page) .nx-paper-head .nx-tab.active {
 }
 body:has(.nx-rating-page) .nx-paper-head .nx-tab.active::after { display: none; }
 
-/* rating: top-3 places muted noble accents */
+
 body:has(.nx-rating-page) .nx-place.p1 { border-color: var(--cyan, #3EE0FF); background: rgba(62,224,255,.12); color: var(--cyan, #3EE0FF); }
 body:has(.nx-rating-page) .nx-place.p2 { border-color: #CBD5E1; background: rgba(203,213,225,.1); color: #CBD5E1; }
 body:has(.nx-rating-page) .nx-place.p3 { border-color: #64748B; background: rgba(100,116,139,.1); color: #94A3B8; }
@@ -911,10 +828,8 @@ body:has(.nx-rating-page) .nx-aside-rule b { color: var(--cyan, #3EE0FF); }
 body:has(.nx-rating-page) .nx-aside-rule.neg b { color: var(--danger, #FA586A); }
 
 
-/* ============================================================
-   Micro-interactions (v2.0), all gated by prefers-reduced-motion
-   ============================================================ */
-/* hero execution flash: smooth appearance + soft cyan glow, ~240ms */
+
+
 @keyframes nx-hero-run {
   0% { opacity: .2; transform: translateY(3px); box-shadow: 0 0 0 0 rgba(62,224,255,0); }
   60% { opacity: 1; box-shadow: 0 0 18px -4px rgba(62,224,255,.45); }
@@ -923,13 +838,13 @@ body:has(.nx-rating-page) .nx-aside-rule.neg b { color: var(--danger, #FA586A); 
 .hero-preview__output.is-flash { animation: nx-hero-run .24s ease-out both; }
 .hero-preview__output.is-running { color: #7CE8FF; }
 
-/* test cascade: opacity 0->1 + translateX(-4px)->0, 60ms stagger, synced with sound tick */
+
 @keyframes nx-test-cascade { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: translateX(0); } }
 .tui-task .nx-tests-table tbody tr {
   animation: nx-test-cascade .22s ease-out both;
   animation-delay: calc((var(--test-index, 0)) * 60ms);
 }
-/* AC celebration: soft green-cyan border pulse + animated rating gain */
+
 @keyframes nx-verdict-ac-pulse {
   0% { box-shadow: 0 0 0 0 rgba(86,217,163,0), inset 0 0 0 1px rgba(86,217,163,0); }
   50% { box-shadow: 0 0 22px -6px rgba(86,217,163,.45), inset 0 0 0 1px rgba(62,224,255,.35); }
@@ -944,16 +859,16 @@ body:has(.nx-rating-page) .nx-aside-rule.neg b { color: var(--danger, #FA586A); 
   animation: nx-rating-count .35s ease-out .3s both;
 }
 
-/* theory screen transition: opacity + translateY(6px), 180ms */
+
 @keyframes nx-theory-swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 .nx-theory-body--animated { animation: nx-theory-swap .18s ease-out both; }
 
-/* SpotlightCard cyan reaction everywhere */
+
 .nx-spotlight-card { transition: box-shadow .22s ease, border-color .22s ease; }
 .nx-spotlight-card.is-spotlit { box-shadow: 0 0 0 1px rgba(62,224,255,.28), 0 12px 30px -18px rgba(62,224,255,.35); }
 .hero-preview.is-spotlit { box-shadow: 0 0 0 1px rgba(62,224,255,.3), 0 18px 40px -20px rgba(62,224,255,.4); }
 
-/* tactile primary buttons */
+
 .home-tui__btn--primary, .nx-run-button, .nx-theory-actions .nx-btn-primary, .nx-learn-next { transition: transform .12s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .home-tui__btn--primary:active, .nx-run-button:active, .nx-theory-actions .nx-btn-primary:active, .nx-learn-next:active { transform: scale(.98); }
 
@@ -966,3 +881,5 @@ body:has(.nx-rating-page) .nx-aside-rule.neg b { color: var(--danger, #FA586A); 
   .nx-spotlight-card, .hero-preview, .home-tui__btn--primary, .nx-run-button, .nx-theory-actions .nx-btn-primary, .nx-learn-next { transition: none !important; }
   .home-tui__btn--primary:active, .nx-run-button:active, .nx-theory-actions .nx-btn-primary:active, .nx-learn-next:active { transform: none !important; }
 }
+.nx-paper { color: var(--ink, #F2F2F5); }
+.nx-root h1, .nx-root h2, .nx-root h3, .nx-root h4 { color: var(--ink, #F2F2F5); }

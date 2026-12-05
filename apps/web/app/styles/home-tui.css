@@ -1,7 +1,3 @@
-/* php-ex landing — многослойный тёмный desktop-клиент.
-   Все токены :root ниже сохраняются как есть: их читают /tasks и /tasks/[id].
-   Переопределения только для главной живут под body:has(.home-tui). */
-
 :root {
   --ht-bg: #0b0e14;
   --ht-panel: #10141d;
@@ -17,7 +13,6 @@
   --ht-sans: "Golos Text", "Manrope", system-ui, sans-serif;
   --ht-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 }
-
 body:has(.home-tui) {
   --bg-canvas: #101012;
   --surface-1: #17171A;
@@ -27,12 +22,12 @@ body:has(.home-tui) {
   --ink: #F2F2F5;
   --ink-2: #A1A1AA;
   --ink-3: #6E6E77;
-  --accent: #FFA63D;
-  --accent-hi: #FFC56B;
-  --accent-lo: #E07B1A;
+  --accent: #3EE0FF;
+  --accent-hi: #3EE0FF;
+  --accent-lo: #3EE0FF;
   --on-accent: #1C1204;
-  --accent-glow: rgb(255 166 61 / .22);
-  --accent-edge: rgb(255 166 61 / .35);
+  --accent-glow: rgb(62 224 255 / .22);
+  --accent-edge: rgb(62 224 255 / .35);
   --success: #56D9A3;
   --danger: #FA586A;
   --block-shadow: 0 24px 48px -28px rgb(0 0 0 / .7), inset 0 1px 0 rgb(255 255 255 / .05);
@@ -40,12 +35,9 @@ body:has(.home-tui) {
   --body-font: "Golos Text", "Manrope", system-ui, sans-serif;
   --mono-font: "JetBrains Mono", ui-monospace, Consolas, monospace;
   --ease-out: cubic-bezier(.215, .61, .355, 1);
-
   background: var(--bg-canvas);
   color-scheme: dark;
 }
-
-/* Опак-фолбэк для браузеров без backdrop-filter. */
 body:has(.home-tui) .nx-topbar {
   background: rgb(23 23 26 / .96);
   border-bottom-color: var(--hairline);
@@ -74,7 +66,6 @@ body:has(.home-tui) .nx-menu-btn { color: var(--ink); }
 body:has(.home-tui) .nx-mobile-nav { background: var(--surface-1); border-bottom-color: var(--hairline); }
 body:has(.home-tui) .nx-mobile-nav a { color: var(--ink-2); transition: color .15s ease; }
 body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--surface-3); color: var(--ink); }
-
 .home-tui {
   color-scheme: dark;
   min-height: calc(100vh - 58px);
@@ -87,11 +78,9 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   padding-bottom: 56px;
   -webkit-font-smoothing: antialiased;
 }
-
 .home-tui *,
 .home-tui *::before,
 .home-tui *::after { box-sizing: border-box; }
-
 .home-tui a { color: inherit; text-decoration: none; }
 .home-tui a:hover { color: var(--accent-hi); }
 .home-tui :focus-visible,
@@ -110,7 +99,6 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   line-height: 1.15;
   margin: 0;
 }
-
 .nx-sr-only,
 .home-tui__sr {
   position: absolute !important;
@@ -124,10 +112,7 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   white-space: nowrap !important;
   border: 0 !important;
 }
-
 .home-tui__inner { width: min(1240px, 100%); margin: 0 auto; padding: 20px 24px 0; }
-
-/* status bar */
 .home-tui__status {
   display: flex;
   flex-wrap: wrap;
@@ -151,8 +136,6 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
 .home-tui__status b { color: var(--ink); font-weight: 600; }
 .home-tui__status .home-tui__live { margin-left: auto; color: var(--success); display: inline-flex; align-items: center; gap: 7px; }
 .home-tui__status .home-tui__live i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px rgb(86 217 163 / .14); }
-
-/* hero — один акцентный блок */
 .home-tui__hero {
   position: relative;
   isolation: isolate;
@@ -166,7 +149,7 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   border: 1px solid var(--accent-edge);
   background:
     radial-gradient(120% 140% at 0% 0%, var(--accent-glow), transparent 60%),
-    radial-gradient(90% 120% at 100% 100%, rgb(255 166 61 / .10), transparent 60%),
+    radial-gradient(90% 120% at 100% 100%, rgb(62 224 255 / .10), transparent 60%),
     var(--surface-2);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 24px 48px -28px rgb(0 0 0 / .7);
 }
@@ -180,7 +163,7 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   opacity: 0;
   background:
     radial-gradient(120% 140% at 0% 0%, var(--accent-glow), transparent 60%),
-    radial-gradient(90% 120% at 100% 100%, rgb(255 166 61 / .10), transparent 60%);
+    radial-gradient(90% 120% at 100% 100%, rgb(62 224 255 / .10), transparent 60%);
   animation: ht-glow-in .7s var(--ease-out) both;
 }
 .home-tui__lead { min-width: 0; }
@@ -280,11 +263,9 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   border-color: var(--accent-hi);
   background: var(--accent-hi);
   color: var(--on-accent);
-  box-shadow: 0 0 22px rgb(255 166 61 / .32);
+  box-shadow: 0 0 22px rgb(62 224 255 / .32);
 }
 .home-tui__btn svg { width: 16px; height: 16px; }
-
-/* блоки и заголовки */
 .home-tui__block {
   margin-top: 16px;
   background: var(--surface-1);
@@ -303,8 +284,6 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
 .home-tui__block-head h2 { font-size: 15px; }
 .home-tui__block-head a { font: 400 11px/1.4 var(--mono-font); color: var(--ink-2); transition: color .15s ease; }
 .home-tui__block-head a:hover { color: var(--accent-hi); }
-
-/* dense task table */
 .home-tui__tasks { margin-top: 0; }
 .home-tui__table-wrap {
   background: var(--surface-1);
@@ -351,8 +330,6 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
 .home-tui__pct { color: var(--ink-2); }
 .home-tui__pct[data-high="true"] { color: var(--success); }
 .home-tui__pct[data-zero="true"] { color: var(--ink-3); }
-
-/* Наглядные индикаторы сложности и прогресса */
 .home-tui__pip {
   display: inline-block;
   width: 6px;
@@ -382,7 +359,6 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   animation: ht-bar-grow .7s var(--ease-out) both;
 }
 .home-tui__pct .home-tui__pbar { margin-right: 8px; }
-
 @container (max-width: 660px) {
   .home-tui__table,
   .home-tui__table tbody,
@@ -405,8 +381,8 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
     gap: 16px;
   }
   .home-tui__table td::before {
-    content: attr(data-label) ": "; 
-      text-align: left; 
+    content: attr(data-label) ": ";
+      text-align: left;
       flex: 0 0 auto;
     color: var(--ink-3);
     font: 400 11px/1.6 var(--mono-font);
@@ -417,8 +393,6 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   .home-tui__table td [class*='home-tui__'] { text-align: right; }
   .home-tui__right { text-align: right; }
 }
-
-/* Нижняя область: основная колонка и сайдбар */
 .home-tui__content {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
@@ -433,7 +407,6 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   flex-direction: column;
   gap: 16px;
 }
-/* Внутри колонок отступы задаёт flex-gap, а не margin блока. */
 .home-tui__main > .home-tui__block,
 .home-tui__sidebar > .home-tui__block { margin-top: 0; }
 .home-tui__progress,
@@ -443,8 +416,6 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .05), 0 24px 48px -28px rgb(0 0 0 / .7);
   padding: 20px 22px;
 }
-
-/* прогресс */
 .home-tui__progress-num { margin: 6px 0 12px; }
 .home-tui__progress-num b {
   font-family: var(--display);
@@ -483,8 +454,6 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
 .home-tui__empty { color: var(--ink-3); font-size: 13px; margin: 10px 0 0; }
 .home-tui__hint { color: var(--ink-3); font-size: 12px; margin: 10px 0 0; text-align: center; }
 .home-tui__progress .home-tui__btn--primary { display: flex; width: 100%; margin-top: 12px; }
-
-/* модули */
 .home-tui__modulegrid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -541,8 +510,6 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
 .home-tui__modulecard:nth-child(6) .home-tui__modulemeter em { animation-delay: 200ms; }
 .home-tui__modulecard:nth-child(7) .home-tui__modulemeter em { animation-delay: 240ms; }
 .home-tui__modulecard:nth-child(8) .home-tui__modulemeter em { animation-delay: 280ms; }
-
-/* лидеры рейтинга */
 .home-tui__leaderlist { list-style: none; margin: 0; padding: 0; }
 .home-tui__leaderlist li {
   display: grid;
@@ -564,7 +531,6 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
 }
 .home-tui__leadernick:hover { color: var(--accent-hi); }
 .home-tui__leaderrating { font: 500 12px/1.4 var(--mono-font); font-variant-numeric: tabular-nums; color: var(--accent); }
-
 .home-tui__foot {
   display: flex;
   flex-wrap: wrap;
@@ -577,8 +543,6 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-
-/* Единственный момент движения: рост полос и проявляющееся свечение hero. */
 @keyframes ht-bar-grow {
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
@@ -618,7 +582,6 @@ body:has(.home-tui) .nx-mobile-nav a[aria-current="page"] { background: var(--su
   body:has(.home-tui) .nx-brand-caption { display: none; }
   body:has(.home-tui) .nx-nav a { padding: 0 6px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .home-tui__hero::before { animation: none; opacity: 1; }
   .home-tui__pbar i,

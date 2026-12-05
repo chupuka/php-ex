@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { STATIC_TASKS } from "@/lib/static-catalog";
+import { STATIC_TASKS } from "@/lib/static-store";
 
 /** Метаданные одной задачи из статического справочника — без БД. */
 export const dynamic = "force-static";

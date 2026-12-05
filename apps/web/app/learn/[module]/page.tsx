@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { NxLearn } from "@/components/nx/nx-learn";
 import { renderMarkdown } from "@/lib/markdown";
-import { OFFLINE_MODULES, offlineTheoryCode } from "@/lib/offline";
+import { OFFLINE_MODULES, offlineTheoryCode } from "@/lib/static-store";
 
 /** Все экраны теории prerender'ятся из локального снимка — без БД и cookies. */
 export function generateStaticParams() {

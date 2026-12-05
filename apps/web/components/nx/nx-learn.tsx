@@ -4,7 +4,7 @@ import { Check, ChevronLeft, ChevronRight, Play, RotateCcw, Terminal } from "luc
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { NxShell } from "@/components/nx/nx-shell";
-import { OFFLINE_MODULES, mockJudge, offlineProgress, offlineSaveTheory } from "@/lib/offline";
+import { OFFLINE_MODULES, mockJudge, offlineProgress, offlineSaveTheory } from "@/lib/static-store";
 import { safeResponse } from "@/lib/api";
 import { withBase } from "@/lib/base-path";
 

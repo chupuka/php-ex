@@ -3,6 +3,7 @@ import { randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { prisma } from "@php-ex/db";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE } from "./session-cookie";
+import { withDbDeadline } from "./db-guard";
 
 export { SESSION_COOKIE } from "./session-cookie";
 export const GUEST_COOKIE = "php_ex_guest";
@@ -28,9 +29,12 @@ export function makeToken(): string {
 
 export async function createSession(userId: number) {
   const token = randomUUID();
-  await prisma.session.create({
-    data: { token, userId, expiresAt: new Date(Date.now() + SESSION_TTL * 1000) },
-  });
+  await withDbDeadline(
+    () => prisma.session.create({
+      data: { token, userId, expiresAt: new Date(Date.now() + SESSION_TTL * 1000) },
+    }),
+    () => null,
+  );
   return token;
 }
 

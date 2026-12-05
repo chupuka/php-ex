@@ -1,6 +1,7 @@
 import { prisma } from "@php-ex/db";
 import { NextResponse } from "next/server";
 import { getActor } from "@/lib/guest";
+import { withDbDeadline } from "@/lib/db-guard";
 import { sanitizeTestResultsForClient } from "@/lib/serialize-task";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: { code: "BAD_REQUEST", message: "Некорректный ID" } }, { status: 400 });
   }
 
-  const submission = await prisma.submission.findUnique({ where: { id } });
+  const submission = await withDbDeadline(
+    () => prisma.submission.findUnique({ where: { id } }),
+    () => null,
+  );
   if (!submission || submission.userId !== actor.userId) {
     return NextResponse.json({ error: { code: "NOT_FOUND", message: "Отправка не найдена" } }, { status: 404 });
   }

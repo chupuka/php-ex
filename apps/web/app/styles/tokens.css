@@ -1,12 +1,6 @@
-/* ============================================================
-   Дизайн-токены. Мир «IDE × бумага» (направление C, brief в
-   .impeccable/surfaces/app-page-tsx.md).
-   ============================================================ */
 :root {
   color-scheme: dark;
   --accent-color: #3ee0ff;
-
-  /* IDE — холодная инструментальная палитра (фирменная доминанта). */
   --ide-bg: #0b0e1c;
   --ide: #777bb4;
   --ide-deep: #4f5b93;
@@ -16,8 +10,6 @@
   --ide-faint: #7c84ad;
   --ide-line: rgba(139, 143, 217, 0.16);
   --ide-line2: rgba(139, 143, 217, 0.34);
-
-  /* Бумажный слой (бумага внутри IDE). */
   --paper: #f7f1e3;
   --paper-ink: #2b2620;
   --pencil: #4a4238;
@@ -26,14 +18,10 @@
   --paper-line2: rgba(74, 66, 56, 0.36);
   --paper-line3: rgba(74, 66, 56, 0.12);
   --paper-shadow: 0 10px 32px rgba(74, 66, 56, 0.16);
-
-  /* Семантика состояний — общие токены. */
   --success: #3ddc97;
   --warning: #ffb224;
   --danger: #ff5470;
   --runtime: #ff9e64;
-
-  /* IDE поверхности и интерфейс. */
   --bg: #08090D;
   --surface: #141936;
   --surface2: #232c56;
@@ -43,36 +31,25 @@
   --faint: #7c84ad;
   --line: rgba(139, 143, 217, 0.16);
   --line2: rgba(139, 143, 217, 0.34);
-
-  /* Акценты. */
   --cyan: #3ee0ff;
   --magenta: #e86bff;
   --lime: #9be830;
   --info: #5b8def;
-
-  /* Тема раздела (§4.4.3) — холодная семантика. */
   --acc: var(--ide-bright);
-
   --r: 10px;
   --r-sm: 8px;
   --r-chip: 6px;
   --nav-h: 64px;
-
   --code-bg: #0a0d1f;
   --scrollbar-thumb: #777bb4;
   --scrollbar-track: #0e1226;
-
   --shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
-
-  /* Шрифты: IDE — Golos Text / Manrope / JetBrains Mono;
-     бумага — Unbounded (тело) и Caveat (рукопись, скрипы). */
   --f-display: "Unbounded", system-ui, sans-serif;
   --f-heading: "Golos Text", "Manrope", system-ui, sans-serif;
   --f-body: "Golos Text", "Manrope", system-ui, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
   --f-hand: "Caveat", cursive;
 }
-
 @theme inline {
   --color-ide-ink: var(--ide-ink);
   --color-ide-muted: var(--ide-muted);
@@ -111,14 +88,12 @@
   --radius-card: var(--r);
   --radius-sm2: var(--r-sm);
 }
-
 html {
   accent-color: var(--accent-color);
   scroll-behavior: smooth;
   scroll-padding-top: calc(var(--nav-h) + 16px);
   scroll-padding-bottom: calc(3.5rem + env(safe-area-inset-bottom, 0px));
 }
-
 body {
   background: var(--bg);
   color: var(--ink);
@@ -128,8 +103,6 @@ body {
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
-
-/* Тач-цели (WCAG 2.5.5 / 2.5.8). */
 :root { --target-size: 24px; }
 @media (pointer: coarse) { :root { --target-size: 44px; } }
 :where(button, select, textarea, input:not([type="checkbox"], [type="radio"]), [role="button"], nav a, summary) {
@@ -141,27 +114,22 @@ body {
 }
 :where(a, code) { overflow-wrap: anywhere; }
 img, svg { max-inline-size: 100%; }
-
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
-
 ::selection {
   background: rgba(74, 66, 56, 0.22);
   color: var(--paper-ink);
 }
-
 :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--cyan);
   outline-offset: 2px;
   border-radius: 4px;
 }
-
 html {
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
   scrollbar-width: thin;
 }
-
 @supports not (scrollbar-color: auto) {
   html::-webkit-scrollbar,
   *::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -176,7 +144,6 @@ html {
   html::-webkit-scrollbar-thumb:hover,
   *::-webkit-scrollbar-thumb:hover { background: linear-gradient(var(--ide), var(--cyan)); }
 }
-
 .sr-only {
   position: absolute !important;
   width: 1px !important;
@@ -188,7 +155,6 @@ html {
   white-space: nowrap !important;
   border: 0 !important;
 }
-
 .skip-link {
   position: fixed;
   inset-block-start: 8px;
@@ -202,5 +168,4 @@ html {
   transform: translateY(-200%);
 }
 .skip-link:focus-visible { transform: translateY(0); }
-
 [id] { scroll-margin-top: calc(var(--nav-h) + 16px); }

@@ -17,8 +17,10 @@ const index = {
   tasks: full.tasks.map(({ id, title, module, difficulty, description, startedCount, solvedCount }) => ({
     id, title, module, difficulty, description, startedCount, solvedCount,
   })),
+  modules: full.modules.map(({ slug, title }) => ({ slug, title })),
   leaders: full.leaders.map(({ nick, rating, solved }) => ({ nick, rating, solved })),
 };
 
 await writeFile(target, `${JSON.stringify(index, null, 2)}\n`, "utf8");
 console.log(`Catalog index: ${index.tasks.length} tasks, ${index.leaders.length} leaders → ${target.pathname}`);
+

@@ -1,14 +1,8 @@
-﻿/* ============================================================
-   New experience — визуал, выбранный пользователем (версия Vercel).
-   Тёплые бумажные карточки вокруг холодного тёмного IDE-хрома.
-   Классы с префиксом nx-, чтобы не конфликтовать со старым UI.
-   ============================================================ */
-
 :root {
   --nx-bg: #f1f2f3;
   --nx-bar: #202a35;
   --nx-bar-line: #34404a;
-  --nx-card: #fffdf8;
+  --nx-card: var(--surface-1, #17171A);
   --nx-card-line: #e9e5dc;
   --nx-ink: #263039;
   --nx-muted: #5d6562;
@@ -38,7 +32,7 @@
   line-height: 1.5;
 }
 
-/* ── Верхняя панель ─────────────────────────────────────────── */
+
 .nx-topbar {
   height: 58px;
   display: flex;
@@ -89,12 +83,12 @@
 .nx-avatar {
   display: grid; place-items: center;
   width: 25px; height: 25px; border-radius: 50%;
-  background: #e8d8bc; color: #544a3b;
+  background: var(--surface-2, #1E1E22); color: var(--ink-2, #A1A1AA);
   font-size: 11px; font-weight: 700;
 }
 .nx-menu-btn { display: none; color: #f3f4ee; background: none; border: 0; padding: 4px; cursor: pointer; }
 
-/* ── Общие элементы ─────────────────────────────────────────── */
+
 .nx-card {
   background: var(--nx-card);
   border: 1px solid var(--nx-card-line);
@@ -122,7 +116,7 @@
 .nx-btn-primary { background: var(--nx-mint); border-color: var(--nx-mint); color: #1f342f; }
 .nx-btn-primary:hover { background: #9bc0aa; border-color: #9bc0aa; }
 
-/* ── Лендинг ────────────────────────────────────────────────── */
+
 .nx-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr); gap: 18px; padding-top: 26px; }
 .nx-hero-card { padding: 34px 32px 30px; position: relative; overflow: hidden; }
 .nx-hero-tag {
@@ -175,11 +169,11 @@
 .nx-list a { color: var(--nx-ink); text-decoration: none; flex: 1; min-width: 0; }
 .nx-list a:hover { color: #466b6c; }
 .nx-list .nx-list-val { color: #4c726a; font-family: var(--nx-mono); font-size: 11px; }
-/* ── Теория ──────────────────────────────────────────────────── */
+
 .nx-learn-page .nx-page-head { max-width: 900px; }
 .nx-learn-paper { padding: 28px 30px; }
 .nx-learn-paper .nx-screens { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid #eeebe2; }
-.nx-screen-dot { min-width: 34px; height: 34px; padding: 0 9px; border-radius: 8px; border: 1px solid #e6e3da; background: #fffdf8; color: #6f786f; font-family: var(--nx-mono); font-size: 11px; cursor: pointer; display: inline-grid; place-items: center; transition: all .15s ease; }
+.nx-screen-dot { min-width: 34px; height: 34px; padding: 0 9px; border-radius: 8px; border: 1px solid #e6e3da; background: var(--surface-1, #17171A); color: #6f786f; font-family: var(--nx-mono); font-size: 11px; cursor: pointer; display: inline-grid; place-items: center; transition: all .15s ease; }
 .nx-screen-dot:hover { border-color: #a9c0b2; color: #35564e; transform: translateY(-1px); }
 .nx-screen-dot.active { background: #35564e; border-color: #35564e; color: #fff; box-shadow: 0 3px 10px rgba(53,86,78,.22); }
 .nx-screen-dot.done { background: #e8f2eb; border-color: #cfe2d5; color: #3f7a5d; }
@@ -209,15 +203,15 @@
 .nx-btn-secondary { background: transparent; border: 1px solid #e7e3d9; color: #5f6663; }
 .nx-btn-secondary { background: transparent; border: 1px solid #e7e3d9; color: #5f6663; }
 
-/* Переопределение глобальных заголовков h2, h3 из globals.css на бумажный фон */
+
 .nx-root h1, .nx-root h2, .nx-root h3, .nx-root h4 { color: #2b3a37; }
 .nx-sheet-title { color: #2b3a37; }
 
 .nx-theory-body h2, .nx-theory-body h3 { font-family: var(--nx-serif); font-size: 13px; margin: 14px 0 4px; color: #2b3a37; }
 
-/* ── Профиль ─────────────────────────────────────────────────── */
+
 .nx-profile-head { max-width: 900px; }
-.nx-profile-hero { display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap; padding: 24px 28px; margin-bottom: 20px; background: linear-gradient(120deg, #fffdf8 0%, #f4f8f2 100%); }
+
 .nx-profile-hero-main { display: flex; align-items: center; gap: 16px; }
 .nx-profile-avatar { display: grid; place-items: center; width: 62px; height: 62px; border-radius: 18px; background: #35564e; color: #eaf2ec; font-family: var(--nx-serif); font-size: 28px; box-shadow: 0 8px 20px rgba(53,86,78,.22); }
 .nx-profile-nick { font-family: var(--nx-serif); font-size: 24px; font-weight: 600; letter-spacing: -.5px; margin: 0; color: #23322f; }
@@ -248,8 +242,8 @@
 .nx-neg { color: #b74d40; }
 .nx-pos { color: #466c72; }
 
-/* ── Карта модулей ──────────────────────────────────────────── */
-.nx-track-paper { padding: 24px 26px; }
+
+
 .nx-track-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .nx-track-link { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 0; padding: 13px 16px; background: var(--nx-card); border: 1px solid var(--nx-card-line); border-radius: 10px; text-decoration: none; transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease; }
 .nx-track-link:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(46,54,45,.09); border-color: #cddbd2; }
@@ -274,7 +268,7 @@
 .nx-tst-current { color: #4d6563; }
 .nx-tst-ahead { color: #5f6663; }
 
-/* ── Рейтинг ─────────────────────────────────────────────────── */
+
 .nx-tabs { display: flex; gap: 2px; margin: 0; border-bottom: 1px solid #ece9e2; }
 .nx-tab { background: none; border: 0; padding: 9px 12px 4px; font: inherit; font-size: 11px; color: #5f6663; cursor: pointer; }
 .nx-tab.active { color: #2b3a37; font-weight: 700; }
@@ -291,7 +285,7 @@
 .nx-me td { color: #35564e; font-weight: 600; }
 .nx-rating-page .nx-tabs { border-bottom: 1px solid #ece9e2; margin: 0; }
 
-/* ── Мобильные перестройки ──────────────────────────────────── */
+
 @media (max-width: 900px) {
   .nx-page-grid, .nx-profile-grid { grid-template-columns: 1fr; }
   .nx-aside-card { position: static; }
@@ -299,7 +293,7 @@
 @media (max-width: 620px) {
   .nx-page { padding: 26px 14px 70px; }
   .nx-page-title { font-size: 28px; }
-  .nx-paper, .nx-learn-paper, .nx-tasks-paper, .nx-track-paper, .nx-profile-map-paper { padding: 18px 16px; }
+  .nx-paper, .nx-learn-paper, .nx-tasks-paper, .nx-profile-map-paper { padding: 18px 16px; }
   .nx-profile-hero { padding: 18px 16px; }
   .nx-profile-stats { gap: 14px; }
   .nx-profile-stat b { font-size: 18px; }
@@ -311,7 +305,7 @@
   .nx-theory-foot .nx-btn-primary { margin-left: 0; }
 }
 
-/* ── Общий стиль страниц ────────────────────────────────────── */
+
 .nx-root { min-height: 100vh; background: var(--nx-bg); color: var(--nx-ink); font-family: var(--nx-font); font-size: 13px; }
 .nx-page {
   width: min(1240px, 100%);
@@ -322,7 +316,7 @@
 .nx-sub { color: var(--nx-muted); font-size: 13px; margin: 0 0 14px; }
 .nx-count { color: var(--nx-faint); font-size: 10px; margin-top: 14px; }
 
-/* ── Заголовок страницы: «бумажный лист» ───────────────────── */
+
 .nx-page-head { margin-bottom: 22px; }
 .nx-page-kicker {
   display: inline-flex; align-items: center; gap: 8px;
@@ -340,7 +334,7 @@
 .nx-page-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
 @media (max-width: 900px) { .nx-page-grid { grid-template-columns: 1fr; } }
 
-/* «Бумажный» лист — общая обвязка контентных панелей */
+
 .nx-paper {
   position: relative; background: var(--nx-card); border: 1px solid var(--nx-card-line);
   border-radius: 14px; box-shadow: 0 8px 26px rgba(46, 54, 45, .07), 0 1px 0 rgba(255,255,255,.6) inset;
@@ -356,7 +350,7 @@
 .nx-paper-head h2 { font-family: var(--nx-serif); font-size: 19px; font-weight: 500; letter-spacing: -.4px; margin: 0; color: #263634; }
 .nx-paper-head .nx-hint { font-size: 11px; color: #7a827d; }
 
-/* Боковая панель «правила/сводка» */
+
 .nx-aside-card { padding: 20px 22px; position: sticky; top: 20px; }
 .nx-aside-card h2 { font-family: var(--nx-serif); font-size: 17px; font-weight: 500; margin: 0 0 14px; }
 .nx-aside-rule { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px dashed #e4e0d6; font-size: 12px; }
@@ -364,7 +358,7 @@
 .nx-aside-rule b { font-family: var(--nx-mono); color: #466b6c; font-weight: 600; }
 .nx-aside-rule.neg b { color: #b74d40; }
 
-/* Медальки в таблицах */
+
 .nx-place { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-family: var(--nx-mono); font-size: 12px; font-weight: 700; background: #f0efe8; color: #5d6662; }
 .nx-place.p1 { background: #f7e7b8; color: #7a5a12; box-shadow: 0 0 0 3px rgba(247,231,184,.5); }
 .nx-place.p2 { background: #e6e9ec; color: #5b6570; box-shadow: 0 0 0 3px rgba(230,233,236,.5); }
@@ -381,7 +375,7 @@
   box-shadow: var(--nx-shadow);
 }
 
-/* ── Каталог задач ───────────────────────────────────────────── */
+
 .nx-tasks-top { max-width: none; margin: 0; }
 .nx-tasks-paper { padding: 24px 26px; }
 .nx-tasks-filter-head { order: -1; margin-bottom: 12px; }
@@ -427,7 +421,7 @@
 .nx-table td { padding: 8px 12px; border-bottom: 1px solid #f2f0e9; color: #5c6764; }
 .nx-row-solved { background: rgba(130, 170, 150, .16) !important; }
 .nx-row-solved .nx-link { color: #35564e; }
-.nx-row-solved .nx-status::after { content: "✓"; color: #4f8b6b; font-weight: 700; margin-left: 4px; }
+.nx-row-solved .nx-status::after { content: "?"; color: #4f8b6b; font-weight: 700; margin-left: 4px; }
 .nx-link { color: #2b3a37; text-decoration: none; display: block; }
 .nx-link:hover { color: #466b6c; }
 .nx-row-stat { display: block; font-size: 9px; color: #6f746f; margin-top: 2px; }
@@ -448,13 +442,13 @@
 .nx-skeleton-grid > div:nth-child(3) { width: 90%; }
 @keyframes nx-pulse { 0%,100% { opacity: 1 } 50% { opacity: 0.6 } }
 
-/* ── Токены семантических статусов (гость не скрывает результаты) ─ */
+
 .nx-row-solved { border-color: rgba(79, 139, 107, 0.15); }
 .nx-row-solved .nx-pct { color: #4f8b6b; }
 
 .nx-sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* ── Вёрстка страниц ──────────────────────────────────────────── */
+
 .nx-sheet { padding: 26px 28px 30px; }
 .nx-sheet-title { font-family: var(--nx-serif); font-size: 26px; font-weight: 500; letter-spacing: -0.6px; color: #24312f; margin: 2px 0 8px; }
 .nx-sheet-sub { color: #777a77; font-size: 11px; margin: 0 0 16px; }
@@ -477,7 +471,7 @@
 .nx-list-bare .nx-list-bold { font-weight: 600; color: #2b3a37; font-family: var(--nx-mono); }
 .nx-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
 
-/* ── Поля и формы ────────────────────────────────────────────── */
+
 .nx-field { display: grid; gap: 5px; margin-bottom: 14px; }
 .nx-field-label { font-size: 10px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; color: #6f746f; }
 .nx-field-input {
@@ -491,7 +485,7 @@
 .nx-notice { color: #d29a4e; }
 .nx-success { color: #4f8b6b; }
 
-/* ── Мобильные перестройки ───────────────────────────────────── */
+
 @media (max-width: 620px) {
   .nx-page { padding: 18px 0 60px; }
   .nx-title { font-size: 26px; }
@@ -503,7 +497,7 @@
   .nx-search input { width: 100%; }
 }
 
-/* ── Дашборд задачи ─────────────────────────────────────────── */
+
 .nx-task .nx-container { max-width: none; padding: 0; }
 .nx-workspace { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: calc(100vh - 58px); }
 .nx-sidebar { background: #f8f7f3; border-right: 1px solid #e2e2de; padding: 23px 16px 15px; display: flex; flex-direction: column; }
@@ -677,7 +671,7 @@
   .nx-hero h1 { font-size: 30px; }
   .nx-top-right { gap: 11px; }
   .nx-streak span { display: none; }
-  /* Nx-редактор: закрепляем панель действий снизу (аналог .editor-foot в globals.css). */
+  
   .nx-task { padding-block-end: 96px; }
   .nx-bottom-challenges { width: 100%; min-width: 0; flex-wrap: wrap; }
   .nx-editor-actions {
@@ -691,18 +685,10 @@
     min-block-size: 56px;
   }
 }
-
-/* ============================================================
-   ПРАВИЛА КОМПОЗИЦИИ — системный слой (4px rhythm, type scale,
-   browser surfaces, precision alignment). Добавляется последним,
-   чтобы переопределять частные правила без правки компонентов.
-   ============================================================ */
 :root {
-  /* 4px spatial rhythm — только эти значения в отступах новых блоков */
   --nx-space-1: 4px;  --nx-space-2: 8px;  --nx-space-3: 12px;
   --nx-space-4: 16px; --nx-space-5: 20px; --nx-space-6: 24px;
   --nx-space-8: 32px; --nx-space-10: 40px; --nx-space-12: 48px;
-  /* Type scale: 1.25 (major third) — текучие размеры */
   --nx-t-xs: clamp(10px, 0.62rem + 0.2vw, 11px);
   --nx-t-sm: clamp(11px, 0.68rem + 0.25vw, 12px);
   --nx-t-md: clamp(12px, 0.75rem + 0.3vw, 14px);
@@ -710,20 +696,15 @@
   --nx-t-xl: clamp(18px, 1rem + 1.2vw, 22px);
   --nx-t-2xl: clamp(24px, 1.25rem + 2vw, 34px);
   --nx-t-3xl: clamp(28px, 1.5rem + 3vw, 42px);
-  /* Browser surfaces */
   --nx-selection-bg: #cfe2d5;
   --nx-selection-ink: #1f342f;
   --nx-scroll-thumb: #a9bdb1;
   --nx-scroll-track: #eceae2;
 }
-
-/* 1. Браузерные поверхности: выделение текста, accent, caret, color-scheme. */
 .nx-root { color-scheme: light; accent-color: #4f8b6b; caret-color: #35564e; }
 .nx-root ::selection { background: var(--nx-selection-bg); color: var(--nx-selection-ink); }
 .nx-root .nx-theory-code ::selection { background: #3f6e78; color: #eef6f2; }
 .nx-root input:not([type="range"]), .nx-root textarea { caret-color: #35564e; }
-
-/* 2. Полоса прокрутки: стандартные свойства + WebKit fallback. */
 .nx-root .nx-table-scroll, .nx-root .nx-theory-code pre {
   --scrollbar-thumb: var(--nx-scroll-thumb);
   --scrollbar-track: var(--nx-scroll-track);
@@ -737,16 +718,11 @@
   .nx-root .nx-table-scroll::-webkit-scrollbar-thumb, .nx-root .nx-theory-code pre::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 6px; }
   .nx-root .nx-table-scroll::-webkit-scrollbar-track, .nx-root .nx-theory-code pre::-webkit-scrollbar-track { background: var(--scrollbar-track); }
 }
-
-/* 3. Фокус: видимый, но не мешает мыши (:focus-visible). */
 .nx-root :focus-visible {
   outline: 2px solid #4f8b6b;
   outline-offset: 2px;
   border-radius: 4px;
 }
-
-/* 4. Типографика: balance для заголовков, pretty для абзацев,
-      font-size-adjust для стабильности при подмене шрифтов. */
 .nx-root .nx-page-title, .nx-root .nx-paper-head h2, .nx-root .nx-section-title,
 .nx-root h1, .nx-root h2, .nx-root h3 { text-wrap: balance; }
 .nx-root p, .nx-root li, .nx-root blockquote, .nx-root .nx-page-lede,
@@ -755,21 +731,15 @@
 @supports not (font-size-adjust: from-font) {
   .nx-root .nx-mono, .nx-root code, .nx-root pre { font-size: 0.96em; }
 }
-
-/* 5. Оптическое выравнивание текста в бейджах (progressive enhancement). */
 @supports (text-box: trim-both cap alphabetic) {
   .nx-root .nx-place, .nx-root .nx-me-tag, .nx-root .nx-page-kicker,
   .nx-root .nx-aside-rule b, .nx-root .nx-profile-stat span {
     text-box: trim-both cap alphabetic;
   }
 }
-
-/* 6. Единые состояния hover/active для интерактивных элементов. */
 .nx-root .nx-btn:active, .nx-root .nx-screen-dot:active,
 .nx-root .nx-map-cell:active, .nx-root .nx-track-link:active { transform: translateY(1px); }
 .nx-root .nx-btn:disabled, .nx-root .nx-tab:disabled { opacity: .45; cursor: not-allowed; }
-
-/* 7. Уменьшение движения по запросу операционной системы. */
 @media (prefers-reduced-motion: reduce) {
   .nx-root *, .nx-root *::before, .nx-root *::after {
     animation-duration: .001ms !important;
@@ -778,4 +748,4 @@
     scroll-behavior: auto !important;
   }
 }
-/* Responsive profile: не даём карте модулей выталкивать страницу наружу. */ .nx-root .nx-profile-page { min-width: 0; } .nx-root .nx-profile-map-paper { min-width: 0; max-width: 100%; } .nx-root .nx-map-grid { min-width: 0; }
+ .nx-root .nx-profile-page { min-width: 0; } .nx-root .nx-profile-map-paper { min-width: 0; max-width: 100%; } .nx-root .nx-map-grid { min-width: 0; }

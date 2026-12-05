@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { NxShell } from "@/components/nx/nx-shell";
-import { INDEX_TASKS } from "@/lib/catalog-index";
-import { offlineSolved } from "@/lib/local-progress";
+import { INDEX_TASKS, offlineSolved } from "@/lib/catalog-index";
+
 import { withBase } from "@/lib/base-path";
 import { SpotlightCard } from "@/components/magic/spotlight-card";
 

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@php-ex/db";
-import { CATALOG_GENERATED_AT, CATALOG_VERSION, STATIC_MODULES, STATIC_TASKS } from "@/lib/static-catalog";
+import { CATALOG_GENERATED_AT, CATALOG_VERSION, STATIC_MODULES, STATIC_TASKS } from "@/lib/static-store";
 
 /**
  * Static справочник с долгим TTL + фоновая revalidate.

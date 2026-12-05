@@ -1,10 +1,4 @@
 @import "tailwindcss";
-
-/* ============================================================
-   IDE × бумага — globals.css
-   ============================================================ */
-
-/* ===== IDE-оболочка: холодный хост вокруг бумажных слоёв ===== */
 .ide-shell {
   display: flex;
   flex-direction: column;
@@ -13,8 +7,6 @@
   color: var(--ink);
   font-family: var(--f-body);
 }
-
-/* Статус-бар IDE (хром). */
 .status-bar {
   position: fixed;
   inset-block-start: 0;
@@ -45,7 +37,6 @@
   background: var(--cyan);
   box-shadow: 0 0 0 3px rgba(62, 224, 255, 0.18);
 }
-
 .reading-progress {
   position: absolute;
   inset-inline-start: 0;
@@ -57,8 +48,6 @@
   background: linear-gradient(90deg, var(--cyan), var(--magenta));
   pointer-events: none;
 }
-
-/* Каркес страницы: контент слева, IDE-сайдбар внейшедо/карта */
 .container {
   max-inline-size: 1200px;
   margin-inline: auto;
@@ -72,8 +61,6 @@
 }
 .page-grid > * { min-inline-size: 0; }
 .section { padding-block: 42px; }
-
-/* ===== Бумажный слой: лист бумаги ===== */
 .sheet {
   position: relative;
   background: var(--paper);
@@ -88,7 +75,6 @@
   -webkit-font-smoothing: antialiased;
 }
 .sheet::before {
-  /* Перфорация верхнего края: две отверстия. */
   content: "";
   position: absolute;
   inset-block-start: 11px;
@@ -99,7 +85,6 @@
   background: var(--paper-line3);
 }
 .sheet::after {
-  /* Сетка бумаги (14px, очень тусклая). */
   content: "";
   position: absolute;
   inset: 0;
@@ -109,7 +94,6 @@
   opacity: 0.2;
 }
 .sheet .sheet-body { position: relative; z-index: 1; }
-/* На бумаге заголовки листов — написанная чернь, а не глобальный --ink. */
 .sheet h1, .sheet h2, .sheet h3, .sheet h4,
 .paper h1, .paper h2, .paper h3, .paper h4 { color: var(--paper-ink); }
 .sheet-title {
@@ -152,8 +136,6 @@
   vertical-align: -2px;
   margin-inline-end: 3px;
 }
-
-/* IDE-панели сайдбара (холодные). */
 .ide-panel {
   background: var(--surface);
   border: 1px solid var(--line2);
@@ -170,8 +152,6 @@
   text-transform: uppercase;
   margin-block-end: 10px;
 }
-
-/* ===== Шрифты и типографика ===== */
 h1, h2, h3, .h1, .h2, .h3 {
   font-family: var(--f-display);
   font-weight: 700;
@@ -186,8 +166,6 @@ h1, h2, h3, .h1, .h2, .h3 {
 .lead { color: var(--pencil-soft); font-size: 15px; margin-block-start: 6px; max-inline-size: 720px; }
 .pencil { color: var(--pencil); }
 .pencil-soft { color: var(--pencil-soft); }
-
-/* Кнопки — IDE. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -209,21 +187,17 @@ h1, h2, h3, .h1, .h2, .h3 {
 .btn svg { inline-size: 15px; block-size: 15px; flex-shrink: 0; }
 .btn:hover { color: var(--ide-ink); background: var(--surface); }
 .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
 .btn-primary {
   background: var(--cyan);
   color: var(--bg);
   border-color: transparent;
 }
 .btn-primary:hover { color: var(--bg); filter: brightness(1.12); }
-
 .btn-outline:hover { border-color: var(--cyan); background: var(--surface); }
 .btn-ghost {
   border-color: transparent;
   color: var(--ide-muted);
 }
-
-/* Чипы — холодные IDE как сейчас. */
 .chip {
   display: inline-flex;
   align-items: center;
@@ -238,8 +212,6 @@ h1, h2, h3, .h1, .h2, .h3 {
 }
 .chip svg { inline-size: 12px; block-size: 12px; }
 .chip-ok { color: var(--success); border-color: rgba(61, 220, 151, 0.4); }
-
-/* Печать — фирменный сигнатурный ход: стамп на бумаге. */
 .stamp {
   display: inline-flex;
   align-items: center;
@@ -259,8 +231,6 @@ h1, h2, h3, .h1, .h2, .h3 {
 .stamp-re  { border-color: rgba(255, 178, 36, 0.5);  color: var(--warning); background: rgba(255, 178, 36, 0.06); }
 .stamp-tle { border-color: rgba(91, 93, 223, 0.5);   color: var(--runtime); background: rgba(255, 158, 100, 0.05); }
 .stamp-ml  { border-color: rgba(255, 178, 36, 0.5);  color: var(--warning); background: rgba(255, 178, 36, 0.05); }
-
-/* Таблицы — тёплая сетка строк, без ruled-lines. */
 .table-panel {
   border: 1px solid var(--paper-line2);
   border-radius: var(--r);
@@ -303,10 +273,6 @@ h1, h2, h3, .h1, .h2, .h3 {
 .task-table a.row-link:hover { color: var(--success); }
 .stars-inline { display: inline-flex; align-items: center; gap: 3px; color: var(--warning); }
 .stars-inline svg { inline-size: 12px; block-size: 12px; }
-
-/* Плотная группа кнопок, генерируемая генератором A */
-
-/* Панели задачи */
 .task-columns {
   display: grid;
   grid-template-columns: minmax(0, 0.62fr) minmax(0, 0.38fr);
@@ -341,7 +307,6 @@ h1, h2, h3, .h1, .h2, .h3 {
   word-break: break-word;
 }
 .signature::selection { background: var(--code-bg); color: var(--ink); }
-
 .editor-shell {
   background: var(--code-bg);
   border: 1px solid var(--line2);
@@ -394,8 +359,6 @@ h1, h2, h3, .h1, .h2, .h3 {
 .t-comment { color: var(--ide-faint); font-style: italic; }
 .t-function { color: var(--info); }
 .t-delim { color: var(--ide-muted); }
-
-/* Вердикты */
 .stamp-banner { display: flex; align-items: center; gap: 12px; margin-block-start: 12px; }
 .stamp-banner strong { display: block; font-family: var(--f-hand); font-size: 14px; font-weight: 700; color: var(--paper-ink); }
 .stamp-banner span { display: block; font-size: 12px; color: var(--pencil-soft); }
@@ -408,8 +371,6 @@ h1, h2, h3, .h1, .h2, .h3 {
 .tone-runtime { border-color: rgba(255, 158, 100, 0.5); background: rgba(255, 158, 100, 0.07); }
 .tone-runtime strong { color: var(--runtime); }
 .tone-running strong { color: var(--cyan); }
-
-/* Подсказки, эталоны, тесты — бумажные бланки. */
 .task-editor-column { display: grid; gap: 18px; min-inline-size: 0; }
 .hint-list { display: grid; gap: 10px; }
 .hint-item { display: grid; gap: 8px; }
@@ -446,7 +407,6 @@ h1, h2, h3, .h1, .h2, .h3 {
   padding: 2px 7px;
   white-space: nowrap;
 }
-
 .diff-expected { background: rgba(62, 224, 255, 0.08); }
 .diff-got { background: rgba(255, 84, 112, 0.08); }
 .test-status { font-size: 12px; }
@@ -459,8 +419,6 @@ h1, h2, h3, .h1, .h2, .h3 {
 .solution-item { margin-block-start: 12px; padding: 12px; border: 1px solid var(--paper-line); border-radius: var(--r-sm); }
 .solution-item .signature { margin-block-start: 8px; font-size: 12px; }
 .task-page { padding-block-end: 40px; }
-
-/* Рейтинг, профиль, стрики */
 .tab-row { display: flex; gap: 6px; margin-block-start: 18px; border-block-end: 1px solid var(--paper-line2); }
 .tab {
   appearance: none;
@@ -493,8 +451,6 @@ h1, h2, h3, .h1, .h2, .h3 {
   padding: 2px 7px;
   white-space: nowrap;
 }
-
-/* Карта модулей */
 .track-path { list-style: none; padding: 0; margin: 18px 0 0; position: relative; }
 .track-path::before {
   content: "";
@@ -555,8 +511,6 @@ h1, h2, h3, .h1, .h2, .h3 {
 .track-solved .track-badge { border-color: rgba(61, 220, 151, 0.45); color: var(--success); }
 .track-ahead .track-badge { color: var(--pencil-soft); }
 .streak-icon { inline-size: 12px; block-size: 12px; color: var(--warning); vertical-align: -1px; }
-
-/* Лендинг (T11) */
 .top-list { list-style: none; padding: 0; margin: 0; }
 .top-list li {
   display: grid;
@@ -573,8 +527,6 @@ h1, h2, h3, .h1, .h2, .h3 {
 .how-steps { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 10px; max-inline-size: 720px; }
 .how-steps li { font-size: 15px; color: var(--paper-ink); }
 .how-steps li .mono { color: var(--pencil-soft); margin-inline-end: 6px; }
-
-/* Каталог с фильтрами */
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -620,8 +572,6 @@ h1, h2, h3, .h1, .h2, .h3 {
   border-radius: var(--r-sm);
   background: var(--paper);
 }
-
-/* Теория и песочница */
 .theory-stepper { display: flex; gap: 8px; flex-wrap: wrap; margin-block: 16px; }
 .step-dot {
   inline-size: 44px;
@@ -671,8 +621,6 @@ h1, h2, h3, .h1, .h2, .h3 {
 .paper-figure { position: relative; margin-block-start: 12px; }
 .paper-figure svg { display: block; inline-size: 100%; block-size: auto; color: var(--pencil-soft); }
 .paper-figure text { fill: var(--pencil); }
-
-/* Бумажный слой в теории (PaperSketch) — лист бумаги с карандашной схемой. */
 .paper {
   position: relative;
   display: block;
@@ -701,18 +649,12 @@ h1, h2, h3, .h1, .h2, .h3 {
 }
 .paper svg { position: relative; display: block; width: 100%; height: auto; }
 .paper text { font-family: var(--f-hand); fill: var(--pencil); }
-
-/* Карта задачи */
 .task-columns > aside,
 .page-grid > aside { min-inline-size: 0; }
-
-/* Индикатор загрузки каталога */
 .skeleton {
   background: rgba(74, 66, 56, 0.08);
   border-radius: var(--r);
 }
-
-/* ===== Адаптив ===== */
 @media (max-width: 900px) {
   .page-grid { grid-template-columns: 1fr; }
   .task-columns { grid-template-columns: 1fr; }
@@ -735,8 +677,6 @@ h1, h2, h3, .h1, .h2, .h3 {
   .map-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .editor-foot { flex-wrap: wrap; }
 }
-
-/* IDE хром: шапка, навигация, аккаунт-меню. */
 .nav-links {
   display: flex;
   gap: 4px;
@@ -756,7 +696,6 @@ h1, h2, h3, .h1, .h2, .h3 {
 }
 .nav-links a:hover { color: var(--ide-ink); background: var(--surface); }
 .nav-links a[aria-current="page"] { color: var(--cyan); }
-
 .account-menu {
   display: flex;
   align-items: center;
@@ -780,8 +719,6 @@ h1, h2, h3, .h1, .h2, .h3 {
   opacity: 0.55;
 }
 .account-placeholder:last-child { inline-size: 92px; }
-
-/* IDE хром: шапка, навигация, аккаунт-меню. */
 .icon-btn {
   display: inline-flex;
   align-items: center;
@@ -799,7 +736,6 @@ h1, h2, h3, .h1, .h2, .h3 {
 .icon-btn svg { inline-size: 16px; block-size: 16px; }
 .sound-toggle { gap: 6px; inline-size: auto; padding-inline: 12px; }
 .sound-label { font-size: 12px; font-weight: 600; color: var(--ide-muted); }
-
 .paper-tape {
   position: absolute;
   inset-block-start: -6px;
@@ -813,8 +749,6 @@ h1, h2, h3, .h1, .h2, .h3 {
   border-start-end-radius: 3px;
   background: rgba(74, 66, 56, 0.05);
 }
-
-/* Мап-сет: список решённого. */
 .map-grid { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
 .map-cell {
   display: grid;
@@ -830,8 +764,6 @@ h1, h2, h3, .h1, .h2, .h3 {
 .map-cell:hover { border-color: var(--pencil); color: var(--paper-ink); }
 .map-in_progress { border-color: rgba(255, 178, 36, 0.5); color: var(--warning); }
 .map-solved { border-color: rgba(61, 220, 151, 0.5); color: var(--success); background: rgba(61, 220, 151, 0.06); }
-
-/* Формы auth — бумажные бланки на IDE-фоне. */
 .auth-shell {
   min-block-size: calc(100vh - var(--nav-h));
   display: grid;
@@ -865,7 +797,6 @@ h1, h2, h3, .h1, .h2, .h3 {
 .auth-links a { color: var(--ide-muted); text-decoration: none; }
 .auth-links a:hover { color: var(--cyan); }
 .github-btn { inline-size: 100%; margin-block-start: 10px; }
-
 dialog.auth-dialog {
   margin: auto;
   inline-size: min(440px, calc(100vw - 32px));
@@ -882,7 +813,6 @@ dialog.auth-dialog::backdrop { background: rgba(74, 66, 56, 0.3); }
 .auth-dialog-body h2 { font-family: var(--f-display); font-size: 20px; margin: 0; }
 .auth-dialog-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 6px; }
 .auth-dialog-actions form { display: inline; }
-
 .sidebar-title { font-size: 13px; font-weight: 700; color: var(--pencil-soft); margin-block-end: 10px; }
 .sidebar-list { list-style: none; padding: 0; margin: 0; }
 .sidebar-list li {
@@ -894,11 +824,7 @@ dialog.auth-dialog::backdrop { background: rgba(74, 66, 56, 0.3); }
   font-size: 13px;
 }
 .sidebar-list li span:last-child { font-family: var(--f-mono); color: var(--pencil-soft); }
-
-/* Плотность: выравниваем видимые ритмы в каждом экране. */
 .hero h1 { font-size: 30px; }
-
-/* Кнопки на бумажном листе: тёмные чернила вместо холодного IDE-серого. */
 .sheet .btn-outline,
 .sheet .btn-ghost {
   color: var(--pencil);
@@ -911,7 +837,4 @@ dialog.auth-dialog::backdrop { background: rgba(74, 66, 56, 0.3); }
   background: rgba(74, 66, 56, 0.06);
 }
 .sheet .btn-primary { color: var(--bg); }
-
-/* Hero-лист главной: крупный display-заголовок по DESIGN.md. */
 .hero h1.sheet-title { font-size: 30px; }
-

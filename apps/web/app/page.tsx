@@ -3,17 +3,13 @@ import { HomeCta } from "@/components/magic/home-progress";
 import { HomeTasks } from "@/components/magic/home-tasks";
 import { HeroCodePreview } from "@/components/magic/hero-code-preview";
 import { INDEX_TASKS } from "@/lib/catalog-index";
+import { STATIC_DEMO } from "@/lib/static-mode";
 
 /**
  * Главная полностью статична: данные из локального снимка, без серверных
  * запросов. Клиентские компоненты пробуют /api/* и при недоступности
  * остаются на локальных данных.
  */
-
-/** Статический экспорт без бэкенда / NEXT_PUBLIC_STATIC_EXPORT. */
-const STATIC_MODE =
-  process.env.NEXT_PUBLIC_STATIC_EXPORT === "1" ||
-  process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
 
 export default function HomePage() {
   const testCount = INDEX_TASKS.length * 6;
@@ -24,7 +20,7 @@ export default function HomePage() {
         <div className="home-tui__status home-tui__meta">
           <span>
             PHP 8.6 · {INDEX_TASKS.length} задач · {testCount} тестов
-            {STATIC_MODE ? " · Локальная песочница" : ""}
+            {STATIC_DEMO ? " · Локальная песочница" : ""}
           </span>
         </div>
 

@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { safeFetch } from "@/lib/api";
-import { INDEX_TASKS } from "@/lib/catalog-index";
-import { offlineSolved } from "@/lib/local-progress";
+import { INDEX_TASKS, offlineSolved } from "@/lib/catalog-index";
+
 
 type TaskItem = {
   id: number;

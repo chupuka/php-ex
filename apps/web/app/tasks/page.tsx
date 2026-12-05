@@ -1,5 +1,7 @@
 import { NxCourse } from "@/components/nx/nx-course";
-import { OFFLINE_MODULES, OFFLINE_TASKS } from "@/lib/offline";
+import "../styles/app-catalog.css";
+import "../styles/tui-tasks.css";
+import { INDEX_MODULES, INDEX_TASKS } from "@/lib/catalog-index";
 
 interface ModuleView {
   slug: string;
@@ -11,11 +13,11 @@ interface ModuleView {
   status: "solved" | "current" | "ahead";
 }
 
-/** Единый раздел «Курс» (`/tasks`). SSG: без loading/fallback в DOM. */
+/** Единый раздел «Курс» (`/tasks`). SSG: без loading/fallback в DOM. Лёгкий индекс, без полного снимка. */
 export default function TasksPage() {
-  const views: ModuleView[] = OFFLINE_MODULES
+  const views: ModuleView[] = INDEX_MODULES
     .map((module, ord) => {
-      const items = OFFLINE_TASKS.filter((task) => task.module === module.slug);
+      const items = INDEX_TASKS.filter((task) => task.module === module.slug);
       return {
         slug: module.slug,
         title: module.title,

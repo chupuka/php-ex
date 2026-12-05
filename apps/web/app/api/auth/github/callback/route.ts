@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from "node:crypto";
+﻿import { createHmac, randomUUID } from "node:crypto";
 import { prisma } from "@php-ex/db";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
@@ -6,9 +6,10 @@ import { z } from "zod";
 import { createSession, sessionCookieMaxAge } from "@/lib/auth-core";
 import { nickSchema } from "@/lib/auth-validation";
 import { GITHUB_COOKIE, githubConfig } from "@/lib/github";
+import { withDbDeadline } from "@/lib/db-guard";
 
-/** Приглашение на привязку: подписанная HttpOnly cookie вместо provider_id в URL.
- *  Формат и ключ совпадают с apps/web/app/api/auth/link/route.ts. */
+/** РџСЂРёРіР»Р°С€РµРЅРёРµ РЅР° РїСЂРёРІСЏР·РєСѓ: РїРѕРґРїРёСЃР°РЅРЅР°СЏ HttpOnly cookie РІРјРµСЃС‚Рѕ provider_id РІ URL.
+ *  Р¤РѕСЂРјР°С‚ Рё РєР»СЋС‡ СЃРѕРІРїР°РґР°СЋС‚ СЃ apps/web/app/api/auth/link/route.ts. */
 const LINK_COOKIE = "php_ex_link_pending";
 const LINK_TTL_SECONDS = 600;
 
@@ -26,7 +27,7 @@ const profileSchema = z.object({
   email: z.string().email().nullable().optional(),
 });
 
-/** Обмен кода на токен и получение профиля. API-база переопределяется в smoke. */
+/** РћР±РјРµРЅ РєРѕРґР° РЅР° С‚РѕРєРµРЅ Рё РїРѕР»СѓС‡РµРЅРёРµ РїСЂРѕС„РёР»СЏ. API-Р±Р°Р·Р° РїРµСЂРµРѕРїСЂРµРґРµР»СЏРµС‚СЃСЏ РІ smoke. */
 async function fetchProfile(code: string, config: NonNullable<ReturnType<typeof githubConfig>>) {
   const tokenResponse = await fetch(config.token, {
     method: "POST",
@@ -46,7 +47,7 @@ async function fetchProfile(code: string, config: NonNullable<ReturnType<typeof 
 
 export async function GET(request: Request) {
   const config = githubConfig();
-  if (!config) return NextResponse.json({ error: { code: "NOT_FOUND", message: "GitHub недоступен" } }, { status: 404 });
+  if (!config) return NextResponse.json({ error: { code: "NOT_FOUND", message: "GitHub РЅРµРґРѕСЃС‚СѓРїРµРЅ" } }, { status: 404 });
 
   const params = new URL(request.url).searchParams;
   const code = params.get("code");
@@ -54,16 +55,16 @@ export async function GET(request: Request) {
   const store = await cookies();
   const expected = store.get(GITHUB_COOKIE)?.value;
   if (!code || !state || !expected || state !== expected) {
-    return NextResponse.json({ error: { code: "BAD_STATE", message: "Неверный state OAuth" } }, { status: 400 });
+    return NextResponse.json({ error: { code: "BAD_STATE", message: "РќРµРІРµСЂРЅС‹Р№ state OAuth" } }, { status: 400 });
   }
 
   const profile = await fetchProfile(code, config);
   if (!profile) {
-    return NextResponse.json({ error: { code: "OAUTH_FAILED", message: "Не удалось получить профиль GitHub" } }, { status: 400 });
+    return NextResponse.json({ error: { code: "OAUTH_FAILED", message: "РќРµ СѓРґР°Р»РѕСЃСЊ РїРѕР»СѓС‡РёС‚СЊ РїСЂРѕС„РёР»СЊ GitHub" } }, { status: 400 });
   }
 
   const providerId = String(profile.id);
-  const linked = await prisma.user.findUnique({ where: { oauthGithubId: providerId } });
+  const linked = await withDbDeadline(() => prisma.user.findUnique({ where: { oauthGithubId: providerId } }), () => null);
   if (linked && !linked.isGuest) {
     const token = await createSession(linked.id);
     const response = NextResponse.redirect(`${process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}/track`);
@@ -74,14 +75,15 @@ export async function GET(request: Request) {
     return response;
   }
 
-  // Email занят другим аккаунтом — автослияние запрещено, требуется подтверждение.
+  // Email Р·Р°РЅСЏС‚ РґСЂСѓРіРёРј Р°РєРєР°СѓРЅС‚РѕРј вЂ” Р°РІС‚РѕСЃР»РёСЏРЅРёРµ Р·Р°РїСЂРµС‰РµРЅРѕ, С‚СЂРµР±СѓРµС‚СЃСЏ РїРѕРґС‚РІРµСЂР¶РґРµРЅРёРµ.
   if (profile.email) {
-    const byEmail = await prisma.user.findUnique({ where: { email: profile.email } });
+    const profileEmail = profile.email;
+    const byEmail = await withDbDeadline(() => prisma.user.findUnique({ where: { email: profileEmail } }), () => null);
     if (byEmail && !byEmail.isGuest && byEmail.oauthGithubId !== providerId) {
       const base = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
       const response = NextResponse.redirect(`${base}/auth/link?email=${encodeURIComponent(profile.email)}`);
-      // Подтверждение живёт в подписанной cookie: подделать provider_id нельзя,
-      // потребитель проверит сессию + пароль + email + занятость привязки.
+      // РџРѕРґС‚РІРµСЂР¶РґРµРЅРёРµ Р¶РёРІС‘С‚ РІ РїРѕРґРїРёСЃР°РЅРЅРѕР№ cookie: РїРѕРґРґРµР»Р°С‚СЊ provider_id РЅРµР»СЊР·СЏ,
+      // РїРѕС‚СЂРµР±РёС‚РµР»СЊ РїСЂРѕРІРµСЂРёС‚ СЃРµСЃСЃРёСЋ + РїР°СЂРѕР»СЊ + email + Р·Р°РЅСЏС‚РѕСЃС‚СЊ РїСЂРёРІСЏР·РєРё.
       response.cookies.set(LINK_COOKIE, signPendingLink(providerId, profile.email), {
         httpOnly: true, sameSite: "lax", secure: config.callback.startsWith("https"), path: "/", maxAge: LINK_TTL_SECONDS,
       });
@@ -90,20 +92,24 @@ export async function GET(request: Request) {
     }
   }
 
-  // Новый аккаунт: ник из login, при коллизии добавляем суффикс.
+  // РќРѕРІС‹Р№ Р°РєРєР°СѓРЅС‚: РЅРёРє РёР· login, РїСЂРё РєРѕР»Р»РёР·РёРё РґРѕР±Р°РІР»СЏРµРј СЃСѓС„С„РёРєСЃ.
   let nick = nickSchema.safeParse(profile.login.replace(/[^A-Za-z0-9_-]/g, "-").slice(0, 24))?.data ?? `gh_${providerId}`;
   if (nick.length < 3) nick = `gh_${providerId}`;
-  while (await prisma.user.findUnique({ where: { nick }, select: { id: true } })) {
+  while (await withDbDeadline(() => prisma.user.findUnique({ where: { nick }, select: { id: true } }), () => null)) {
     nick = `${nick.slice(0, 18)}_${randomUUID().slice(0, 4)}`;
   }
-  const user = await prisma.user.create({
-    data: {
-      nick,
-      email: profile.email ?? `github-${providerId}@php-ex.local`,
-      oauthGithubId: providerId,
-      emailVerified: new Date(),
-    },
-  });
+  const user = await withDbDeadline(
+    () => prisma.user.create({
+      data: {
+        nick,
+        email: profile.email ?? `github-${providerId}@php-ex.local`,
+        oauthGithubId: providerId,
+        emailVerified: new Date(),
+      },
+    }),
+    () => null,
+  );
+  if (!user) return NextResponse.json({ error: { code: "SERVICE_UNAVAILABLE", message: "База данных недоступна" } }, { status: 503 });
   const token = await createSession(user.id);
   const response = NextResponse.redirect(`${process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"}/track`);
   response.cookies.set("php_ex_session", token, {

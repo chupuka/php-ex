@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { Prisma, prisma } from "@php-ex/db";
+import { prisma } from "@php-ex/db";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { z } from "zod";
@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { constantTimeEqual, verifyPassword } from "@/lib/auth-core";
 import { forbidden, originAllowed } from "@/lib/csrf";
 import { allow } from "@/lib/rate-limit";
+import { withDbDeadline } from "@/lib/db-guard";
 
 /**
  * Подтверждение привязки GitHub к текущему аккаунту. Приглашение выдаёт только
@@ -83,7 +84,10 @@ export async function POST(request: Request) {
     );
   }
 
-  const linked = await prisma.user.findUnique({ where: { oauthGithubId: pending.pid }, select: { id: true } });
+  const linked = await withDbDeadline(
+    () => prisma.user.findUnique({ where: { oauthGithubId: pending.pid }, select: { id: true } }),
+    () => null,
+  );
   if (linked && linked.id !== user.id) {
     return NextResponse.json(
       { error: { code: "LINK_CONFLICT", message: "GitHub-аккаунт уже привязан к другому профилю" } },
@@ -91,17 +95,18 @@ export async function POST(request: Request) {
     );
   }
 
-  try {
-    await prisma.user.update({ where: { id: user.id }, data: { oauthGithubId: pending.pid } });
-  } catch (error) {
-    // Гонка двух привязок: уникальный oauth_github_id (P2002).
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return NextResponse.json(
-        { error: { code: "LINK_CONFLICT", message: "GitHub-аккаунт уже привязан к другому профилю" } },
-        { status: 409 },
-      );
-    }
-    throw error;
+  const linkedOk = await withDbDeadline(
+    async () => {
+      await prisma.user.update({ where: { id: user.id }, data: { oauthGithubId: pending.pid } });
+      return true;
+    },
+    () => false, // гонка P2002 или недоступная БД
+  );
+  if (!linkedOk) {
+    return NextResponse.json(
+      { error: { code: "LINK_CONFLICT", message: "GitHub-аккаунт уже привязан к другому профилю" } },
+      { status: 409 },
+    );
   }
 
   const response = NextResponse.json({ linked: true });

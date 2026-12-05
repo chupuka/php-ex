@@ -4,6 +4,7 @@ import { prisma } from "@php-ex/db";
 import { getCurrentUser } from "@/lib/auth";
 import { forbidden, originAllowed } from "@/lib/csrf";
 import { allow } from "@/lib/rate-limit";
+import { withDbDeadline } from "@/lib/db-guard";
 import { runSandbox, type SandboxResult } from "@/lib/sandbox";
 
 /**
@@ -46,7 +47,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ scr
   if (!Number.isInteger(screenId) || !parsed.success) {
     return NextResponse.json({ error: { code: "BAD_REQUEST", message: "Некорректные данные" } }, { status: 400 });
   }
-  const screen = await prisma.theoryScreen.findUnique({ where: { id: screenId }, select: { id: true, exampleCode: true } });
+  const screen = await withDbDeadline(
+    () => prisma.theoryScreen.findUnique({ where: { id: screenId }, select: { id: true, exampleCode: true } }),
+    () => null,
+  );
   if (!screen) return NextResponse.json({ error: { code: "NOT_FOUND", message: "Экран не найден" } }, { status: 404 });
 
   let result: SandboxResult;
@@ -64,11 +68,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ scr
 
   let saved = false;
   if (verdict === "AC" && user) {
-    await prisma.theoryProgress.upsert({
-      where: { userId_screenId: { userId: user.id, screenId } },
-      create: { userId: user.id, screenId, solvedAt: new Date(), code: parsed.data.code },
-      update: { solvedAt: new Date(), code: parsed.data.code },
-    });
+    await withDbDeadline(
+      () => prisma.theoryProgress.upsert({
+        where: { userId_screenId: { userId: user.id, screenId } },
+        create: { userId: user.id, screenId, solvedAt: new Date(), code: parsed.data.code },
+        update: { solvedAt: new Date(), code: parsed.data.code },
+      }),
+      () => null,
+    );
     saved = true;
   }
 

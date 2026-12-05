@@ -1,6 +1,7 @@
 import { prisma } from "@php-ex/db";
 import { NextResponse } from "next/server";
 import { getActor } from "@/lib/guest";
+import { withDbDeadline } from "@/lib/db-guard";
 import { sanitizeTestResultsForClient } from "@/lib/serialize-task";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       try {
         for (let attempt = 0; attempt < MAX_POLLS; attempt++) {
           if (request.signal.aborted) return;
-          const submission = await prisma.submission.findUnique({ where: { id } });
+          const submission = await withDbDeadline(
+            () => prisma.submission.findUnique({ where: { id } }),
+            () => null,
+          );
           if (!submission || submission.userId !== actor.userId) {
             controller.enqueue(encoder.encode(`event: error\ndata: {"message":"Отправка не найдена"}\n\n`));
             return;

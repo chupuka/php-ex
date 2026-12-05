@@ -1,10 +1,3 @@
-/* ============================================================
-   magic-command.css — плавающий командный док + нативный диалог
-   быстрого перехода. Подключение: import "./styles/magic-command.css"
-   и <CommandDock /> в layout.tsx. Палитра и токены из app-shell.css.
-   ============================================================ */
-
-/* --- Док (под нативным top-layer диалогом) --- */
 .magic-cmd-dock {
   position: fixed;
   inset-inline: 0;
@@ -29,10 +22,9 @@
   transition: border-color .15s ease, color .15s ease;
 }
 .magic-cmd-dock:hover {
-  border-color: var(--accent-edge, rgb(255 166 61 / .35));
+  border-color: var(--accent-edge, rgb(62 224 255 / .35));
   color: var(--ink, #F2F2F5);
 }
-
 .magic-cmd-dock__key,
 .magic-cmd-dock__ctrl,
 .magic-cmd kbd {
@@ -49,7 +41,7 @@
   font: 500 11px/1 var(--mono-font, ui-monospace, Consolas, monospace);
 }
 .magic-cmd-dock__key {
-  color: var(--accent, #FFA63D);
+  color: var(--accent, #3EE0FF);
 }
 .magic-cmd-dock__hint {
   white-space: nowrap;
@@ -62,12 +54,9 @@
   font-size: 10px;
   color: var(--ink-3, #6E6E77);
 }
-
-/* --- Нативный диалог: display только в открытом состоянии --- */
 dialog.magic-cmd[open] {
   display: block;
 }
-
 .magic-cmd {
   width: min(620px, calc(100vw - 24px));
   max-height: min(70dvh, 620px);
@@ -81,8 +70,6 @@ dialog.magic-cmd[open] {
   color: var(--ink, #F2F2F5);
   font: 400 13px/1.5 var(--body-font, system-ui, sans-serif);
 }
-
-/* Модальные стили: без этой пары жесты прокрутки уходят на страницу. */
 dialog.magic-cmd:modal {
   overscroll-behavior: contain;
 }
@@ -93,7 +80,6 @@ dialog.magic-cmd:modal {
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
-
 .magic-cmd__head {
   display: flex;
   gap: 8px;
@@ -131,13 +117,11 @@ dialog.magic-cmd:modal {
 .magic-cmd__close:hover {
   color: var(--ink, #F2F2F5);
 }
-
 .magic-cmd__results {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-
 .magic-cmd__row {
   display: grid;
   grid-template-columns: 48px 1fr auto;
@@ -155,12 +139,12 @@ dialog.magic-cmd:modal {
 }
 .magic-cmd__row.is-active {
   background: var(--surface-3, #26262B);
-  box-shadow: inset 2px 0 0 var(--accent, #FFA63D);
+  box-shadow: inset 2px 0 0 var(--accent, #3EE0FF);
   color: var(--ink, #F2F2F5);
 }
 .magic-cmd__num {
   font: 500 12px/1 var(--mono-font, ui-monospace, Consolas, monospace);
-  color: var(--accent, #FFA63D);
+  color: var(--accent, #3EE0FF);
 }
 .magic-cmd__title {
   min-width: 0;
@@ -179,7 +163,6 @@ dialog.magic-cmd:modal {
 .magic-cmd__row--module .magic-cmd__num {
   color: var(--ink-2, #A1A1AA);
 }
-
 .magic-cmd__random {
   display: flex;
   align-items: center;
@@ -188,10 +171,10 @@ dialog.magic-cmd:modal {
   min-height: 44px;
   margin-block-start: 6px;
   padding: 8px 12px;
-  border: 1px solid var(--accent-edge, rgb(255 166 61 / .35));
+  border: 1px solid var(--accent-edge, rgb(62 224 255 / .35));
   border-radius: 10px;
   background: transparent;
-  color: var(--accent, #FFA63D);
+  color: var(--accent, #3EE0FF);
   font: 500 12px/1.4 var(--body-font, system-ui, sans-serif);
   text-align: start;
   cursor: pointer;
@@ -199,9 +182,8 @@ dialog.magic-cmd:modal {
 .magic-cmd__random:hover,
 .magic-cmd__random.is-active {
   background: var(--surface-3, #26262B);
-  box-shadow: inset 2px 0 0 var(--accent, #FFA63D);
+  box-shadow: inset 2px 0 0 var(--accent, #3EE0FF);
 }
-
 .magic-cmd__empty,
 .magic-cmd__state {
   margin: 0;
@@ -219,21 +201,18 @@ dialog.magic-cmd:modal {
 .magic-cmd__state button {
   min-height: 44px;
   padding: 8px 16px;
-  border: 1px solid var(--accent-edge, rgb(255 166 61 / .35));
+  border: 1px solid var(--accent-edge, rgb(62 224 255 / .35));
   border-radius: 10px;
   background: transparent;
-  color: var(--accent, #FFA63D);
+  color: var(--accent, #3EE0FF);
   font: 500 12px/1.4 var(--body-font, system-ui, sans-serif);
   cursor: pointer;
 }
-
-/* Видимый фокус — 2px янтаря, без выключения нативного индикатора. */
 .magic-cmd-dock:focus-visible,
 .magic-cmd :is(a, button, input):focus-visible {
-  outline: 2px solid var(--accent, #FFA63D);
+  outline: 2px solid var(--accent, #3EE0FF);
   outline-offset: 2px;
 }
-
 @media (max-width: 620px) {
   .magic-cmd-dock {
     inset-block-end: 12px;
@@ -248,7 +227,6 @@ dialog.magic-cmd:modal {
     padding: 14px;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .magic-cmd-dock,
   .magic-cmd-dock__key,

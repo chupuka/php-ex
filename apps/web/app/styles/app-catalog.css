@@ -1,10 +1,3 @@
-/* php-ex — /tasks и /track под living-dark graphite+amber (как лендинг).
-   Только переопределения CSS: все .nx-* классы и DOM остаются нетронутыми.
-   Токены --ht-* и глобальные токены не переопределяются — читаем --bg-canvas,
-   --surface-*, --hairline, --ink*, --accent*, --success, --display, --mono-font и т.д.
-   Селекторы с body:has(...) имеют запас specificity над tui-tasks.css и nx.css. */
-
-/* ── База страниц ─────────────────────────────────────────────── */
 body:has(.tui-tasks) .tui-tasks,
 body:has(.tui-tasks) .nx-root,
 body:has(.nx-track-page) .nx-root {
@@ -18,7 +11,6 @@ body:has(.nx-track-page) .nx-root {
 }
 body:has(.tui-tasks) .nx-root ::selection,
 body:has(.nx-track-page) .nx-root ::selection { background: var(--accent-glow); color: var(--ink); }
-
 body:has(.tui-tasks) .nx-page,
 body:has(.nx-track-page) .nx-page {
   width: min(1240px, 100%);
@@ -27,8 +19,6 @@ body:has(.nx-track-page) .nx-page {
   color: var(--ink);
   min-width: 0;
 }
-
-/* ── Шапка: зеркало home-tui.css (49-76) для всех nx-страниц ─── */
 body:has(.tui-tasks) .nx-topbar,
 body:has(.nx-page) .nx-topbar {
   background: rgb(23 23 26 / .96);
@@ -80,8 +70,6 @@ body:has(.tui-tasks) .nx-mobile-nav a,
 body:has(.nx-page) .nx-mobile-nav a { color: var(--ink-2); transition: color .15s ease; }
 body:has(.tui-tasks) .nx-mobile-nav a[aria-current="page"],
 body:has(.nx-page) .nx-mobile-nav a[aria-current="page"] { background: var(--surface-3); color: var(--ink); }
-
-/* ── Фокус: опционал 2px, жёлтый акцент во всех скоупах ──────── */
 body:has(.tui-tasks) .nx-root :focus-visible,
 body:has(.nx-track-page) .nx-root :focus-visible,
 body:has(.tui-tasks) .nx-topbar :focus-visible,
@@ -93,8 +81,6 @@ body:has(.nx-page) .nx-topbar :focus-visible {
 body:has(.tui-tasks) .nx-root .nx-filters select:focus-visible {
   border-color: var(--accent);
 }
-
-/* ── Компактный заголовок страницы (/tasks и /track) ──────────── */
 body:has(.tui-tasks) .nx-root .nx-page-head,
 body:has(.nx-track-page) .nx-root .nx-page-head { margin-bottom: 14px; }
 body:has(.tui-tasks) .nx-root .nx-page-kicker,
@@ -141,8 +127,6 @@ body:has(.nx-track-page) .nx-root .nx-page-lede {
   max-width: 62ch;
   margin: 0;
 }
-
-/* ═══ /tasks — каталог ══════════════════════════════════════════ */
 body:has(.tui-tasks) .nx-root .nx-paper,
 body:has(.tui-tasks) .nx-root .nx-tasks-paper {
   position: relative;
@@ -155,8 +139,6 @@ body:has(.tui-tasks) .nx-root .nx-tasks-paper {
   box-shadow: var(--block-shadow);
 }
 body:has(.tui-tasks) .nx-root .nx-paper::after { display: none; }
-
-/* Единая компактная строка фильтров. */
 body:has(.tui-tasks) .nx-root .nx-tasks-head {
   display: flex;
   flex-wrap: wrap;
@@ -251,8 +233,6 @@ body:has(.tui-tasks) .nx-root .nx-btn-primary:hover {
   color: var(--on-accent);
 }
 body:has(.tui-tasks) .nx-root .nx-btn:active { transform: none; }
-
-/* Компактная строка-сводка под фильтрами (существующие .nx-paper-head/.nx-hint). */
 body:has(.tui-tasks) .nx-root .nx-tasks-filter-head {
   align-items: center;
   gap: 12px;
@@ -270,8 +250,6 @@ body:has(.tui-tasks) .nx-root .nx-hint {
   color: var(--ink-3);
   font: 400 11px/1.4 var(--mono-font);
 }
-
-/* Плотная таблица как на лендинге. */
 body:has(.tui-tasks) .nx-root .nx-table-scroll {
   margin-top: 12px;
   min-width: 0;
@@ -279,7 +257,7 @@ body:has(.tui-tasks) .nx-root .nx-table-scroll {
   border: 1px solid var(--hairline);
   border-radius: 12px;
   background: var(--surface-1);
-  overflow-x: auto; /* e2e проверяет горизонтальный скролл — сохраняем. */
+  overflow-x: auto;
 }
 body:has(.tui-tasks) .nx-root .nx-table {
   width: 100%;
@@ -339,7 +317,6 @@ body:has(.tui-tasks) .nx-root .nx-link {
   transition: color .15s ease;
 }
 body:has(.tui-tasks) .nx-root .nx-link:hover { color: var(--accent-hi); }
-/* Каталог: однострочное описание под названием и статус в правой колонке. */
 body:has(.tui-tasks) .nx-root .nx-row-desc {
   display: block;
   margin-top: 3px;
@@ -417,11 +394,10 @@ body:has(.tui-tasks) .nx-root .nx-dot.in_progress { background: var(--accent); }
 body:has(.tui-tasks) .nx-root .nx-dot.solved { background: var(--success); }
 body:has(.tui-tasks) .nx-root .nx-row-solved,
 body:has(.tui-tasks) .nx-root .nx-row-solved:hover {
-  background: rgb(86 217 163 / .05) !important; /* перебивает !important из nx.css */
+  background: rgb(86 217 163 / .05) !important;
 }
 body:has(.tui-tasks) .nx-root .nx-row-solved .nx-link { color: var(--success); }
 body:has(.tui-tasks) .nx-root .nx-row-solved .nx-pct { color: var(--success); }
-
 body:has(.tui-tasks) .nx-root .nx-tasks-foot {
   display: flex;
   flex-wrap: wrap;
@@ -464,8 +440,6 @@ body:has(.tui-tasks) .nx-root .nx-skeleton-grid > div {
   border-radius: 10px;
   background: var(--surface-2);
 }
-
-/* ═══ /track — карта модулей ════════════════════════════════════ */
 body:has(.nx-track-page) .nx-root .nx-page-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
@@ -475,16 +449,6 @@ body:has(.nx-track-page) .nx-root .nx-page-grid {
   min-width: 0;
 }
 body:has(.nx-track-page) .nx-root .nx-paper,
-body:has(.nx-track-page) .nx-root .nx-track-paper {
-  position: relative;
-  margin: 0;
-  min-width: 0;
-  padding: 20px;
-  border: 1px solid var(--hairline);
-  border-radius: 14px;
-  background: var(--surface-1);
-  box-shadow: var(--block-shadow);
-}
 body:has(.nx-track-page) .nx-root .nx-paper::after { display: none; }
 body:has(.nx-track-page) .nx-root .nx-paper-head {
   display: flex;
@@ -508,7 +472,6 @@ body:has(.nx-track-page) .nx-root .nx-paper-head .nx-hint {
   text-transform: uppercase;
   white-space: nowrap;
 }
-
 body:has(.nx-track-page) .nx-root .nx-track-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -552,7 +515,7 @@ body:has(.nx-track-page) .nx-root .nx-track-badge {
   min-width: 28px;
   border: 1px solid var(--accent-edge);
   border-radius: 8px;
-  background: rgb(255 166 61 / .12);
+  background: rgb(62 224 255 / .12);
   color: var(--accent);
 }
 body:has(.nx-track-page) .nx-root .nx-track-badge svg { width: 16px; height: 16px; color: var(--accent); }
@@ -564,7 +527,7 @@ body:has(.nx-track-page) .nx-root .nx-track-num {
 body:has(.nx-track-page) .nx-root .nx-track-dot { width: 5px; height: 5px; background: var(--accent); }
 body:has(.nx-track-page) .nx-root .nx-track-node.current .nx-track-badge {
   border-color: var(--accent-edge);
-  background: rgb(255 166 61 / .16);
+  background: rgb(62 224 255 / .16);
 }
 body:has(.nx-track-page) .nx-root .nx-track-node.solved .nx-track-badge {
   border-color: rgb(86 217 163 / .35);
@@ -592,25 +555,6 @@ body:has(.nx-track-page) .nx-root .nx-track-title {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-body:has(.nx-track-page) .nx-root .nx-track-meter {
-  display: block;
-  width: 100%;
-  height: 4px;
-  margin: 2px 0;
-  border-radius: 100px;
-  background: var(--surface-3);
-  overflow: hidden;
-}
-body:has(.nx-track-page) .nx-root .nx-track-meter i {
-  display: block;
-  height: 100%;
-  max-width: 100%; /* инлайн-width из TSX сохраняем */
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--accent-lo), var(--accent));
-  transition: width .2s ease;
-}
-body:has(.nx-track-page) .nx-root .nx-track-node.solved .nx-track-meter i { background: var(--success); }
-body:has(.nx-track-page) .nx-root .nx-track-node.ahead .nx-track-meter i { background: var(--ink-3); }
 body:has(.nx-track-page) .nx-root .nx-track-meta {
   display: flex;
   align-items: center;
@@ -643,9 +587,8 @@ body:has(.nx-track-page) .nx-root .nx-tst {
   white-space: nowrap;
 }
 body:has(.nx-track-page) .nx-root .nx-tst-done { background: rgb(86 217 163 / .12); color: var(--success); }
-body:has(.nx-track-page) .nx-root .nx-tst-current { background: rgb(255 166 61 / .14); color: var(--accent); }
+body:has(.nx-track-page) .nx-root .nx-tst-current { background: rgb(62 224 255 / .14); color: var(--accent); }
 body:has(.nx-track-page) .nx-root .nx-tst-ahead { background: var(--surface-3); color: var(--ink-3); }
-
 body:has(.nx-track-page) .nx-root .nx-aside-card {
   position: sticky;
   top: 20px;
@@ -680,8 +623,6 @@ body:has(.nx-track-page) .nx-root .nx-aside-rule b {
   font-variant-numeric: tabular-nums;
 }
 body:has(.nx-track-page) .nx-root .nx-aside-rule.neg b { color: var(--danger); }
-
-/* ── Адаптив: без горизонтального переполнения страницы ─────── */
 @media (max-width: 900px) {
   body:has(.tui-tasks) .nx-root .nx-page,
   body:has(.nx-track-page) .nx-root .nx-page { padding: 20px 18px 48px; }
@@ -705,7 +646,6 @@ body:has(.nx-track-page) .nx-root .nx-aside-rule.neg b { color: var(--danger); }
   body:has(.tui-tasks) .nx-nav a,
   body:has(.nx-page) .nx-nav a { padding: 0 6px; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   body:has(.tui-tasks) .nx-root *,
   body:has(.tui-tasks) .nx-root *::before,

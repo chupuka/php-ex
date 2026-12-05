@@ -1,7 +1,7 @@
 /**
  * Локальный прогресс из localStorage — без импорта полного снимка каталога.
- * Вынесен из lib/offline.ts, чтобы /, /rating и command palette не грузили
- * 322 КБ JSON с теорией/тестами/решениями.
+ * Отдельный лёгкий модуль; lib/static-store.ts re-export'ит его как часть
+ * единого стора, а лёгкие роуты могут брать его напрямую, не тянув snapshot.
  */
 export const KEY_TASKS = "php-ex:offline:solved";
 export const KEY_THEORY = "php-ex:offline:theory";

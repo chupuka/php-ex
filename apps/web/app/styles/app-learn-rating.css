@@ -1,9 +1,3 @@
-/* php-ex — /learn/[module] и /rating в living-dark graphite+amber.
-   Только переопределения: DOM, классы и e2e-селекторы не меняются.
-   Палитка берётся из токенов app-shell.css (body:has(.nx-page)), не переопределяется. */
-
-/* ── Шапка: зеркало home-tui.css:49-76, но только для theory/rating,
-   чтобы не конфликтовать с правилами .tui-tasks другого воркера. ── */
 body:has(.nx-learn-page) .nx-topbar,
 body:has(.nx-rating-page) .nx-topbar {
   background: rgb(23 23 26 / .96);
@@ -64,8 +58,6 @@ body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
   background: var(--surface-3);
   color: var(--ink);
 }
-
-/* ── Общая база страниц ── */
 .nx-learn-page,
 .nx-rating-page {
   color-scheme: dark;
@@ -127,8 +119,6 @@ body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
 }
 .nx-learn-page .nx-paper::after,
 .nx-rating-page .nx-paper::after { display: none; }
-
-/* Фокус только внутри этих страниц — акцентный, 2px, внутрь. */
 .nx-learn-page :focus-visible,
 .nx-rating-page :focus-visible,
 .nx-learn-page .nx-table-scroll:focus-visible,
@@ -140,8 +130,6 @@ body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
 .nx-rating-page ::selection { background: var(--accent-glow); color: var(--ink); }
 .nx-learn-page a,
 .nx-rating-page a { text-decoration: none; }
-
-/* ── /learn: настоящая двухколоночная сетка на существующих обёртках ── */
 .nx-learn-page .nx-paper {
   display: grid;
   grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
@@ -287,7 +275,6 @@ body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
   color: var(--accent-hi);
   font: inherit;
 }
-/* Подсветка PHP-ключевых слов, если markdown разметил их classes. */
 .nx-learn-page .nx-theory-body .token.keyword,
 .nx-learn-page .nx-theory-body .k,
 .nx-learn-page .nx-theory-body .php-keyword { color: var(--accent-hi); font-weight: 600; }
@@ -297,8 +284,6 @@ body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
 .nx-learn-page .nx-theory-body .c { color: var(--ink-3); font-style: italic; }
 .nx-learn-page .nx-theory-body .token.number,
 .nx-learn-page .nx-theory-body .n { color: var(--accent); }
-
-/* Редактор примера — тёмная код-панель. */
 .nx-learn-page .nx-theory-editor {
   grid-column: 2;
   grid-row: 2;
@@ -335,7 +320,6 @@ body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
 .nx-learn-page .nx-mono { font-family: var(--mono-font); }
 .nx-learn-page .nx-theory-status { color: var(--ink-2); }
 .nx-learn-page .nx-theory-code { background: var(--surface-2); position: relative; }
-/* Редактируемый практический шаг: зачёт только после AC. */
 .nx-learn-page .nx-theory-input {
   display: block;
   width: 100%;
@@ -356,7 +340,7 @@ body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
   overscroll-behavior: contain;
   scrollbar-color: var(--ink-3) var(--surface-2);
 }
-.nx-learn-page .nx-theory-input:focus-visible { outline: 2px solid var(--accent, #FFA63D); outline-offset: -2px; }
+.nx-learn-page .nx-theory-input:focus-visible { outline: 2px solid var(--accent, #3EE0FF); outline-offset: -2px; }
 .nx-learn-page .nx-theory-verdict-ac { color: var(--success, #56D9A3); }
 .nx-learn-page .nx-theory-verdict-wa,
 .nx-learn-page .nx-theory-verdict-re { color: var(--danger, #FA586A); }
@@ -457,8 +441,6 @@ body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
 .nx-learn-page .nx-btn-secondary { background: var(--surface-2); color: var(--ink-2); }
 .nx-learn-page .nx-btn:disabled { opacity: .45; cursor: not-allowed; }
 .nx-learn-page .nx-btn svg { width: 15px; height: 15px; flex: 0 0 auto; }
-
-/* ── /rating: основная колонка + сайдбар ── */
 .nx-rating-page .nx-page-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
@@ -632,16 +614,13 @@ body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
   font: 700 9px/1 var(--mono-font);
   vertical-align: middle;
 }
-/* Своя строка подсвечена акцентом: фон + левая акцентная полоса. */
 .nx-rating-page .nx-rating-table tbody tr.nx-me {
-  background: rgb(255 166 61 / .08);
+  background: rgb(62 224 255 / .08);
   box-shadow: inset 2px 0 0 var(--accent);
 }
-.nx-rating-page .nx-rating-table tbody tr.nx-me:hover { background: rgb(255 166 61 / .12); }
+.nx-rating-page .nx-rating-table tbody tr.nx-me:hover { background: rgb(62 224 255 / .12); }
 .nx-rating-page .nx-rating-table tbody tr.nx-me td { color: var(--ink); font-weight: 600; }
 .nx-rating-page .nx-rating-table tbody tr.nx-me .nx-num { color: var(--accent-hi); }
-
-/* Сайдбар «Правила». */
 .nx-rating-page .nx-aside-card {
   min-width: 0;
   padding: 20px;
@@ -673,14 +652,11 @@ body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
   white-space: nowrap;
 }
 .nx-rating-page .nx-aside-rule.neg b { color: var(--danger); }
-/* Убираем нативную «бумажную» подложку .nx-card из nx.css. */
 .nx-rating-page .nx-aside-card.nx-card {
   border-color: var(--hairline);
   background: var(--surface-1);
   box-shadow: var(--block-shadow);
 }
-
-/* ── Адаптив ── */
 @media (max-width: 900px) {
   .nx-learn-page .nx-paper { grid-template-columns: minmax(0, 1fr); gap: 18px; }
   .nx-learn-page .nx-screens {
@@ -701,8 +677,6 @@ body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
 @media (max-width: 760px) {
   .nx-rating-page .nx-page-grid { grid-template-columns: minmax(0, 1fr); }
   .nx-rating-page .nx-aside-card { position: static; }
-  /* Данные в td не дублируем через ::before: в DOM нет data-label.
-     Оставляем горизонтальный скролл — aria-регион остаётся доступным. */
   .nx-rating-page .nx-rating-table { min-width: 520px; }
 }
 @media (max-width: 620px) {
@@ -714,7 +688,6 @@ body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
   .nx-rating-page .nx-tabs { width: 100%; }
   .nx-rating-page .nx-tab { flex: 1 1 auto; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .nx-learn-page *,
   .nx-learn-page *::before,

@@ -1,0 +1,10 @@
+{
+  "extends": "./apps/web/tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "baseUrl": "./apps/web",
+    "paths": { "@/*": ["./*"] }
+  },
+  "include": ["apps/web/**/*.ts", "apps/web/**/*.tsx", "apps/web/next-env.d.ts"],
+  "exclude": ["node_modules", "apps/web/node_modules", "apps/web/.next", "apps/web/out", "apps/web/dist", "apps/judge", "packages", "e2e", "scripts"]
+}

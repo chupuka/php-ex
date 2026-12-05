@@ -1,5 +1,3 @@
-/* Компактная верхняя панель статуса: навигация живёт только в левом сайдбаре. */
-
 .nx-topbar.nx-statusbar {
   display: flex;
   align-items: center;
@@ -8,11 +6,8 @@
   min-height: 58px;
   padding: 8px 22px;
 }
-
-/* бейдж-дивайдер скрыт; логотип и 4-пунктовое меню в левой части всегда видны */
 .nx-statusbar .nx-brand-caption,
 .nx-statusbar .nx-brand-divider { display: none !important; }
-
 .nx-status-search {
   display: inline-flex;
   align-items: center;
@@ -29,7 +24,7 @@
   cursor: pointer;
   transition: border-color .15s ease, color .15s ease, background-color .15s ease;
 }
-.nx-status-search:hover { border-color: var(--accent-edge, rgb(255 166 61 / .35)); color: var(--ink-2, #A1A1AA); background: rgb(255 255 255 / .06); }
+.nx-status-search:hover { border-color: var(--accent-edge, rgb(62 224 255 / .35)); color: var(--ink-2, #A1A1AA); background: rgb(255 255 255 / .06); }
 .nx-status-search kbd {
   margin-left: auto;
   padding: 3px 6px;
@@ -40,11 +35,10 @@
   color: var(--ink-2, #A1A1AA);
 }
 .nx-status-progress { display: inline-flex; align-items: center; gap: 8px; font: 400 11px/1 var(--mono-font, ui-monospace, Consolas, monospace); color: var(--ink-3, #6E6E77); }
-.nx-status-progress strong { color: var(--accent, #FFA63D); font-weight: 600; }
+.nx-status-progress strong { color: var(--accent, #3EE0FF); font-weight: 600; }
 .nx-statusbar .nx-streak { font: 400 11px/1 var(--mono-font, ui-monospace, Consolas, monospace); }
 .nx-statusbar .nx-top-right { margin-left: 0; }
-.nx-statusbar :focus-visible { outline: 2px solid var(--accent, #FFA63D); outline-offset: 2px; }
-
+.nx-statusbar :focus-visible { outline: 2px solid var(--accent, #3EE0FF); outline-offset: 2px; }
 @media (max-width: 1080px) {
   .nx-topbar.nx-statusbar { justify-content: space-between; }
   .nx-status-search { min-width: 0; flex: 1 1 auto; }
@@ -55,7 +49,6 @@
   .nx-statusbar .nx-streak span { display: none; }
   .nx-status-search kbd { display: none; }
 }
-
 @media (prefers-reduced-motion: reduce) {
   .nx-status-search { transition: none; }
 }

@@ -1,8 +1,8 @@
 /**
- * Dev guard: если PostgreSQL выключена, Prisma ждёт ~5 с на connect_timeout
+ * Guard без БД: если PostgreSQL выключена, Prisma ждёт ~5 с на connect_timeout
  * и шумит в консоль. Перед запросом делаем быстрый TCP-проб (300 мс) и сразу
- * отдаём локальный fallback; ribosomal timeout 1.2 с — страховка. В проде
- * всё работает как обычно.
+ * отдаём локальный fallback; внутренний timeout 1.2 с — страховка.
+ * Работает во ВСЕХ окружениях (dev и production).
  */
 import net from "node:net";
 
@@ -11,10 +11,6 @@ const PROBE_MS = 300;
 const COOLDOWN_MS = 30_000;
 
 let availability: { ok: boolean; until: number } | null = null;
-
-export function devDbDeadlineEnabled(): boolean {
-  return process.env.NODE_ENV !== "production";
-}
 
 /** Быстрый TCP-проб к хосту из DATABASE_URL (без утечки секретов в логи). */
 function probeDatabase(): Promise<boolean> {
@@ -34,7 +30,6 @@ function probeDatabase(): Promise<boolean> {
 }
 
 export async function dbReachable(): Promise<boolean> {
-  if (!devDbDeadlineEnabled()) return true;
   if (availability && Date.now() < availability.until) return availability.ok;
   const ok = await probeDatabase();
   availability = { ok, until: Date.now() + COOLDOWN_MS };
@@ -43,7 +38,6 @@ export async function dbReachable(): Promise<boolean> {
 
 /** Гонка запроса к БД с таймером; проигравший таймер не держит процесс. */
 export async function withDbDeadline<T>(work: () => Promise<T>, fallback: () => T): Promise<T> {
-  if (!devDbDeadlineEnabled()) return work();
   // Важно: проверяем ДО создания промиса, иначе запрос к Prisma уже стартует.
   if (!(await dbReachable())) return fallback();
   let timer: ReturnType<typeof setTimeout> | undefined;

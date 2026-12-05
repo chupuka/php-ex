@@ -1,10 +1,3 @@
-﻿/* ============================================================
-   PHP-EX /tasks — тёмный TUI/десктоп-клиент. Стиль изолирован
-   классом .tui-tasks, остальные экраны не затрагиваются.
-   Все исходные классы и DOM NxTasks сохраняются: это только
-   визуальные переопределения incumbent-стиля nx.css.
-   ============================================================ */
-
 .tui-tasks {
   color-scheme: dark;
   min-height: calc(100vh - 58px);
@@ -37,7 +30,7 @@
   outline-offset: 2px;
   border-radius: 0;
 }
-/* :focus-visible должен перебить outline:none у полей поиска. */
+
 .tui-tasks .nx-root input:focus-visible,
 .tui-tasks .nx-root select:focus-visible,
 .tui-tasks .nx-root textarea:focus-visible {
@@ -55,14 +48,14 @@
   .tui-tasks .nx-table-scroll::-webkit-scrollbar-track { background: var(--ht-panel); }
 }
 
-/* Шапка страницы: без kicker-плашки, заголовок остаётся на месте. */
+
 .tui-tasks .nx-page {
   width: min(1240px, 100%);
   margin: 0 auto;
   padding: 24px 24px 56px;
 }
 .tui-tasks .nx-page-head { margin-bottom: 16px; }
-/* Kicker остаётся в DOM (класс и разметка неизменны), но визуально убран: над заголовком нет eyebrow. */
+
 .tui-tasks .nx-page-kicker { display: none; }
 .tui-tasks .nx-page-title {
   font-family: var(--ht-sans);
@@ -86,7 +79,7 @@
 .tui-tasks blockquote { text-wrap: pretty; }
 .tui-tasks .nx-page-title { text-wrap: balance; }
 
-/* Панель фильтров вместо бумажного листа. */
+
 .tui-tasks .nx-paper,
 .tui-tasks .nx-tasks-paper {
   position: relative;
@@ -115,7 +108,7 @@
   font: 400 10px/1.4 var(--ht-mono);
 }
 
-/* Поиск и селекты: 44px цели, моно-данные, циан на фокусе. */
+
 .tui-tasks .nx-tasks-head { gap: 8px; margin: 0; }
 .tui-tasks .nx-search {
   flex: 1 1 240px;
@@ -185,7 +178,7 @@
 .tui-tasks .nx-filters select:hover { border-color: var(--ht-cyan); }
 .tui-tasks .nx-filters option { background: var(--ht-panel); color: var(--ht-ink); }
 
-/* Таблица: плотные строки, моно-метаданные, циан фокуса. */
+
 .tui-tasks .nx-table-scroll {
   margin-top: 12px;
   border: 1px solid var(--ht-line);
@@ -233,7 +226,7 @@
 }
 .tui-tasks .nx-link:hover { color: var(--ht-cyan); }
 .tui-tasks .nx-row-stat { color: var(--ht-faint); font: 400 10px/1.4 var(--ht-mono); }
-/* Однострочное описание под названием задачи вместо «НОВАЯ». */
+
 .tui-tasks .nx-row-desc {
   display: block;
   margin-top: 2px;
@@ -282,7 +275,7 @@
 .tui-tasks .nx-star { width: 5px; height: 5px; border-radius: 0; background: var(--ht-line); }
 .tui-tasks .nx-star.on { background: var(--ht-cyan); }
 
-/* Подвал каталога, пустое состояние и скелетон. */
+
 .tui-tasks .nx-tasks-foot { gap: 14px; margin-top: 12px; }
 .tui-tasks .nx-tasks-foot .nx-count {
   margin: 0;
@@ -306,7 +299,7 @@
 }
 .tui-tasks .nx-root .nx-page { color: var(--ht-ink); }
 
-/* Хедер: только когда на /tasks, по образцу home-tui.css. */
+
 body:has(.tui-tasks) .nx-topbar {
   background: var(--ht-bg);
   border-bottom-color: var(--ht-line);
