@@ -514,3 +514,158 @@ body:has(.nx-course-page) .nx-root h3.nx-module-card__title { color: #F4F4F6 !im
 .nx-module-card__solve.is-primary:hover { background: var(--cyan, #3ee0ff); border-color: var(--cyan, #3ee0ff); color: #101012; }
 .nx-module-card__theory:focus-visible, .nx-module-card__solve:focus-visible { outline: 2px solid var(--cyan, #3ee0ff); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .nx-module-card { transition: none; } }
+
+
+/* ============================================================
+   /tasks/[id] (body:has(.tui-task)) — clean focused IDE, no orange.
+   ============================================================ */
+body:has(.tui-task) {
+  --accent: var(--cyan, #3EE0FF);
+  --accent-hi: #7CE8FF;
+  --accent-lo: #2DD4BF;
+  --accent-edge: rgba(62,224,255,.35);
+  --accent-glow: rgba(62,224,255,.22);
+  --on-accent: #05080D;
+}
+
+/* 1. hide AppSidebar + inner route sidebar; full-width 2-col workspace */
+body:has(.tui-task) .magic-sidebar { display: none; }
+body:has(.tui-task) #content { margin-left: 0; }
+body:has(.tui-task) .nx-topbar { margin-left: 0; width: 100%; }
+body:has(.tui-task) .nx-sidebar { display: none; }
+body:has(.tui-task) .nx-workspace { grid-template-columns: 1fr; gap: 0; }
+body:has(.tui-task) .nx-lesson { grid-column: 1; }
+body:has(.tui-task) .nx-lesson-grid {
+  grid-template-columns: minmax(380px, 44%) 1fr;
+  gap: 16px;
+  padding: 16px;
+}
+
+/* 2. palette: cyan/monochrome, no orange, readable tabs, inline code */
+body:has(.tui-task) .nx-panel-tab { color: #9CA3AF; }
+body:has(.tui-task) .nx-panel-tab:hover { color: #F4F4F6; }
+body:has(.tui-task) .nx-panel-tab.active {
+  color: #F4F4F6;
+  border-block-end-color: var(--cyan, #3EE0FF);
+  border-color: transparent transparent var(--cyan, #3EE0FF) transparent;
+  background: rgba(62,224,255,.08);
+}
+body:has(.tui-task) .nx-panel-tab.active:hover { color: #F4F4F6; }
+body:has(.tui-task) .nx-task-number { color: var(--cyan, #3EE0FF); }
+body:has(.tui-task) .nx-task-number span { color: #9CA3AF; }
+body:has(.tui-task) .nx-challenge-dot.active { color: #05080D; }
+body:has(.tui-task) .nx-unsaved-dot { background: var(--cyan, #3EE0FF); }
+body:has(.tui-task) .nx-markdown code,
+body:has(.tui-task) .nx-theory-body code {
+  font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace));
+  background: rgba(62,224,255,.08);
+  color: #7CE8FF;
+  border: 1px solid rgba(62,224,255,.2);
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+/* 3. strictly monospace inside editor + keys + signature; no paper serif */
+body:has(.tui-task) .nx-editor-pane,
+body:has(.tui-task) .nx-editor-pane .nx-editor-body *,
+body:has(.tui-task) .monaco-editor,
+body:has(.tui-task) .monaco-editor *,
+body:has(.tui-task) .fallback-editor,
+body:has(.tui-task) .fallback-editor *,
+body:has(.tui-task) .nx-signature,
+body:has(.tui-task) .nx-signature *,
+body:has(.tui-task) .nx-key-hint kbd,
+body:has(.tui-task) kbd,
+body:has(.tui-task) .nx-kbd,
+body:has(.tui-task) .nx-num {
+  font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace)) !important;
+}
+body:has(.tui-task) .nx-panel-head h3 { font-family: "Manrope", var(--f-body, system-ui); color: #F4F4F6; font-weight: 600; }
+
+/* signature syntax highlighting */
+.nx-signature .t-keyword { color: var(--magenta, #e86bff); }
+.nx-signature .t-type { color: #7CE8FF; }
+.nx-signature .t-var { color: var(--cyan, #3ee0ff); }
+.nx-signature .t-punct { color: #9CA3AF; }
+
+/* 4. bottom editor toolbar: height 52px, status left, 2 balanced buttons right */
+body:has(.tui-task) .nx-editor-toolbar {
+  height: 52px;
+  flex: 0 0 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 12px;
+  border-top: 1px solid rgba(255,255,255,.08);
+  background: var(--surface-1, #17171A);
+}
+body:has(.tui-task) .nx-editor-statusline {
+  color: #9CA3AF;
+  font: 400 11px/1 var(--font-mono, var(--f-mono, ui-monospace, monospace));
+  white-space: nowrap;
+}
+body:has(.tui-task) .nx-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+body:has(.tui-task) .nx-editor-actions .nx-run-button { flex: 0 0 auto; min-height: 38px; padding: 8px 18px; }
+body:has(.tui-task) .nx-editor-actions .nx-run-button .nx-kbd {
+  margin-inline-start: 6px;
+  padding: 2px 6px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 5px;
+  background: rgba(0,0,0,.18);
+  font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace));
+  font-size: 10px;
+  font-weight: 500;
+  opacity: .85;
+}
+/* compact contrast primary */
+body:has(.tui-task) .nx-editor-actions .nx-run-button {
+  background: #F4F4F6;
+  color: #08090D;
+  border-color: #F4F4F6;
+  font-weight: 600;
+  font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace));
+}
+body:has(.tui-task) .nx-editor-actions .nx-run-button:hover:not(:disabled) {
+  background: var(--cyan, #3EE0FF);
+  border-color: var(--cyan, #3EE0FF);
+  color: #05080D;
+  box-shadow: none;
+}
+/* ghost reset */
+body:has(.tui-task) .nx-editor-actions .nx-reset-button {
+  border: 1px solid rgba(255,255,255,.12);
+  color: #9CA3AF;
+  background: transparent;
+  padding: 8px 14px;
+  font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace));
+}
+body:has(.tui-task) .nx-editor-actions .nx-reset-button:hover {
+  border-color: rgba(62,224,255,.4);
+  color: #F4F4F6;
+}
+/* old orange hover shadows off on task page */
+body:has(.tui-task) .nx-run-button:hover { box-shadow: none; }
+body:has(.tui-task) .nx-reset-button:hover { border-color: rgba(62,224,255,.4); color: #F4F4F6; }
+
+/* 5. bottom module task nav: clear numbers, solved + current accents */
+body:has(.tui-task) .nx-challenge-dot { color: #9CA3AF; border-color: rgba(255,255,255,.14); }
+body:has(.tui-task) .nx-challenge-dot.locked { color: #9CA3AF; }
+body:has(.tui-task) .nx-challenge-dot.done { color: var(--success, #56D9A3); border-color: var(--success, #56D9A3); background: rgba(86,217,163,.10); }
+body:has(.tui-task) .nx-challenge-dot.active { color: #05080D; border-color: var(--cyan, #3EE0FF); background: var(--cyan, #3EE0FF); }
+body:has(.tui-task) .nx-all-tasks { color: var(--cyan, #3EE0FF); }
+
+/* active tab pseudo underline -> cyan (override paper .nx-lesson-tabs .active::after) */
+body:has(.tui-task) .nx-lesson-tabs .active::after { background: var(--cyan, #3EE0FF); }
+body:has(.tui-task) .nx-lesson-tabs .active { color: #F4F4F6; }
+body:has(.tui-task) .nx-lesson-tabs > * { color: #9CA3AF; }
+
+/* make var(--font-mono) resolve to self-hosted JetBrains Mono on task page */
+body:has(.tui-task) { --font-mono: var(--f-mono, "JetBrains Mono", ui-monospace, Consolas, monospace); }

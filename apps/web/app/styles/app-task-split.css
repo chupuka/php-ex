@@ -395,20 +395,20 @@ body:has(.tui-task) .nx-global-foot { display: none; }
 .tui-task .nx-run-button {
   height: 44px;
   min-height: 44px;
-  flex: 1 1 auto;
-  padding: 0 14px;
-  border: 1px solid var(--accent);
+  flex: 0 0 auto;
+  padding: 8px 18px;
+  border: 1px solid var(--cyan, #3ee0ff);
   border-radius: 10px;
-  background: #FFA63D;
-  color: #1C1204;
-  font: 700 12px/1 var(--mono-font);
+  background: var(--cyan, #3ee0ff);
+  color: #05080D;
+  font: 600 12px/1 var(--mono-font);
   letter-spacing: .02em;
   transition: background-color .15s ease, border-color .15s ease;
 }
 .tui-task .nx-run-button:hover:not(:disabled) {
-  background: #FFC56B;
-  border-color: #FFC56B;
-  color: #1C1204;
+  background: #7CE8FF;
+  border-color: #7CE8FF;
+  color: #05080D;
 }
 .tui-task .nx-run-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tui-task .nx-run-button:disabled { opacity: .65; cursor: wait; }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   ArrowRight, BookOpen, Check, ChevronRight, Circle, Clock3, Code2,
-  Flame, Lightbulb, ListFilter, Loader2, LockKeyhole, Menu, Play, RotateCcw,
+  Flame, Lightbulb, ListFilter, Loader2, Menu, Play, RotateCcw,
   Settings2, ShieldCheck, Sparkles, Terminal, Trophy, X, AlertTriangle, Cpu,
 } from "lucide-react";
 import type { TaskModuleNav } from "@/components/task/task-workspace";
@@ -65,6 +65,24 @@ const LEFT_TABS: Array<{ id: LeftTab; label: string }> = [
   { id: "solutions", label: "Решения" },
 ];
 
+/** Лёгкая подсветка сигнатуры PHP без внешних зависимостей. */
+function escapeHtmlText(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function highlightSignature(signature: string): string {
+  const escaped = escapeHtmlText(signature);
+  // single tokenizing pass so inserted markup is never re-scanned
+  const master = /(\$[A-Za-z_]\w*)|\b(function|return|fn)\b|\b(array|int|float|string|bool|void|null|mixed|callable|iterable|self|static|never)\b|(=|:|,|\(|\)|\?)/g;
+  return escaped.replace(master, (m, v: string | undefined, kw: string | undefined, type: string | undefined, punct: string | undefined) => {
+    if (v) return `<span class="t-var">${v}</span>`;
+    if (kw) return `<span class="t-keyword">${kw}</span>`;
+    if (type) return `<span class="t-type">${type}</span>`;
+    if (punct) return `<span class="t-punct">${punct}</span>`;
+    return m;
+  });
+}
+
 function pluralTasks(count: number): string {
   const mod10 = count % 10;
   const mod100 = count % 100;
@@ -76,7 +94,7 @@ function pluralTasks(count: number): string {
 export function NxTaskLayout(props: NxTaskLayoutProps) {
   const {
     id, title, module, difficulty, solvedPercent, statementHtml, signature, limits,
-    code, onCode, modules, totalSolved, totalTasks, streak, profileHref, profileNick,
+    code, onCode, modules, totalSolved, totalTasks, streak, profileHref,
     guest, draftState, running, verdict, bannerTitle, bannerText, BannerIcon, bannerTone,
     error, onReset, onSubmit, guestBlocked, hints, confirmLevel, hintBusy,
     onOpenHint, onConfirmHint, onCancelHint, tests, solutions, rating, solved, formatValue,
@@ -230,7 +248,7 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
 
                     <div className="nx-requirements">
                       <div className="nx-requirement-title"><span className="nx-requirement-dot" /> Сигнатура</div>
-                      <pre className="nx-signature">{signature}</pre>
+                      <pre className="nx-signature" dangerouslySetInnerHTML={{ __html: highlightSignature(signature) }} />
                     </div>
                   </>
                 ) : leftTab === "theory" ? (
@@ -324,7 +342,16 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
                   </div>
                 ) : null}
                 <div className="nx-editor-body"><CodeEditor value={code} onChange={onCode} onSubmit={onSubmit} fontSize={fontSize} wordWrap={wordWrap} /></div>
-                <div className="nx-editor-status"><span><span className="nx-status-light" /> PHP</span><span>UTF-8</span><span>{profileNick}</span></div>
+                <div className="nx-editor-toolbar">
+                  <span className="nx-editor-statusline">PHP 8.6 · UTF-8</span>
+                  <div className="nx-editor-actions">
+                    <button className="nx-reset-button" type="button" onClick={onReset}><RotateCcw size={14} /> Сброс</button>
+                    <button className="nx-run-button" type="button" onClick={onSubmit} disabled={running}>
+                      {running ? <Loader2 size={15} className="nx-spin" /> : <Play size={15} fill="currentColor" />}
+                      {guestBlocked ? "Нужен аккаунт" : running ? "Проверка…" : "Проверить"} <span className="nx-kbd">Ctrl+Enter</span>
+                    </button>
+                  </div>
+                </div>
               </div>
 
               <div className="nx-verdict-panel" aria-live="polite">
@@ -366,13 +393,6 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
                   </div>
                 </div>
 
-                <div className="nx-editor-actions">
-                  <button className="nx-run-button" type="button" onClick={onSubmit} disabled={running}>
-                    {running ? <Loader2 size={15} className="nx-spin" /> : <Play size={15} fill="currentColor" />}
-                    {guestBlocked ? "Нужен аккаунт" : running ? "Проверка…" : "Проверить"} <span>(Ctrl+Enter)</span>
-                  </button>
-                  <button className="nx-reset-button" type="button" onClick={onReset}><RotateCcw size={14} /> Сброс</button>
-                </div>
               </div>
             </section>
           </div>
@@ -382,7 +402,7 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
               <span className="nx-bottom-label">ЗАДАЧИ МОДУЛЯ</span>
               {currentTasks.map((task) => (
                 <span key={task.num} className={`nx-challenge-dot ${task.status}`} title={`Задача ${task.num}`}>
-                  {task.status === "done" ? <Check size={12} /> : task.status === "locked" ? <LockKeyhole size={10} /> : task.num}
+                  {task.status === "done" ? <Check size={12} /> : task.num}
                 </span>
               ))}
               <Link href="/tasks" className="nx-all-tasks">Все задачи <ListFilter size={13} /></Link>
