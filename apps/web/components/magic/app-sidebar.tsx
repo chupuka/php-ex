@@ -43,6 +43,11 @@ const ME_URL = "/api/me";
 const CACHE_TTL_MS = 15_000;
 const STATIC_TTL_MS = 24 * 60 * 60 * 1000;
 
+/** Статический экспорт без бэкенда / NEXT_PUBLIC_STATIC_EXPORT. */
+const STATIC_MODE =
+  process.env.NEXT_PUBLIC_STATIC_EXPORT === "1" ||
+  process.env.NEXT_PUBLIC_STATIC_EXPORT === "true";
+
 /**
  * Module scope (client bundle only): progress survives remounts/navigation.
  * Server and browser keep separate instances, so this is SSR-safe.
@@ -240,6 +245,11 @@ export function AppSidebar() {
               <strong>{me.nick}</strong>
               {typeof me.rating === "number" ? <small>{me.rating} рейтинг</small> : null}
             </span>
+          </Link>
+        ) : STATIC_MODE ? (
+          <Link href="/u/guest" className="magic-sidebar__local-badge" {...prefetchProps("/u/guest")}>
+            <span className="magic-sidebar__local-dot" aria-hidden="true" />
+            <span className="magic-sidebar__user-meta"><strong>Локальный режим · браузер</strong><small>Профиль →</small></span>
           </Link>
         ) : (
           <Link href="/auth/login" className="magic-sidebar__user-link" {...prefetchProps("/auth/login")}>

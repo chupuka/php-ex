@@ -23,7 +23,12 @@ const STATUSES = [
 ];
 
 function StarPips({ level }: { level: number }) {
-  return <span className="nx-stars" aria-label={`Сложность ${level} из 5`}>{[1,2,3,4,5].map(i => <span key={i} className={`nx-star ${i <= level ? "on" : ""}`} />)}</span>;
+  const clamped = Math.max(1, Math.min(5, Math.round(level)));
+  return (
+    <span className="nx-stars" role="img" aria-label={`Сложность ${clamped} из 5`}>
+      {[1, 2, 3, 4, 5].map((i) => <span key={i} className={`nx-star ${i <= clamped ? "on" : ""}`} aria-hidden="true" />)}
+    </span>
+  );
 }
 
 export function NxTasks() {
@@ -161,7 +166,7 @@ export function NxTasks() {
                     <th className="nx-th">Задача</th>
                     <th className="nx-th-sm">Модуль</th>
                     <th className="nx-th-sm">Сложн.</th>
-                    <th className="nx-th-sm">Решено</th>
+                    <th className="nx-th-sm">Решаемость</th>
                     <th className="nx-th-sm">Статус</th>
                   </tr>
                 </thead>

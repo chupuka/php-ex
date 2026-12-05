@@ -34,7 +34,7 @@ try {
     cwd: root,
     stdio: "inherit",
     shell: process.platform === "win32",
-    env: process.env,
+    env: { ...process.env, NEXT_PUBLIC_STATIC_EXPORT: "1" },
   });
   if (result.status === 0) {
     // GitHub Pages по умолчанию прогоняет сайт через Jekyll, который прячет

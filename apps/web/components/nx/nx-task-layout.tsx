@@ -56,6 +56,14 @@ export interface NxTaskLayoutProps {
 const VERDICT_ICON = { AC: Check, WA: X, CE: AlertTriangle, RE: AlertTriangle, TLE: Clock3, ML: Cpu } as const;
 const MODULE_COLORS = ["mint", "blue", "peach", "lilac", "sand", "blue", "mint", "peach"];
 
+type LeftTab = "condition" | "hints" | "solutions";
+
+const LEFT_TABS: Array<{ id: LeftTab; label: string }> = [
+  { id: "condition", label: "Условие" },
+  { id: "hints", label: "Подсказки" },
+  { id: "solutions", label: "Решения" },
+];
+
 function pluralTasks(count: number): string {
   const mod10 = count % 10;
   const mod100 = count % 100;
@@ -79,6 +87,8 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
   const [wordWrap, setWordWrap] = useState(false);
   const [compactRoute, setCompactRoute] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [leftTab, setLeftTab] = useState<LeftTab>("condition");
+
   useEffect(() => {
     if (!sidebarOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
@@ -87,14 +97,22 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [sidebarOpen]);
+
   const moduleIdx = Math.max(0, modules.findIndex((item) => item.slug === module));
   const currentTasks = Array.from({ length: currentModule?.total ?? 6 }, (_, index) => ({
     num: String(index + 1).padStart(2, "0"),
     status: index < (currentModule?.solved ?? 0) ? "done" : index === (currentModule?.solved ?? 0) ? "active" : "locked",
   }));
 
+  // Чёткие блоки «Вход»/«Выход» (моноширинные) из первого открытого теста.
+  const openTest = tests.find((test) => test.is_open);
+  const inputExample = openTest ? formatValue(openTest.input) : null;
+  const outputExample = openTest ? formatValue(openTest.expected) : null;
+
+  const verdictTone = error ? "danger" : verdict === "AC" ? "success" : verdict ? bannerTone : "idle";
+
   return (
-    <div className={`nx-root nx-task${sidebarOpen ? " sidebar-is-open" : ""}`}>
+    <div className={`nx-root nx-mesh-shell nx-task${sidebarOpen ? " sidebar-is-open" : ""}`}>
       <div className="nx-workspace">
         <aside className="nx-sidebar" id="nx-task-sidebar">
           <div className="nx-side-head">
@@ -129,7 +147,7 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
               <span className="nx-progress-fraction">{totalSolved}<span>/{totalTasks}</span></span>
             </div>
             <div className="nx-progress-track"><span style={{ width: `${totalTasks ? (100 * totalSolved) / totalTasks : 0}%` }} /></div>
-            <div className="nx-progress-foot"><span><Check size={12} /> {totalSolved} {pluralTasks(totalSolved)}</span><span>{totalTasks ? Math.round((100 * totalSolved) / totalTasks) : 0}%</span></div>
+            <div className="nx-progress-foot"><span><Check size={12} /> {totalSolved} {pluralTasks(totalSolved)}</span><span>Пройдено · {totalTasks ? Math.round((100 * totalSolved) / totalTasks) : 0}%</span></div>
           </div>
           <nav className={`nx-module-list ${compactRoute ? "compact" : ""}`} aria-label="Модули курса">
             {modules.map((item, index) => (
@@ -157,56 +175,98 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
             <span>{currentModule?.title ?? module}</span><ChevronRight size={13} />
             <span className="nx-crumb-current">Задача {String(id).padStart(2, "0")}</span>
             <span className="nx-breadcrumb-spacer" />
-            <span className="nx-key-hint"><kbd>⌘</kbd><kbd>↵</kbd> отправить</span>
+            <span className="nx-key-hint"><kbd>Ctrl</kbd><kbd>Enter</kbd> проверить</span>
           </div>
 
           <div className="nx-lesson-grid">
-            <section className="nx-card nx-lesson-card">
-              <div className="nx-lesson-tabs">
-                <span className="active"><BookOpen size={15} /> Задача</span>
-                <Link href={`/learn/${module}`}><Code2 size={15} /> Теория</Link>
-                <span className="nx-difficulty"><i /> {difficulty <= 2 ? "НАЧАЛЬНЫЙ" : difficulty <= 3 ? "СРЕДНИЙ" : "СЛОЖНЫЙ"}</span>
-              </div>
-
-              <div className="nx-task-heading">
-                <div className="nx-task-number">ЗАДАЧА {String(id).padStart(2, "0")} <span>ИЗ {totalTasks}</span></div>
-                <h1>{title}</h1>
-                <div className="nx-task-meta">решено {solvedPercent}% · {limits}</div>
-                <div className="nx-markdown" dangerouslySetInnerHTML={{ __html: statementHtml }} />
-              </div>
-
-              {(verdict || error || running) && (
-                <div className={`nx-verdict nx-tone-${bannerTone}`} aria-live="polite" role="status">
-                  <BannerIcon aria-hidden="true" className={running ? "nx-spin" : ""} />
-                  <div><strong>{bannerTitle}{verdict ? ` · ${verdict}` : ""}</strong><span>{bannerText}</span></div>
-                </div>
-              )}
-
-              <div className="nx-requirements">
-                <div className="nx-requirement-title"><span className="nx-requirement-dot" /> Сигнатура</div>
-                <pre className="nx-signature">{signature}</pre>
-              </div>
-
-              <div className="nx-hint-wrap">
-                {guest ? (
-                  <p className="nx-hint-note">Подсказки доступны после входа в аккаунт.</p>
-                ) : (
-                  <>
-                    <button className="nx-hint-trigger" type="button" onClick={() => {
-                      const next = hints.find((hint) => !hint.purchased);
-                      if (next) onOpenHint(next);
-                    }}>
-                      <Lightbulb size={15} /> <span>Нужна подсказка?</span> <ChevronRight size={14} />
+            {/* ЛЕВАЯ ПАНЕЛЬ: независимый скролл + компактные табы. */}
+            <section className="nx-card nx-lesson-card" aria-label="Условие задачи">
+              <div className="nx-panel-tabs nx-lesson-tabs" role="tablist" aria-label="Материалы задачи">
+                {LEFT_TABS.map((tab) => {
+                  const selected = leftTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={selected}
+                      className={`nx-panel-tab${selected ? " active" : ""}`}
+                      onClick={() => setLeftTab(tab.id)}
+                    >
+                      {tab.label}
+                      {tab.id === "hints" && hints.length > 0 ? <span className="nx-tab-count">{hints.length}</span> : null}
+                      {tab.id === "solutions" && solutions.length > 0 ? <span className="nx-tab-count">{solutions.length}</span> : null}
                     </button>
-                    {hints.map((hint) => hint.text ? <p key={hint.level} className="nx-hint-content">{hint.text}</p> : null)}
-                    {confirmLevel !== null ? (
-                      <div className="nx-hint-confirm" role="group" aria-label="Подтверждение списания">
-                        <span>Списать {hints.find((item) => item.level === confirmLevel)?.cost} очков?</span>
-                        <button className="nx-btn nx-btn-primary" type="button" onClick={onConfirmHint} disabled={hintBusy}>Да, показать</button>
-                        <button className="nx-btn" type="button" onClick={onCancelHint} disabled={hintBusy}>Отмена</button>
+                  );
+                })}
+              </div>
+
+              <div className="nx-panel-scroll" role="tabpanel">
+                {leftTab === "condition" ? (
+                  <>
+                    <div className="nx-task-heading">
+                      <div className="nx-task-number">ЗАДАЧА {String(id).padStart(2, "0")} <span>ИЗ {totalTasks}</span></div>
+                      <h1>{title}</h1>
+                      <div className="nx-task-meta">
+                        <span className={`nx-difficulty nx-diff-${difficulty}`} role="img" aria-label={`Сложность ${difficulty} из 5`}>
+                          {Array.from({ length: 5 }, (_, i) => <i key={i} className={i < difficulty ? "on" : ""} />)}
+                        </span>
+                        <span>решено {solvedPercent}% · {limits}</span>
                       </div>
-                    ) : null}
+                      <div className="nx-markdown" dangerouslySetInnerHTML={{ __html: statementHtml }} />
+                    </div>
+
+                    <div className="nx-io-grid">
+                      <div className="nx-io-block">
+                        <div className="nx-io-label">Вход</div>
+                        <pre className="nx-io-pre">{inputExample ?? signature}</pre>
+                      </div>
+                      <div className="nx-io-block">
+                        <div className="nx-io-label">Выход</div>
+                        <pre className="nx-io-pre">{outputExample ?? "—"}</pre>
+                      </div>
+                    </div>
+
+                    <div className="nx-requirements">
+                      <div className="nx-requirement-title"><span className="nx-requirement-dot" /> Сигнатура</div>
+                      <pre className="nx-signature">{signature}</pre>
+                    </div>
                   </>
+                ) : leftTab === "hints" ? (
+                  <div className="nx-hint-wrap nx-panel-section">
+                    {guest ? (
+                      <p className="nx-hint-note">Подсказки доступны после входа в аккаунт.</p>
+                    ) : (
+                      <>
+                        {hints.length === 0 ? <p className="nx-hint-note">Для этой задачи подсказок пока нет.</p> : null}
+                        {hints.map((hint) => (
+                          <div key={hint.level} className="nx-hint-item">
+                            <button className="nx-hint-trigger" type="button" onClick={() => onOpenHint(hint)} aria-expanded={hint.purchased || confirmLevel === hint.level}>
+                              <Lightbulb size={15} /> <span>Подсказка {hint.level}</span> <ChevronRight size={14} />
+                            </button>
+                            {hint.text ? <p className="nx-hint-content">{hint.text}</p> : null}
+                          </div>
+                        ))}
+                        {confirmLevel !== null ? (
+                          <div className="nx-hint-confirm" role="group" aria-label="Подтверждение списания">
+                            <span>Списать {hints.find((item) => item.level === confirmLevel)?.cost} очков?</span>
+                            <button className="nx-btn nx-btn-primary" type="button" onClick={onConfirmHint} disabled={hintBusy}>Да, показать</button>
+                            <button className="nx-btn" type="button" onClick={onCancelHint} disabled={hintBusy}>Отмена</button>
+                          </div>
+                        ) : null}
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <div className="nx-solutions nx-panel-section">
+                    {solutions.length === 0 ? (
+                      <p className="nx-hint-note">Решения откроются после верной проверки (AC).</p>
+                    ) : solutions.map((solution) => (
+                      <article key={solution.title} className="nx-solution">
+                        <h4>{solution.title}</h4><p>{solution.note}</p><pre>{solution.code}</pre>
+                      </article>
+                    ))}
+                  </div>
                 )}
               </div>
 
@@ -216,41 +276,85 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
               </div>
             </section>
 
-            <section className="nx-editor" aria-label="Редактор кода">
-              <div className="nx-editor-top">
-                <div className="nx-editor-file"><span className="nx-art-file">php</span><span>task_{id}.php</span><span className="nx-unsaved-dot" /></div>
-                <div className="nx-editor-tools">
-                  <span>{draftState}</span>
-                  <button
-                    type="button"
-                    aria-label="Настройки редактора"
-                    aria-expanded={editorSettings}
-                    onClick={() => setEditorSettings((value) => !value)}
-                  ><Settings2 size={14} /></button>
+            {/* ПРАВАЯ ПАНЕЛЬ: редактор 70% + вердикт/тесты 30%. */}
+            <section className="nx-editor" aria-label="Редактор кода и проверка">
+              <div className="nx-editor-pane">
+                <div className="nx-editor-top">
+                  <div className="nx-editor-file"><span className="nx-art-file">php</span><span>task_{id}.php</span><span className="nx-unsaved-dot" /></div>
+                  <div className="nx-editor-tools">
+                    <span>{draftState}</span>
+                    <button
+                      type="button"
+                      aria-label="Настройки редактора"
+                      aria-expanded={editorSettings}
+                      onClick={() => setEditorSettings((value) => !value)}
+                    ><Settings2 size={14} /></button>
+                  </div>
                 </div>
+                {editorSettings ? (
+                  <div className="nx-settings-pop nx-settings-editor" role="group" aria-label="Настройки редактора">
+                    <label className="nx-settings-row">
+                      <span>Размер шрифта</span>
+                      <input type="range" min={11} max={20} value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))} />
+                      <span className="nx-num">{fontSize}px</span>
+                    </label>
+                    <label className="nx-settings-row">
+                      <input type="checkbox" checked={wordWrap} onChange={(event) => setWordWrap(event.target.checked)} />
+                      <span>Перенос строк</span>
+                    </label>
+                    <button className="nx-btn" type="button" onClick={() => setEditorSettings(false)}>Готово</button>
+                  </div>
+                ) : null}
+                <div className="nx-editor-body"><CodeEditor value={code} onChange={onCode} onSubmit={onSubmit} fontSize={fontSize} wordWrap={wordWrap} /></div>
+                <div className="nx-editor-status"><span><span className="nx-status-light" /> PHP</span><span>UTF-8</span><span>{profileNick}</span></div>
               </div>
-              {editorSettings ? (
-                <div className="nx-settings-pop nx-settings-editor" role="group" aria-label="Настройки редактора">
-                  <label className="nx-settings-row">
-                    <span>Размер шрифта</span>
-                    <input type="range" min={11} max={20} value={fontSize} onChange={(event) => setFontSize(Number(event.target.value))} />
-                    <span className="nx-num">{fontSize}px</span>
-                  </label>
-                  <label className="nx-settings-row">
-                    <input type="checkbox" checked={wordWrap} onChange={(event) => setWordWrap(event.target.checked)} />
-                    <span>Перенос строк</span>
-                  </label>
-                  <button className="nx-btn" type="button" onClick={() => setEditorSettings(false)}>Готово</button>
+
+              <div className="nx-verdict-panel" aria-live="polite">
+                {(verdict || error || running) ? (
+                  <div className={`nx-verdict nx-tone-${bannerTone}`} role="status">
+                    <BannerIcon aria-hidden="true" className={running ? "nx-spin" : ""} />
+                    <div><strong>{bannerTitle}{verdict ? ` · ${verdict}` : ""}</strong><span>{bannerText}</span></div>
+                  </div>
+                ) : (
+                  <div className={`nx-verdict nx-tone-idle`} role="status">
+                    <Play aria-hidden="true" />
+                    <div><strong>Готово к проверке</strong><span>Отправьте решение: Ctrl+Enter или кнопка.</span></div>
+                  </div>
+                )}
+
+                <div className="nx-tests-mini nx-tests-card" aria-label="Результаты тестов">
+                  <div className="nx-panel-head"><h3>Тесты</h3><span className="nx-num">{tests.length}</span></div>
+                  <div className="nx-table-scroll" role="region" aria-label="Результаты тестов" tabIndex={0}>
+                    <table className="nx-tests-table">
+                      <thead><tr><th>№</th><th>Вход</th><th>Ожидание</th><th>Получено</th><th>Статус</th><th>мс</th></tr></thead>
+                      <tbody>
+                        {tests.map((test) => {
+                          const hidden = !test.is_open;
+                          const status = test.status === "OK" ? "OK" : test.status === "FAIL" ? "FAIL" : test.status === "skipped" ? "пропущен" : test.status === "running" ? "выполняется" : "ожидает";
+                          return (
+                            <tr key={test.n}>
+                              <td className="nx-num">{test.n}</td>
+                              <td>{hidden ? "•••" : formatValue(test.input)}</td>
+                              <td>{hidden ? "•••" : formatValue(test.expected)}</td>
+                              <td>{hidden ? "•••" : formatValue(test.got)}</td>
+                              <td className={`nx-status-${test.status.toLowerCase()}`}>{status}</td>
+                              <td className="nx-num">{test.ms ?? "—"}</td>
+                            </tr>
+                          );
+                        })}
+                        {tests.length === 0 ? <tr><td colSpan={6} className="nx-empty-cell">Тесты появятся после проверки.</td></tr> : null}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-              ) : null}
-              <div className="nx-editor-body"><CodeEditor value={code} onChange={onCode} onSubmit={onSubmit} fontSize={fontSize} wordWrap={wordWrap} /></div>
-              <div className="nx-editor-status"><span><span className="nx-status-light" /> PHP</span><span>UTF-8</span><span>{profileNick}</span></div>
-              <div className="nx-editor-actions">
-                <button className="nx-run-button" type="button" onClick={onSubmit} disabled={running}>
-                  {running ? <Loader2 size={15} className="nx-spin" /> : <Play size={15} fill="currentColor" />}
-                  {guestBlocked ? "Нужен аккаунт" : running ? "Проверка…" : "Отправить решение"} <span>⌘ ↵</span>
-                </button>
-                <button className="nx-editor-more" type="button" aria-label="Сбросить решение" onClick={onReset}><RotateCcw size={16} /></button>
+
+                <div className="nx-editor-actions">
+                  <button className="nx-run-button" type="button" onClick={onSubmit} disabled={running}>
+                    {running ? <Loader2 size={15} className="nx-spin" /> : <Play size={15} fill="currentColor" />}
+                    {guestBlocked ? "Нужен аккаунт" : running ? "Проверка…" : "Проверить"} <span>(Ctrl+Enter)</span>
+                  </button>
+                  <button className="nx-reset-button" type="button" onClick={onReset}><RotateCcw size={14} /> Сброс</button>
+                </div>
               </div>
             </section>
           </div>
@@ -267,43 +371,6 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
             </div>
             <div className="nx-online-note"><Circle size={7} fill="currentColor" /> {guest ? "Гостевой режим · прогресс не сохраняется" : `Стрик ${streak} ${pluralDays(streak)}`}</div>
           </div>
-
-          <section className="nx-card nx-tests-card" aria-label="Результаты тестов">
-            <div className="nx-panel-head"><h3>Результаты тестов</h3><span className="nx-num">{tests.length} тестов</span></div>
-            <div className="nx-table-scroll" role="region" aria-label="Результаты тестов" tabIndex={0}>
-              <table className="nx-tests-table">
-                <thead><tr><th>№</th><th>Вход</th><th>Ожидание</th><th>Получено</th><th>Статус</th><th>мс</th></tr></thead>
-                <tbody>
-                  {tests.map((test) => {
-                    // Скрытый тест всегда маскируем: сервер и так не присылает input/expected/got.
-                    const hidden = !test.is_open;
-                    const status = test.status === "OK" ? "OK" : test.status === "FAIL" ? "FAIL" : test.status === "skipped" ? "пропущен" : test.status === "running" ? "выполняется" : "ожидает";
-                    return (
-                      <tr key={test.n}>
-                        <td className="nx-num">{test.n}</td>
-                        <td>{hidden ? "•••" : formatValue(test.input)}</td>
-                        <td>{hidden ? "•••" : formatValue(test.expected)}</td>
-                        <td>{hidden ? "•••" : formatValue(test.got)}</td>
-                        <td className={`nx-status-${test.status.toLowerCase()}`}>{status}</td>
-                        <td className="nx-num">{test.ms ?? "—"}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          {verdict === "AC" && solutions.length > 0 ? (
-            <section className="nx-card nx-tests-card" aria-label="Решения сообщества">
-              <div className="nx-panel-head"><h3>Решения</h3></div>
-              {solutions.map((solution) => (
-                <article key={solution.title} className="nx-solution">
-                  <h4>{solution.title}</h4><p>{solution.note}</p><pre>{solution.code}</pre>
-                </article>
-              ))}
-            </section>
-          ) : null}
         </div>
       </div>
     </div>

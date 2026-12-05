@@ -51,10 +51,10 @@ export function NxHeader() {
 
   return (
     <header className="nx-topbar nx-statusbar">
-      <button className="nx-status-search" type="button" onClick={openSearch} aria-label="Быстрый поиск задачи (Ctrl+K)">
+      <button className="nx-status-search" type="button" onClick={openSearch}>
         <Search size={15} />
         <span>Поиск задачи или модуля…</span>
-        <kbd>Ctrl K</kbd>
+        <kbd>Ctrl+K</kbd>
       </button>
 
       <div className="nx-top-right">

@@ -83,7 +83,7 @@ export function NxTrack({ views, summary }: { views: ModuleView[]; summary: Side
         </div>
         <aside className="nx-aside-card nx-card" aria-label="Сводка прогресса">
           <h2>Ваш прогресс</h2>
-          <div className="nx-aside-rule"><span>Решено</span><b>{localSolved.size || summary.solved}</b></div>
+          <div className="nx-aside-rule"><span>Пройдено</span><b>{localSolved.size || summary.solved}</b></div>
           <div className="nx-aside-rule"><span>Рейтинг</span><b>{summary.rating > 0 ? `+${summary.rating}` : summary.rating}</b></div>
           <div className="nx-aside-rule"><span>Серия</span><b>{summary.streak} {pluralDays(summary.streak)}</b></div>
           <div className="nx-aside-rule"><span>Место</span><b>{summary.place ? `#${summary.place}` : "—"}</b></div>

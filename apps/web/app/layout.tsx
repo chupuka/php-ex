@@ -25,6 +25,7 @@ import "./styles/magic-progress.css";
 import "./styles/mesh-glass.css";
 import "./styles/magic-sidebar.css";
 import "./styles/statusbar.css";
+import "./styles/app-unified.css";
 
 export const metadata: Metadata = {
   title: "PHP-EX — блок обучения PHP | CodeEx",

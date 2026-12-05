@@ -139,7 +139,7 @@ export function NxProfile({ nick, rating, solved, streak, solvedTotal, mapCells,
           <h2>Продолжить путь</h2>
           <p className="nx-profile-side-text">Следующая задача ждёт — реши её и забери баллы.</p>
           <Link className="nx-btn nx-btn-primary nx-profile-cta" href="/tasks">Открыть каталог →</Link>
-          <div className="nx-aside-rule"><span>Решено</span><b>{solved}</b></div>
+          <div className="nx-aside-rule"><span>Пройдено</span><b>{solved}</b></div>
           <div className="nx-aside-rule"><span>Рейтинг</span><b>{rating > 0 ? `+${rating}` : rating}</b></div>
           <div className="nx-aside-rule"><span>Место</span><b>—</b></div>
 

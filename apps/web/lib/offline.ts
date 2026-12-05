@@ -7,6 +7,19 @@ import { renderMarkdown } from "@/lib/markdown";
  * путей — вызывающий код не знает, ответ пришёл от сервера или из fallback.
  */
 
+export interface OfflineTest {
+  n: number;
+  is_open: boolean;
+  input?: unknown[];
+  expected?: unknown;
+}
+
+export interface OfflineSolution {
+  title: string;
+  code: string;
+  note: string;
+}
+
 export interface OfflineTask {
   id: number;
   title: string;
@@ -15,6 +28,14 @@ export interface OfflineTask {
   description: string;
   startedCount: number;
   solvedCount: number;
+  /** Полные данные из статического снимка (демо-режим). */
+  statement?: string;
+  signature?: string;
+  template?: string;
+  entrypoint?: string;
+  hints?: string[];
+  solutions?: OfflineSolution[];
+  tests?: OfflineTest[];
 }
 
 export interface OfflineModule {

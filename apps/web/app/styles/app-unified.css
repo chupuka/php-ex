@@ -1,0 +1,299 @@
+/* ============================================================
+   app-unified.css — единая дизайн-система поверх всех разделов.
+   Подключается ПОСЛЕДНИМ. Стиль: тёмный графит + янтарь + мягкий
+   mesh-фон (body::before из mesh-glass.css) и тонкие слои.
+   ============================================================ */
+
+:root {
+  /* Слои: тонкая разница в прозрачности + волосяная граница. */
+  --layer-container: rgba(255, 255, 255, 0.03);
+  --layer-card-hover: rgba(255, 255, 255, 0.06);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+}
+
+/* NxShell: корневой слой прозрачный, mesh-фон body просвечивает. */
+body:has(.nx-root.nx-mesh-shell) .nx-root.nx-mesh-shell,
+.nx-root.nx-mesh-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  background: transparent;
+}
+.nx-root.nx-mesh-shell .nx-page,
+.nx-root.nx-mesh-shell .nx-auth-page,
+.nx-root.nx-mesh-shell .nx-profile-page {
+  background: transparent;
+}
+
+/* Контейнеры: 0.03; карточки при наведении: 0.06; граница: 1px solid rgba(255,255,255,.08). */
+body:has(.nx-root) .nx-paper,
+body:has(.nx-root) .nx-card,
+body:has(.nx-root) .nx-aside-card,
+body:has(.nx-root) .nx-lesson-card,
+body:has(.nx-root) .nx-tests-card,
+body:has(.nx-root) .nx-editor,
+body:has(.nx-root) .nx-lesson-paper,
+body:has(.nx-root) .nx-progress-card,
+body:has(.nx-page) .nx-paper,
+body:has(.nx-page) .nx-card,
+body:has(.nx-page) .nx-aside-card,
+body:has(.nx-auth-page) .nx-paper,
+body:has(.nx-profile-page) .nx-paper,
+body:has(.nx-profile-page) .nx-aside-card,
+body:has(.nx-learn-page) .nx-paper,
+body:has(.nx-track-page) .nx-paper,
+body:has(.nx-rating-page) .nx-paper {
+  border: 1px solid var(--border-subtle);
+}
+body:has(.nx-root) .nx-card,
+body:has(.nx-root) .nx-aside-card,
+body:has(.nx-page) .nx-card,
+body:has(.nx-page) .nx-aside-card {
+  transition: background-color .18s ease, border-color .18s ease;
+  background-image: linear-gradient(var(--layer-container), var(--layer-container));
+}
+body:has(.nx-root) .nx-card:hover,
+body:has(.nx-root) .nx-aside-card:hover,
+body:has(.nx-page) .nx-card:hover,
+body:has(.nx-page) .nx-aside-card:hover {
+  background-image: linear-gradient(var(--layer-card-hover), var(--layer-card-hover));
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Убираем циановые рамки в обычных состояниях — циан только :focus-visible. */
+body:has(.nx-root) .btn-outline:hover,
+body:has(.nx-root) .editor-shell:focus-within,
+body:has(.nx-root) .tab.active,
+body:has(.nx-root) .track-current .track-link,
+body:has(.nx-root) .track-current .track-badge,
+body:has(.nx-root) .step-dot.active,
+body:has(.nx-root) .icon-btn:hover {
+  border-color: var(--border-subtle);
+  box-shadow: none;
+}
+body:has(.nx-root) .track-current .track-link { box-shadow: none; }
+
+/* Циан — строго для :focus-visible (правило в tokens.css), не в обычных состояниях. */
+
+/* Мягкие скроллбары внутри слоёв. */
+.nx-root.nx-mesh-shell * {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body:has(.nx-root) .nx-card,
+  body:has(.nx-root) .nx-aside-card { transition: none; }
+}
+
+/* ── Главная: упрощённая мета-строка, фильтры, точки сложности ── */
+.home-tui__meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin: 0 0 14px; padding: 8px 12px;
+  border: 1px solid var(--border-subtle, rgba(255,255,255,.08));
+  border-radius: 10px;
+  background: var(--layer-container, rgba(255,255,255,.03));
+  color: var(--ink-2, #A1A1AA);
+  font: 500 11px/1.4 var(--mono-font, ui-monospace, monospace);
+  letter-spacing: .03em;
+}
+.home-tui__filters {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 4px 0 12px; padding: 0;
+}
+.home-tui__filter {
+  min-height: 30px; padding: 4px 12px;
+  border: 1px solid var(--border-subtle, rgba(255,255,255,.08));
+  border-radius: 999px;
+  background: var(--layer-container, rgba(255,255,255,.03));
+  color: var(--ink-2, #A1A1AA);
+  font: 500 12px/1 var(--body-font, system-ui);
+  cursor: pointer; transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.home-tui__filter:hover { color: var(--accent-hi, #FFC56B); border-color: var(--accent-edge, rgba(255,166,61,.35)); }
+.home-tui__filter.is-active {
+  color: var(--on-accent, #1C1204); background: var(--accent, #FFA63D); border-color: var(--accent, #FFA63D);
+}
+.home-tui__filter:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.home-tui__dots { display: inline-flex; align-items: center; gap: 3px; }
+.home-tui__dots .home-tui__pip {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: rgba(255,255,255,.18); border: 0;
+}
+.home-tui__dots .home-tui__pip.is-on { background: var(--accent, #FFA63D); }
+.home-tui__empty { color: var(--ink-3, #6E6E77); text-align: center; padding: 18px 12px; font: 400 12px var(--body-font, system-ui); }
+.home-tui__local-badge {
+  display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+  min-height: 38px; padding: 8px 12px; margin-top: 4px;
+  border: 1px solid var(--border-subtle, rgba(255,255,255,.08));
+  border-radius: 10px; background: var(--layer-container, rgba(255,255,255,.03));
+  color: var(--ink-2, #A1A1AA); font: 500 12px/1.3 var(--mono-font, ui-monospace, monospace);
+  text-decoration: none; letter-spacing: .02em;
+}
+.home-tui__local-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--success, #56D9A3); }
+.home-tui__local-badge:hover { border-color: var(--accent-edge, rgba(255,166,61,.35)); color: var(--accent-hi, #FFC56B); }
+.home-tui__local-badge:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* ── Hero preview: компактные вкладки-переключатели ── */
+.hero-preview__head { gap: 8px; flex-wrap: wrap; }
+.hero-preview__tabs { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.hero-preview__tab {
+  min-height: 26px; padding: 3px 10px;
+  border: 1px solid transparent; border-radius: 8px;
+  background: transparent; color: var(--ink-3, #6E6E77);
+  font: 500 11px/1 var(--mono-font, ui-monospace, monospace);
+  cursor: pointer; transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+}
+.hero-preview__tab:hover { color: var(--accent-hi, #FFC56B); }
+.hero-preview__tab.is-active {
+  color: var(--accent-hi, #FFC56B); border-color: var(--accent-edge, rgba(255,166,61,.35));
+  background: rgba(255,166,61,.10);
+  border-block-end: 2px solid var(--accent, #FFA63D);
+}
+.hero-preview__tab[aria-selected="true"] { color: var(--accent, #FFA63D); }
+.hero-preview__tab:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.hero-preview__lang { color: var(--ink-3, #6E6E77); font: 500 10px/1 var(--mono-font, ui-monospace, monospace); }
+.hero-preview pre { margin: 0; overflow: auto; }
+
+/* ── Левый сайдбар: бейдж локального режима ── */
+.magic-sidebar__local-badge {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 8px 10px; border: 1px solid var(--border-subtle, rgba(255,255,255,.08));
+  border-radius: 10px; background: var(--layer-container, rgba(255,255,255,.03));
+  color: inherit; text-decoration: none;
+}
+.magic-sidebar__local-badge:hover { background: var(--layer-card-hover, rgba(255,255,255,.06)); }
+.magic-sidebar__local-badge:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.magic-sidebar__local-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success, #56D9A3); flex: 0 0 auto; }
+.magic-sidebar__local-badge .magic-sidebar__user-meta { display: grid; gap: 1px; min-width: 0; }
+.magic-sidebar__local-badge strong { font-size: 12px; }
+.magic-sidebar__local-badge small { color: var(--ink-3, #6E6E77); font-size: 10px; }
+
+/* ============================================================
+   Страница задачи /tasks/[id]: 100vh без скролла (desktop ≥1080px).
+   Левая панель — независимый скролл + табы; правая — редактор 70% + панель 30%.
+   ============================================================ */
+.tui-task .nx-lesson-grid { gap: 14px; }
+
+/* Левая панель */
+.tui-task .nx-lesson-card {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0; overflow: hidden;
+}
+.tui-task .nx-panel-tabs {
+  display: flex; gap: 4px; padding: 6px 8px 0;
+  border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,.08));
+  background: var(--surface-2, #1E1E22);
+  border-radius: 13px 13px 0 0; overflow-x: auto; scrollbar-width: none;
+}
+.tui-task .nx-panel-tab {
+  flex: 1 1 0; min-width: 0; min-height: 34px; padding: 6px 8px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid transparent; border-radius: 8px 8px 0 0;
+  background: transparent; color: var(--ink-3, #6E6E77);
+  font: 600 11px/1.2 var(--mono-font, ui-monospace, monospace); letter-spacing: .02em;
+  cursor: pointer; white-space: nowrap;
+  border-block-end: 2px solid transparent;
+}
+.tui-task .nx-panel-tab:hover { color: var(--accent-hi, #FFC56B); }
+.tui-task .nx-panel-tab.active {
+  color: var(--accent, #FFA63D); border-block-end-color: var(--accent, #FFA63D);
+  background: rgba(255,166,61,.08);
+}
+.tui-task .nx-panel-tab:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; }
+.tui-task .nx-tab-count {
+  min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px;
+  background: rgba(255,255,255,.10); color: var(--ink-2, #A1A1AA); font-size: 9px; line-height: 16px;
+}
+.tui-task .nx-panel-scroll {
+  min-height: 0; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; scrollbar-gutter: stable;
+}
+.tui-task .nx-panel-section { padding: 14px 16px; }
+.tui-task .nx-solutions .nx-solution { border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,.08)); padding: 8px 0; }
+.tui-task .nx-solutions .nx-solution h4 { margin: 0 0 4px; color: var(--ink, #F2F2F5); font-size: 12px; }
+.tui-task .nx-solutions .nx-solution p { color: var(--ink-2, #A1A1AA); font-size: 11px; }
+.tui-task .nx-solutions .nx-solution pre {
+  border: 1px solid var(--border-subtle, rgba(255,255,255,.08)); border-radius: 10px;
+  background: var(--surface-2, #1E1E22); color: var(--ink-2, #A1A1AA);
+  font: 400 11px/1.6 var(--mono-font, ui-monospace, monospace); overflow: auto; padding: 8px 10px;
+}
+.tui-task .nx-hint-item { margin: 0 0 8px; }
+
+/* Чёткие блоки Вход / Выход (моноширинные) */
+.tui-task .nx-io-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 16px 0; }
+.tui-task .nx-io-block { min-width: 0; }
+.tui-task .nx-io-label {
+  margin-bottom: 5px; color: var(--ink-3, #6E6E77);
+  font: 600 10px/1.4 var(--mono-font, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase;
+}
+.tui-task .nx-io-pre {
+  margin: 0; padding: 10px 12px; min-height: 44px;
+  border: 1px solid var(--border-subtle, rgba(255,255,255,.08)); border-radius: 10px;
+  background: var(--surface-2, #1E1E22); color: var(--ink, #F2F2F5);
+  font: 400 12px/1.55 var(--mono-font, ui-monospace, monospace);
+  white-space: pre-wrap; word-break: break-word; overflow: auto;
+}
+.tui-task .nx-difficulty { display: inline-flex; gap: 3px; align-items: center; }
+.tui-task .nx-difficulty i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.18); }
+.tui-task .nx-difficulty i.on { background: var(--accent, #FFA63D); }
+.tui-task .nx-task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* Правая панель: редактор 70% + панель вердикта/тестов 30% */
+.tui-task .nx-editor { display: flex; flex-direction: column; min-height: 0; }
+.tui-task .nx-editor-pane {
+  flex: 0 0 70%; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+  border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,.08));
+}
+.tui-task .nx-editor-pane .nx-editor-top { flex: 0 0 38px; }
+.tui-task .nx-editor-pane .nx-editor-body { flex: 1 1 auto; min-height: 0; }
+.tui-task .nx-editor-pane .nx-editor-status { flex: 0 0 24px; }
+.tui-task .nx-verdict-panel {
+  flex: 0 0 30%; min-height: 0; display: flex; flex-direction: column; gap: 8px;
+  padding: 8px 10px 10px; overflow: hidden;
+  background: var(--surface-1, #17171A);
+}
+.tui-task .nx-verdict-panel .nx-verdict { margin: 0; flex: 0 0 auto; }
+.tui-task .nx-tests-mini {
+  flex: 1 1 auto; min-height: 0; margin: 0; padding: 6px 8px 8px;
+  grid-row: auto; max-height: none; overflow: hidden;
+  border: 1px solid var(--border-subtle, rgba(255,255,255,.08)); border-radius: 10px;
+  background: var(--surface-2, #1E1E22); display: flex; flex-direction: column;
+}
+.tui-task .nx-tests-mini .nx-table-scroll { flex: 1 1 auto; min-height: 0; max-height: none; }
+.tui-task .nx-empty-cell { color: var(--ink-3, #6E6E77); text-align: center; padding: 10px; }
+
+/* Кнопки: Проверить (Ctrl+Enter) + Сброс */
+.tui-task .nx-editor-actions { display: flex; gap: 8px; padding: 0; border: 0; background: transparent; }
+.tui-task .nx-editor-actions .nx-run-button { flex: 1 1 auto; min-height: 38px; }
+.tui-task .nx-editor-actions .nx-run-button span { opacity: .75; }
+.tui-task .nx-reset-button {
+  flex: 0 0 auto; min-height: 38px; padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--border-subtle, rgba(255,255,255,.08)); border-radius: 10px;
+  background: var(--surface-3, #26262B); color: var(--ink, #F2F2F5);
+  font: 600 11px/1 var(--body-font, system-ui); cursor: pointer;
+}
+.tui-task .nx-reset-button:hover { border-color: var(--accent-edge, rgba(255,166,61,.35)); color: var(--accent-hi, #FFC56B); }
+.tui-task .nx-reset-button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+/* Desktop ≥1080px: высота 100vh без прокрутки всей страницы. */
+@media (min-width: 1080px) {
+  body:has(.tui-task) { height: 100vh; overflow: hidden; margin: 0; }
+  body:has(.tui-task) #content { height: calc(100vh - 58px); overflow: hidden; margin: 0; }
+  body:has(.tui-task) .nx-global-foot { display: none; }
+  .tui-task, .tui-task .nx-root.nx-task, .tui-task .nx-workspace { height: calc(100vh - 58px); min-height: 0; overflow: hidden; }
+  .tui-task .nx-lesson { height: 100%; min-height: 0; overflow: hidden; }
+}
+
+/* ── Теория: левая навигация 01..NN + короткие заголовки (оглавление урока) ── */
+.nx-learn-page .nx-screen-dot { align-items: flex-start; }
+.nx-learn-page .nx-screen-label {
+  white-space: normal; overflow: visible; text-overflow: clip;
+  line-height: 1.3; min-width: 0;
+}
+
+/* Контраст сайдбара (WCAG AA) */
+.magic-sidebar__section { color: var(--ink-2, #A1A1AA); }
+.magic-sidebar__module-count { color: var(--ink-2, #A1A1AA); }
+.hero-preview__file { color: var(--ink, #F2F2F5); font: 600 11px/1 var(--mono-font, ui-monospace, monospace); flex: 0 0 auto; }

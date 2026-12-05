@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { apiGetJsonSWR } from "@/lib/api-cache";
-import { OFFLINE_TASKS } from "@/lib/offline";
+import { OFFLINE_TASKS, offlineSolved } from "@/lib/offline";
 
 type TaskItem = {
   id: number;
@@ -17,8 +17,9 @@ type TaskItem = {
 
 type TaskList = { tasks: TaskItem[]; total: number };
 
-const MODULES = ["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7"] as const;
 const MAX_RESULTS = 8;
+/** Пустой запрос: 5–6 рекомендованных / первых нерешённых задач. */
+const RECOMMENDED = 6;
 
 /** Плавающая док-панель «быстрый переход»: / или Ctrl/Cmd+K открывают нативный <dialog>. */
 export function CommandDock() {
@@ -95,17 +96,25 @@ export function CommandDock() {
   }, [openDialog]);
 
   const term = query.trim().toLowerCase();
-  const matches = tasks.filter((task) => {
-    if (!term) return true;
-    return (
-      String(task.id).includes(term) ||
-      task.title.toLowerCase().includes(term) ||
-      task.module.toLowerCase().includes(term)
-    );
-  });
-  const results = matches.slice(0, MAX_RESULTS);
-  const showModules = !term || /^m[0-7]$/.test(term);
-  const actionCount = (showModules ? MODULES.length : 0) + 1; // случайная задача всегда доступна
+  const solvedIds = offlineSolved();
+  const isUnsolved = (task: TaskItem) => task.status !== "solved" && !solvedIds.has(task.id);
+  let results: TaskItem[];
+  if (!term) {
+    // Пустой запрос НЕ дублирует M0–M7 из левого меню:
+    // сразу 5–6 рекомендованных / первых нерешённых задач с быстрым переходом по Enter.
+    const unsolved = tasks.filter(isUnsolved);
+    const recommended = (unsolved.length > 0 ? unsolved : tasks).slice(0, RECOMMENDED);
+    results = recommended;
+  } else {
+    results = tasks.filter((task) => {
+      return (
+        String(task.id).includes(term) ||
+        task.title.toLowerCase().includes(term) ||
+        task.module.toLowerCase().includes(term)
+      );
+    }).slice(0, MAX_RESULTS);
+  }
+  const actionCount = 1; // случайная задача всегда доступна
   const itemCount = results.length + actionCount;
 
   const closeDialog = useCallback(() => {
@@ -194,24 +203,6 @@ export function CommandDock() {
                   <span className="magic-cmd__module">{task.module}</span>
                 </Link>
               ))}
-
-              {showModules && MODULES.map((module, offset) => {
-                const index = results.length + offset;
-                return (
-                  <Link
-                    key={module}
-                    href={`/tasks?module=${module}`}
-                    className={`magic-cmd__row magic-cmd__row--module${activeIndex === index ? " is-active" : ""}`}
-                    data-result-index={index}
-                    aria-current={activeIndex === index ? "true" : undefined}
-                    onClick={closeDialog}
-                  >
-                    <span className="magic-cmd__num">{module}</span>
-                    <span className="magic-cmd__title">Модуль {module}</span>
-                    <span className="magic-cmd__module">→</span>
-                  </Link>
-                );
-              })}
 
               <button
                 type="button"

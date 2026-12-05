@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Check, Clock, Cpu, Loader2, Play, AlertTriangle, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -37,6 +37,7 @@ interface TaskData {
   guestBlocked: boolean;
   rating: number;
   hints: Array<{ level: number; cost: number; purchased: boolean; text: string | null }>;
+  solutions?: Array<{ title: string; code: string; note: string }>;
   modules: TaskModuleNav[];
   totalSolved: number;
   totalTasks: number;
@@ -99,7 +100,7 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
   const [submissionId, setSubmissionId] = useState<number | null>(null);
   const [result, setResult] = useState<SubmissionPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [solutions, setSolutions] = useState<Solution[]>([]);
+  const [solutions, setSolutions] = useState<Solution[]>(data.solutions ?? []);
   const [solved, setSolved] = useState(data.solved);
   const [totalSolved, setTotalSolved] = useState(data.totalSolved);
   const [streak, setStreak] = useState(data.streak);
@@ -166,7 +167,7 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
           setSolutions(body.items);
         }
       } catch {
-        setSolutions([]);
+        
       }
     }
   }, [data.id, data.solved]);
@@ -281,7 +282,7 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
     setRunning(true);
     setError(null);
     setResult(null);
-    setSolutions([]);
+    
     try {
       let response: Response;
       try {
@@ -365,7 +366,7 @@ export function TaskWorkspace({ data }: { data: TaskData }) {
     }
     setResult(null);
     setSubmissionId(null);
-    setSolutions([]);
+    
   };
 
   const rows = data.tests.map((test) => {

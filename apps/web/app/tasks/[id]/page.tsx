@@ -14,7 +14,15 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
   if (!Number.isInteger(id) || !task) notFound();
 
   const module = OFFLINE_MODULES.find((item) => item.slug === task.module);
-  const template = `<?php\nfunction solution(/* параметры задачи ${task.id} */) {\n    // ${task.title}\n}\n`;
+  const fallbackTemplate = `<?php\nfunction solution(/* параметры задачи ${task.id} */) {\n    // ${task.title}\n}\n`;
+  const template = task.template ?? fallbackTemplate;
+  const statementMd = task.statement ?? task.description;
+  const hints = (task.hints ?? []).map((text, index) => ({
+    level: index + 1,
+    cost: 5,
+    purchased: false,
+    text,
+  }));
 
   return (
     <div className="tui-task">
@@ -25,11 +33,11 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
           module: task.module,
           difficulty: task.difficulty,
           solvedPercent: 0,
-          statementHtml: renderMarkdown(`${task.description}\n\nРеализуйте функцию по условию задачи.`),
-          signature: `solution()`,
+          statementHtml: renderMarkdown(statementMd),
+          signature: task.signature ?? `solution()`,
           template,
           initialCode: template,
-          tests: [],
+          tests: task.tests ?? [],
           limits: "2 с · 128 МБ · демо-режим",
           solved: false,
           authenticated: false,
@@ -38,7 +46,8 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
           guestLimit: 3,
           guestBlocked: false,
           rating: 0,
-          hints: [],
+          hints,
+          solutions: task.solutions ?? [],
           modules: OFFLINE_MODULES.map((item, index) => ({
             slug: item.slug,
             title: item.title,
