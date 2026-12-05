@@ -669,3 +669,40 @@ body:has(.tui-task) .nx-lesson-tabs > * { color: #9CA3AF; }
 
 /* make var(--font-mono) resolve to self-hosted JetBrains Mono on task page */
 body:has(.tui-task) { --font-mono: var(--f-mono, "JetBrains Mono", ui-monospace, Consolas, monospace); }
+
+/* comments: no italic/serif inside Monaco */
+.monaco-editor .mtki { font-style: normal !important; font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace)) !important; }
+
+/* also un-italic fallback comment token */
+.fallback-editor .t-comment { font-style: normal; font-family: var(--font-mono, var(--f-mono, ui-monospace, monospace)); }
+
+/* /auth/register local profile: no orange; accent + dark-glass buttons */
+.nx-local-profile { --accent: var(--cyan, #3EE0FF); }
+.nx-local-profile .nx-local-save,
+.nx-auth-page.nx-local-profile .btn-primary.nx-local-save {
+  background: #F4F4F6; color: #08090D; font-weight: 600; border-color: #F4F4F6;
+}
+.nx-local-profile .nx-local-save:hover { background: var(--cyan, #3EE0FF); border-color: var(--cyan, #3EE0FF); color: #05080D; filter: none; }
+.nx-local-profile .nx-local-secondary,
+.nx-auth-page.nx-local-profile .nx-btn.nx-local-secondary {
+  background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); color: #F4F4F6; font-weight: 500;
+}
+.nx-local-profile .nx-local-secondary:hover { background: rgba(255,255,255,.09); border-color: rgba(62,224,255,.4); color: #F4F4F6; }
+.nx-local-profile .nx-local-actions { gap: 10px; }
+
+/* /tasks/[id] contrast: Все задачи link + first difficulty dot cyan */
+body:has(.tui-task) .nx-all-tasks,
+body:has(.tui-task) .nx-lesson-footer .nx-next { color: #9CA3AF; }
+body:has(.tui-task) .nx-all-tasks:hover,
+body:has(.tui-task) .nx-lesson-footer .nx-next:hover { color: #F4F4F6; }
+body:has(.tui-task) .nx-difficulty i { background: rgba(255,255,255,.18); }
+body:has(.tui-task) .nx-difficulty i.on { background: var(--cyan, #3EE0FF); }
+body:has(.tui-task) .nx-difficulty i:first-child.on { background: var(--cyan, #3EE0FF); }
+
+/* header two-part layout: logo+menu left, search+profile right */
+.nx-statusbar { justify-content: space-between; }
+.nx-topbar-left { display: inline-flex; align-items: center; gap: 14px; min-width: 0; }
+.nx-topbar-right { display: inline-flex; align-items: center; gap: 16px; min-width: 0; justify-content: flex-end; }
+.nx-statusbar .nx-status-search { margin-right: 0; }
+.nx-statusbar .nx-topbar-right .nx-status-search { margin-left: 0; }
+.nx-statusbar { justify-content: space-between !important; }

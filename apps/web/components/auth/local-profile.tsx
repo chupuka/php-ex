@@ -87,16 +87,16 @@ export function LocalProfile() {
           <label htmlFor="local-nick">Никнейм</label>
           <input id="local-nick" type="text" value={nick} onChange={(e) => { setNick(e.target.value); setSaved(false); }} placeholder="guest" autoComplete="nickname" maxLength={40} />
         </div>
-        <button className="btn-primary" type="submit">Сохранить локальный профиль</button>
+        <button className="btn-primary nx-local-save" type="submit">Сохранить локальный профиль</button>
         {saved ? <p className="form-notice" role="status">Сохранено</p> : null}
       </form>
 
       <div className="auth-form nx-paper local-progress-actions">
         <h2>Прогресс</h2>
         <p className="nx-hint">Решения, теория и черновики. Экспорт/импорт JSON.</p>
-        <div className="nx-editor-actions">
-          <button type="button" className="nx-btn nx-btn-primary" onClick={exportProgress}>Экспорт прогресса</button>
-          <button type="button" className="nx-btn" onClick={() => fileRef.current?.click()}>Импорт прогресса</button>
+        <div className="nx-editor-actions nx-local-actions">
+          <button type="button" className="nx-btn nx-local-secondary" onClick={exportProgress}>Экспорт прогресса</button>
+          <button type="button" className="nx-btn nx-local-secondary" onClick={() => fileRef.current?.click()}>Импорт прогресса</button>
         </div>
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importProgress(f); e.target.value = ""; }} />
         {message ? <p className="form-notice" role="status" aria-live="polite">{message}</p> : null}

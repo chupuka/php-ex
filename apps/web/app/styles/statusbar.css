@@ -9,11 +9,7 @@
   padding: 8px 22px;
 }
 
-/* Скрываем старые бренд/навигацию/бейдж — они дублируют сайдбар. */
-.nx-statusbar .nx-brand,
-.nx-statusbar .nx-nav,
-.nx-statusbar .nx-brand-name,
-.nx-statusbar .nx-brand-mark,
+/* бейдж-дивайдер скрыт; логотип и 4-пунктовое меню в левой части всегда видны */
 .nx-statusbar .nx-brand-caption,
 .nx-statusbar .nx-brand-divider { display: none !important; }
 

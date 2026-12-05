@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Flame, Menu, Search, Volume2, VolumeX, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { apiGetJson } from "@/lib/api-cache";
@@ -14,8 +15,8 @@ interface MePayload {
 }
 
 /**
- * Компактная верхняя панель статуса. Навигация, логотип и список модулей
- * живут только в закреплённом левом сайдбаре (AppSidebar).
+ * Компактная верхняя панель статуса.
+ * Логотип + 4 пункта меню слева; поиск Ctrl+K и бейджи профиля справа.
  */
 export function NxHeader() {
   const [muted, setMuted] = useState(false);
@@ -49,8 +50,31 @@ export function NxHeader() {
 
   const openSearch = () => window.dispatchEvent(new Event("php-ex:open-command"));
 
+  const pathname = usePathname() ?? "/";
+  const nav = [
+    { href: "/", label: "Главная" },
+    { href: "/tasks", label: "Курс" },
+    { href: "/learn/M0", label: "Теория" },
+    { href: "/rating", label: "Рейтинг" },
+  ];
+  const isCurrent = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
+
   return (
     <header className="nx-topbar nx-statusbar">
+      <div className="nx-topbar-left">
+        <Link href="/" className="nx-brand" aria-label="PHP-EX — на главную">
+          <span className="nx-brand-mark" aria-hidden="true">&lt;/&gt;</span>
+          <span className="nx-brand-name">phpex</span>
+        </Link>
+        <nav className="nx-nav" aria-label="Основная навигация">
+          {nav.map((item) => (
+            <Link key={item.href} href={item.href} aria-current={isCurrent(item.href) ? "page" : undefined}>{item.label}</Link>
+          ))}
+        </nav>
+      </div>
+
+      <div className="nx-topbar-right">
       <button className="nx-status-search" type="button" onClick={openSearch}>
         <Search size={15} />
         <span>Поиск задачи или модуля…</span>
@@ -78,6 +102,7 @@ export function NxHeader() {
         ) : (
           <Link className="nx-chip nx-user" href="/auth/register"><span className="nx-avatar">Г</span><span>Гость</span></Link>
         )}
+      </div>
       </div>
 
       {menuOpen ? (

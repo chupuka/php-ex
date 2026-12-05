@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   ArrowRight, BookOpen, Check, ChevronRight, Circle, Clock3, Code2,
-  Flame, Lightbulb, ListFilter, Loader2, Menu, Play, RotateCcw,
+  Flame, Lightbulb, Loader2, Menu, Play, RotateCcw,
   Settings2, ShieldCheck, Sparkles, Terminal, Trophy, X, AlertTriangle, Cpu,
 } from "lucide-react";
 import type { TaskModuleNav } from "@/components/task/task-workspace";
@@ -405,7 +405,7 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
                   {task.status === "done" ? <Check size={12} /> : task.num}
                 </span>
               ))}
-              <Link href="/tasks" className="nx-all-tasks">Все задачи <ListFilter size={13} /></Link>
+              <Link href="/tasks" className="nx-all-tasks">Все задачи →</Link>
             </div>
             <div className="nx-online-note"><Circle size={7} fill="currentColor" /> {guest ? "Гостевой режим · прогресс не сохраняется" : `Стрик ${streak} ${pluralDays(streak)}`}</div>
           </div>

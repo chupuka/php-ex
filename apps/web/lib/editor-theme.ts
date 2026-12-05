@@ -94,7 +94,7 @@ export function phpExMonacoTheme(): StandaloneThemeData {
     base: "vs-dark",
     inherit: true,
     rules: [
-      { token: "comment", foreground: foreground("--ide-muted"), fontStyle: "italic" },
+      { token: "comment", foreground: foreground("--ide-muted") },
       { token: "string", foreground: foreground("--lime") },
       { token: "variable", foreground: foreground("--ht-cyan") || foreground("--cyan") },
       { token: "keyword", foreground: foreground("--magenta") },
