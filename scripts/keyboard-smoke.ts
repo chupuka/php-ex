@@ -40,8 +40,8 @@ async function main() {
     const submitFocus = await active(page);
     check("фокус на submit-кнопке формы, outline 2px", submitFocus.outline === "2px", JSON.stringify(submitFocus));
     await page.keyboard.press("Enter");
-    await page.waitForFunction(() => location.pathname === "/track", { timeout: 20000 });
-    check("регистрация через клавиатуру → /track", page.url().endsWith("/track"));
+    await page.waitForFunction(() => location.pathname === "/tasks", { timeout: 20000 });
+    check("регистрация через клавиатуру → /tasks", page.url().endsWith("/tasks"));
 
     // Каталог → задача через Enter.
     await page.goto(`${BASE}/tasks`, { waitUntil: "domcontentloaded" });
@@ -87,7 +87,7 @@ async function main() {
     check("фокус на scroll-контейнере таблицы", (await active(page)).outline === "2px");
 
     // Ходьба по табам: нет ловушки фокуса.
-    await page.goto(`${BASE}/track`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${BASE}/tasks`, { waitUntil: "domcontentloaded" });
     const seen: string[] = [];
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press("Tab");
