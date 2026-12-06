@@ -6,6 +6,7 @@ import { NxShell } from "@/components/nx/nx-shell";
 import { INDEX_LEADERS, INDEX_TASK_COUNT } from "@/lib/catalog-index";
 import { safeFetch } from "@/lib/api";
 import { withBase } from "@/lib/base-path";
+import { useSlidingIndicator } from "@/hooks/use-sliding-indicator";
 
 interface Row {
   place: number;
@@ -29,6 +30,7 @@ const dateText = (value: string | null) =>
 export function NxRating({ initialPeriod = "all" }: { initialPeriod?: "all" | "week" }) {
   const [period, setPeriod] = useState<"all" | "week">(initialPeriod);
   const [payload, setPayload] = useState<Payload | null>(null);
+  const { listRef: tabsRef, indicator: tabsIndicator } = useSlidingIndicator<HTMLDivElement>(period);
 
   /** Переключение периода: состояние + URL синхронно, данные добирает уже запущенный polling (без серверного перехода). */
   const selectPeriod = (next: "all" | "week") => {
@@ -90,7 +92,8 @@ export function NxRating({ initialPeriod = "all" }: { initialPeriod?: "all" | "w
         <div className="nx-paper">
           <div className="nx-paper-head">
             <h2>Таблица лидеров</h2>
-            <div className="nx-tabs" role="tablist" aria-label="Период рейтинга">
+            <div ref={tabsRef} className="nx-tabs nx-tablist--sliding" role="tablist" aria-label="Период рейтинга">
+              <span className="nx-sliding-pill" aria-hidden="true" style={{ transform: `translateX(${tabsIndicator.left}px)`, width: tabsIndicator.width }} />
               <button type="button" role="tab" aria-selected={period === "all"} className={`nx-tab ${period === "all" ? "active" : ""}`} onClick={() => selectPeriod("all")}>За всё время</button>
               <button type="button" role="tab" aria-selected={period === "week"} className={`nx-tab ${period === "week" ? "active" : ""}`} onClick={() => selectPeriod("week")}>За неделю</button>
             </div>

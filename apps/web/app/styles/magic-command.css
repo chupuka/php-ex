@@ -227,6 +227,17 @@ dialog.magic-cmd:modal {
     padding: 14px;
   }
 }
+/* Секретный пункт «Режим матрицы PHP 8.6» */
+.magic-cmd__matrix {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 10px 12px; border: 1px solid rgba(62,224,255,.22); border-radius: 9px;
+  background: rgba(62,224,255,.07); color: #7CE8FF; text-align: left;
+  font: 600 12px/1.3 var(--mono-font, ui-monospace, monospace); cursor: pointer;
+}
+.magic-cmd__matrix:hover,
+.magic-cmd__matrix.is-active { background: rgba(62,224,255,.14); border-color: rgba(62,224,255,.45); }
+.magic-cmd__matrix kbd { margin-inline-start: auto; }
+
 @media (prefers-reduced-motion: reduce) {
   .magic-cmd-dock,
   .magic-cmd-dock__key,

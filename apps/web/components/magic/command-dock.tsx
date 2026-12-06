@@ -96,6 +96,7 @@ export function CommandDock() {
   }, [openDialog]);
 
   const term = query.trim().toLowerCase();
+  const matrixMode = term === "php86" || term === "matrix";
   const solvedIds = offlineSolved();
   const isUnsolved = (task: TaskItem) => task.status !== "solved" && !solvedIds.has(task.id);
   // Пока задачи грузятся / API недоступен — оффлайн-снимок, не «Ничего не найдено».
@@ -120,8 +121,13 @@ export function CommandDock() {
       );
     }).slice(0, MAX_RESULTS);
   }
-  const actionCount = 1; // случайная задача всегда доступна
+  const actionCount = matrixMode ? 2 : 1; // секретный пункт + случайная задача
   const itemCount = results.length + actionCount;
+
+  const activateMatrix = () => {
+    window.dispatchEvent(new Event("php-ex:matrix"));
+    closeDialog();
+  };
 
   const closeDialog = useCallback(() => {
     dialogRef.current?.close();
@@ -193,22 +199,37 @@ export function CommandDock() {
             </div>
           ) : (
             <>
-              {results.length === 0 && term ? <p className="magic-cmd__empty">Ничего не найдено</p> : null}
+              {results.length === 0 && term && !matrixMode ? <p className="magic-cmd__empty">Ничего не найдено</p> : null}
 
-              {results.map((task, index) => (
+              {matrixMode ? (
+                <button
+                  type="button"
+                  className={`magic-cmd__matrix${activeIndex === 0 ? " is-active" : ""}`}
+                  data-result-index={0}
+                  aria-current={activeIndex === 0 ? "true" : undefined}
+                  onClick={activateMatrix}
+                >
+                  <span aria-hidden="true">⌘</span> Режим матрицы PHP 8.6 <kbd>↵</kbd>
+                </button>
+              ) : null}
+
+              {results.map((task, index) => {
+                const resultIndex = index + (matrixMode ? 1 : 0);
+                return (
                 <Link
                   key={task.id}
                   href={`/tasks/${task.id}`}
-                  className={`magic-cmd__row${activeIndex === index ? " is-active" : ""}`}
-                  data-result-index={index}
-                  aria-current={activeIndex === index ? "true" : undefined}
+                  className={`magic-cmd__row${activeIndex === resultIndex ? " is-active" : ""}`}
+                  data-result-index={resultIndex}
+                  aria-current={activeIndex === resultIndex ? "true" : undefined}
                   onClick={closeDialog}
                 >
                   <span className="magic-cmd__num">{String(task.id).padStart(3, "0")}</span>
                   <span className="magic-cmd__title">{task.title}</span>
                   <span className="magic-cmd__module">{task.module}</span>
                 </Link>
-              ))}
+                );
+              })}
 
               <button
                 type="button"

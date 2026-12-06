@@ -38,11 +38,11 @@ const specs: Spec[] = [
   { module: "M2", title: "do-while", body: "`do { ... } while ($cond);` выполняет тело хотя бы один раз — условие проверяется после шага.", code: php('$i = 0;', 'do { echo $i; $i++; } while ($i < 3);', 'echo "\\n";'), points: ["Тело — минимум один раз.", "Условие после шага.", "Отличается от `while`."] },
   { module: "M2", title: "Генераторы", body: "`yield` превращает функцию в генератор — она возвращает значения по одному, не выделяя весь массив.", code: php('function gen(): Generator {', '    for ($i = 0; $i < 3; $i++) yield $i;', '}', 'foreach (gen() as $v) echo $v, " ";', 'echo "\\n";'), points: ["`yield` вместо `return`.", "Экономия памяти.", "Работает в `foreach`."] },
 
-  // ═══════════ M3 (5) ═══════════
+  // ═══════════ M3 (6) ═══════════
   { module: "M3", title: "Возвращаемые типы", body: "После двоеточия указывается тип возврата: `int`, `float`, `string`, `bool`, `array`, `void`, `never`, `mixed`. При `strict_types=1` приведение не производится.", code: php('function f(int $x): float { return $x / 2; }', 'echo f(5), "\\n";'), points: ["`void` — без возврата.", "`never` — всегда бросает/выходит.", "`mixed` — любой тип."] },
   { module: "M3", title: "По ссылке", body: "`function f(&$x)` принимает аргумент по ссылке и может изменить оригинал. В judge такие функции не используются — побочные эффекты не сравниваются.", code: php('function inc(&$x): void { $x++; }', '$n = 5; inc($n);', 'echo $n, "\\n";'), points: ["`&` в параметре — ссылка.", "Изменяет переданную переменную.", "Избегайте в задачах judge."] },
-  { module: "M3", title: "first-class callable", body: "Синтаксис `strlen(...)` создаёт `Closure` из функции без её вызова. Это основа partial function application (PHP 8.5).", code: php('$len = strlen(...);', 'echo $len("php"), "\\n";'), points: ["`f(...)` — замыкание.", "Работает с методами: `$obj->m(...)`.", "База для PFA."] },
-  { module: "M3", title: "Partial application", body: "PHP 8.5: `f(1, ?, 3)` возвращает замыкание с одним незаполненным аргументом. `?` — плейсхолдер.", code: php('function volume(int $w, int $h, int $d): int { return $w * $h * $d; }', '$box = volume(2, ?, 4);', 'echo $box(3), "\\n";'), points: ["`?` — плейсхолдер аргумента.", "Возвращает `Closure`.", "Доступно с PHP 8.5."] },
+  { module: "M3", title: "first-class callable", body: "Синтаксис `strlen(...)` создаёт `Closure` из функции без её вызова. Это основа partial function application (PHP 8.6).", code: php('$len = strlen(...);', 'echo $len("php"), "\\n";'), points: ["`f(...)` — замыкание.", "Работает с методами: `$obj->m(...)`.", "База для PFA."] },
+  { module: "M3", title: "Partial application", body: "PHP 8.6: `f(1, ?, 3)` возвращает замыкание с одним незаполненным аргументом. `?` — ровно один аргумент (например, `str_replace('a', ?, $str)`), `...` — плейсхолдер для остальных аргументов (variadic-хвост, только последний).", code: php('function volume(int $w, int $h, int $d): int { return $w * $h * $d; }', '$box = volume(2, ?, 4);', 'echo $box(3), "\\n";', '$rest = volume(2, ...);', 'echo $rest(3, 4), "\\n";'), points: ["`?` — плейсхолдер ровно одного аргумента.", "`...` — плейсхолдер всех остальных аргументов, последний в вызове.", "Доступно с PHP 8.6."] },
   { module: "M3", title: "Атрибуты", body: "Атрибуты — метаданные в виде `#[Attr(...])`. Читаются через ReflectionAttribute. Встроенные: `#[Override]`, `#[Deprecated]`.", code: php('#[Deprecated("старый API")]', 'function old(): int { return 1; }', 'echo old(), "\\n";'), points: ["`#[...]` — синтаксис атрибута.", "Не влияют на выполнение.", "Читаются через Reflection."] },
 
   // ═══════════ M4 (6) ═══════════
@@ -53,7 +53,7 @@ const specs: Spec[] = [
   { module: "M4", title: "Распаковка [...$a]", body: "Оператор `...` распаковывает массив в список аргументов или другой массив (PHP 7.4+ для строковых ключей).", code: php('$a = [1, 2];', '$b = [...$a, 3];', 'echo implode(",", $b), "\\n";'), points: ["`[...$a, 4]` — новый массив.", "`f(...$args)` — аргументы.", "Строковые ключи перезаписывают."] },
   { module: "M4", title: "array_search", body: "`array_search($needle, $haystack, true)` ищет значение и возвращает ключ или `false`. Третий аргумент — строгое сравнение.", code: php('$a = ["a", "b", "c"];', 'var_dump(array_search("b", $a, true));'), points: ["`false` если не найдено.", "Строгий режим рекомендуется.", "Ключ может быть `0` — проверяйте `=== false`."] },
 
-  // ═══════════ M5 (6) ═══════════
+  // ═══════════ M5 (7) ═══════════
   { module: "M5", title: "mb_* функции", body: "`mb_strlen`, `mb_substr`, `mb_strtolower` учитывают UTF-8. Обычные `strlen`, `substr`, `strtolower` считают байты.", code: php('echo strlen("Привет"), " ", mb_strlen("Привет"), "\\n";'), points: ["`mb_strlen` — символы.", "`strlen` — байты.", "Модуль mbstring в раннере."] },
   { module: "M5", title: "substr", body: "`substr($s, $start, $length)` — подстрока. Отрицательный `$start` считается с конца строки.", code: php('echo substr("abcdef", 1, 3), " ", substr("abcdef", -2), "\\n";'), points: ["Индексы с нуля.", "Отрицательный start — с конца.", "Для UTF-8 — `mb_substr`."] },
   { module: "M5", title: "str_replace с массивами", body: "`str_replace($from, $to, $s)` принимает массивы шаблонов и замен — замены применяются последовательно.", code: php('echo str_replace(["a", "b"], ["1", "2"], "a-b-a"), "\\n";'), points: ["Массивы — по позициям.", "Замены применяются по очереди.", "`strtr` работает с картой."] },
@@ -61,7 +61,7 @@ const specs: Spec[] = [
   { module: "M5", title: "Жадность", body: "Квантификаторы `*`, `+` жадные — захватывают максимум. `?` после них делает их ленивыми.", code: php('preg_match(\'/<(.+)>(.*)<\\/.*>/\', "<b>жир</b>", $m);', 'echo $m[1], " ", $m[2], "\\n";'), points: [".* жадно захватывает до последнего `>`.", "Ленивый вариант — `.*?`.", "Используйте классы вместо `.`."] },
   { module: "M5", title: "preg_split", body: "`preg_split($pattern, $s, -1, PREG_SPLIT_NO_EMPTY)` делит строку по регулярке и убирает пустые части.", code: php('$parts = preg_split("/\\s+/", "  a  b c ", -1, PREG_SPLIT_NO_EMPTY);', 'echo implode("|", $parts), "\\n";'), points: ["Флаг `PREG_SPLIT_NO_EMPTY`.", "Регулярка как разделитель.", "Для UTF-8 добавьте `u`."] },
 
-  // ═══════════ M6 (6) ═══════════
+  // ═══════════ M6 (7) ═══════════
   { module: "M6", title: "Видимость", body: "`public`, `protected`, `private` — модификаторы доступа. Свойства по умолчанию `public`.", code: php('class Box {', '    public $a = 1;', '    private $b = 2;', '    public function get(): int { return $this->b; }', '}', 'echo (new Box())->get(), "\\n";'), points: ["`private` — только внутри класса.", "`protected` — плюс наследники.", "Обращение к private извне — Error."] },
   { module: "M6", title: "Статические члены", body: "`static`-свойства и методы принадлежат классу, а не объекту. Доступ — `Class::$prop`, `self::method()`.", code: php('class Counter {', '    public static int $count = 0;', '    public static function inc(): int { return ++self::$count; }', '}', 'echo Counter::inc(), " ", Counter::inc(), "\\n";'), points: ["`self::` — текущий класс.", "`static::` — позднее связывание.", "Одно значение на всех объектах."] },
   { module: "M6", title: "Константы класса", body: "`const` внутри класса объявляет константу. Доступ — `self::NAME` или `Class::NAME`. Типизированные константы — с PHP 8.3.", code: php('class Config {', '    public const string VERSION = "8.6";', '}', 'echo Config::VERSION, "\\n";'), points: ["Константы не изменяются.", "Типизированные — с PHP 8.3.", "`self::` внутри класса."] },
@@ -80,7 +80,7 @@ const specs: Spec[] = [
 ];
 
 /** Нумеруем экраны внутри модуля, продолжая существующие idx. */
-const nextIdx: Record<string, number> = { M0: 7, M1: 7, M2: 7, M3: 8, M4: 7, M5: 7, M6: 11, M7: 8 };
+const nextIdx: Record<string, number> = { M0: 7, M1: 7, M2: 7, M3: 8, M4: 7, M5: 8, M6: 12, M7: 8 };
 
 export const THEORY_MORE: SeedScreen[] = specs.map((spec) => ({
   module: spec.module,

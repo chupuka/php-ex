@@ -295,6 +295,26 @@ body:has(.nx-root.nx-mesh-shell) { --bg-canvas: #08090D; background: #08090D; }
 }
 @media (prefers-reduced-motion: reduce) { .ambient-background__blob { animation: none; } }
 
+/* Пасхалка: мягкий дождь из токенов PHP 8.6 */
+.matrix-rain { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.matrix-rain__token {
+  position: absolute; top: -10%;
+  color: #7CE8FF; opacity: 0;
+  font: 500 14px/1 var(--mono-font, ui-monospace, monospace);
+  text-shadow: 0 0 12px rgba(62,224,255,.45);
+  animation-name: matrix-fall; animation-timing-function: linear; animation-fill-mode: both;
+}
+@keyframes matrix-fall {
+  0% { opacity: 0; transform: translateY(-10vh); }
+  12% { opacity: .42; }
+  80% { opacity: .3; }
+  100% { opacity: 0; transform: translateY(110vh); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .matrix-rain { display: none; }
+  .matrix-rain__token { animation: none !important; }
+}
+
 
 body:has(.nx-root.nx-mesh-shell) .nx-paper,
 body:has(.nx-root.nx-mesh-shell) .nx-card,
@@ -343,7 +363,25 @@ body:has(.nx-root.nx-mesh-shell) .nx-paper { background: linear-gradient(rgba(25
 
 .nx-view-toggle { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 20px; border: 1px solid rgba(255,255,255,.08); border-radius: 10px; background: rgba(255,255,255,.04); }
 .nx-view-tab { min-height: 32px; padding: 6px 14px; border: 0; border-radius: 7px; background: transparent; color: #A1A1AA; font: 500 12px/1 "Manrope", var(--body-font, system-ui); cursor: pointer; }
-.nx-view-tab.active, .nx-view-tab[aria-selected="true"] { color: #F4F4F6; background: rgba(255,255,255,.1); }
+/* Скользящая активная пилюля (компоненты с .nx-tablist--sliding) */
+.nx-tablist--sliding { position: relative; }
+.nx-tablist--sliding .nx-sliding-pill {
+  position: absolute; top: 4px; bottom: 4px; left: 0; z-index: 0;
+  border-radius: 7px; background: rgba(255,255,255,.1);
+  box-shadow: inset 0 0 0 1px rgba(62,224,255,.14);
+  pointer-events: none;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), width 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nx-tablist--sliding > [role="tab"] { position: relative; z-index: 1; }
+body:has(.nx-rating-page) .nx-paper-head .nx-tabs.nx-tablist--sliding .nx-sliding-pill { top: 4px; bottom: 4px; }
+body:has(.nx-rating-page) .nx-paper-head .nx-tabs.nx-tablist--sliding > [role="tab"].active { background: transparent; }
+.tui-task .nx-lesson-tabs.nx-tablist--sliding .nx-sliding-pill {
+  top: 6px; bottom: 0; border-radius: 8px 8px 0 0;
+  background: rgba(62,224,255,.08); box-shadow: none;
+}
+.tui-task .nx-lesson-tabs.nx-tablist--sliding > [role="tab"].active { background: transparent; }
+
+.nx-view-tab.active, .nx-view-tab[aria-selected="true"] { color: #F4F4F6; background: transparent; }
 .nx-view-tab:focus-visible { outline: 2px solid var(--cyan, #3ee0ff); outline-offset: 2px; }
 .hero-preview__run { flex:0 0 auto; min-height:26px; padding:3px 10px; border-radius:8px; font:600 11px/1 var(--mono-font, ui-monospace, monospace); }
 .hero-preview__output { margin:0 10px 8px; padding:6px 10px; border:1px solid rgba(255,255,255,.08); border-radius:8px; background:rgba(0,0,0,.35); color:var(--success,#56D9A3); font:400 11px/1.4 var(--mono-font,ui-monospace,monospace); opacity:.6; transition:opacity .15s ease; }
@@ -578,6 +616,27 @@ body:has(.tui-task) .nx-editor-actions .nx-reset-button {
 body:has(.tui-task) .nx-editor-actions .nx-reset-button:hover {
   border-color: rgba(62,224,255,.4);
   color: #F4F4F6;
+}
+
+/* Hold-to-Reset: прогресс удержания слева направо */
+body:has(.tui-task) .nx-reset-button--hold {
+  position: relative; overflow: hidden; isolation: isolate;
+  touch-action: none; user-select: none;
+}
+body:has(.tui-task) .nx-reset-button__fill {
+  position: absolute; inset: 0; z-index: -1;
+  transform-origin: left center; transform: scaleX(0);
+  background: linear-gradient(90deg, rgba(250,88,106,.32), rgba(250,88,106,.55));
+}
+body:has(.tui-task) .nx-reset-button__icon,
+body:has(.tui-task) .nx-reset-button__label { position: relative; z-index: 1; }
+body:has(.tui-task) .nx-reset-button--hold:active { color: #FA586A; border-color: rgba(250,88,106,.5); }
+body:has(.tui-task) .nx-reset-button--hold.is-pulsing { animation: nx-reset-pulse .26s ease-out; }
+@keyframes nx-reset-pulse {
+  0% { transform: translateX(0); }
+  35% { transform: translateX(-3px); }
+  70% { transform: translateX(3px); }
+  100% { transform: translateX(0); }
 }
 
 body:has(.tui-task) .nx-run-button:hover { box-shadow: none; }
@@ -838,6 +897,24 @@ body:has(.nx-rating-page) .nx-aside-rule.neg b { color: var(--danger, #FA586A); 
 .hero-preview__output.is-flash { animation: nx-hero-run .24s ease-out both; }
 .hero-preview__output.is-running { color: #7CE8FF; }
 
+/* Пошаговый рентген конвейера в pipe.php */
+.hero-preview__line { display: block; position: relative; white-space: pre; transition: background-color .12s ease, color .12s ease; }
+.hero-preview__line.is-pipe-active {
+  color: #7CE8FF;
+  background: rgba(62,224,255,.14);
+  box-shadow: inset 2px 0 0 var(--accent, #3EE0FF);
+}
+.hero-preview__line.is-pipe-active .t-op { color: #7CE8FF; }
+.hero-preview__pipe-badge {
+  position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  padding: 1px 6px; border: 1px solid rgba(62,224,255,.35); border-radius: 5px;
+  background: rgba(5,8,13,.92); color: #7CE8FF;
+  font: 500 10px/1.4 var(--mono-font, ui-monospace, monospace);
+  white-space: nowrap;
+  animation: nx-pipe-badge .16s ease-out both;
+}
+@keyframes nx-pipe-badge { from { opacity: 0; transform: translate(4px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
+
 
 @keyframes nx-test-cascade { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: translateX(0); } }
 .tui-task .nx-tests-table tbody tr {
@@ -877,8 +954,11 @@ body:has(.nx-rating-page) .nx-aside-rule.neg b { color: var(--danger, #FA586A); 
   .tui-task .nx-tests-table tbody tr,
   .tui-task .nx-verdict.is-celebrating,
   .tui-task .nx-rating-gain,
-  .nx-theory-body--animated { animation: none !important; }
-  .nx-spotlight-card, .hero-preview, .home-tui__btn--primary, .nx-run-button, .nx-theory-actions .nx-btn-primary, .nx-learn-next { transition: none !important; }
+  .nx-theory-body--animated,
+  .hero-preview__pipe-badge { animation: none !important; }
+  .hero-preview__line, .nx-spotlight-card, .hero-preview, .home-tui__btn--primary, .nx-run-button, .nx-theory-actions .nx-btn-primary, .nx-learn-next { transition: none !important; }
+  .nx-reset-button--hold.is-pulsing { animation: none !important; }
+  .nx-tablist--sliding .nx-sliding-pill { transition: none !important; }
   .home-tui__btn--primary:active, .nx-run-button:active, .nx-theory-actions .nx-btn-primary:active, .nx-learn-next:active { transform: none !important; }
 }
 .nx-paper { color: var(--ink, #F2F2F5); }

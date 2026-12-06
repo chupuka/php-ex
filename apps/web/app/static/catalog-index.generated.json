@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T23:12:51.167Z",
+  "generatedAt": "2026-12-06T13:43:40.728Z",
   "version": 1,
   "tasks": [
     {
@@ -183,6 +183,51 @@
       "solvedCount": 29
     },
     {
+      "id": 41,
+      "title": "Duration: сумма длительностей",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Складывайте длительности с помощью фабрики `Time\\Duration::fromSeconds()`.",
+      "startedCount": 137,
+      "solvedCount": 85
+    },
+    {
+      "id": 43,
+      "title": "Enum Direction + label()",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите `enum Direction: string` с кейсами `Ascending` и `Descending` (бэковые значения `'Ascending'` и `'Descending'`) и функцию `label(Direction $d): string`, возвращающую `'ASC'` или `'DESC'`.",
+      "startedCount": 1,
+      "solvedCount": 1
+    },
+    {
+      "id": 44,
+      "title": "Readonly-свойства с default",
+      "module": "M6",
+      "difficulty": 3,
+      "description": "Объявите `final readonly class SlugRule` с property `public string $parser = 'SlugParser'` — readonly-свойство с default-значением.",
+      "startedCount": 248,
+      "solvedCount": 161
+    },
+    {
+      "id": 42,
+      "title": "clamp — ограничение диапазона",
+      "module": "M3",
+      "difficulty": 2,
+      "description": "Верните значение `$value`, ограниченное диапазоном `[$min, $max]`.",
+      "startedCount": 174,
+      "solvedCount": 136
+    },
+    {
+      "id": 45,
+      "title": "pack/unpack: разбор бинарной строки",
+      "module": "M7",
+      "difficulty": 4,
+      "description": "Функция декодирует упакованную бинарную строку в целое число: `unpack('v', $packed)[1]` — unsigned short (16 бит).",
+      "startedCount": 285,
+      "solvedCount": 154
+    },
+    {
       "id": 21,
       "title": "Второй максимум",
       "module": "M4",
@@ -361,51 +406,6 @@
       "description": "Напишите функцию `usersOlderThan(PDO $db, int $age): array`, которая параметризованным запросом выбирает из таблицы `users(id, name, age)` всех пользователей старше `$age` и возвращает список ассоциативных строк, отсортированных по `age, id`.",
       "startedCount": 100,
       "solvedCount": 56
-    },
-    {
-      "id": 41,
-      "title": "Duration: сумма длительностей",
-      "module": "M6",
-      "difficulty": 3,
-      "description": "Складывайте длительности с помощью фабрики `Time\\Duration::fromSeconds()`.",
-      "startedCount": 137,
-      "solvedCount": 85
-    },
-    {
-      "id": 42,
-      "title": "clamp — ограничение диапазона",
-      "module": "M3",
-      "difficulty": 2,
-      "description": "Верните значение `$value`, ограниченное диапазоном `[$min, $max]`.",
-      "startedCount": 174,
-      "solvedCount": 136
-    },
-    {
-      "id": 43,
-      "title": "Enum Direction + label()",
-      "module": "M6",
-      "difficulty": 3,
-      "description": "Объявите `enum Direction: string` с кейсами `Ascending` и `Descending` (бэковые значения `'Ascending'` и `'Descending'`) и функцию `label(Direction $d): string`, возвращающую `'ASC'` или `'DESC'`.",
-      "startedCount": 1,
-      "solvedCount": 1
-    },
-    {
-      "id": 44,
-      "title": "Readonly-свойства с default",
-      "module": "M6",
-      "difficulty": 3,
-      "description": "Объявите `final readonly class SlugRule` с property `public string $parser = 'SlugParser'` — readonly-свойство с default-значением.",
-      "startedCount": 248,
-      "solvedCount": 161
-    },
-    {
-      "id": 45,
-      "title": "pack/unpack: разбор бинарной строки",
-      "module": "M7",
-      "difficulty": 4,
-      "description": "Функция декодирует упакованную бинарную строку в целое число: `unpack('v', $packed)[1]` — unsigned short (16 бит).",
-      "startedCount": 285,
-      "solvedCount": 154
     },
     {
       "id": 46,

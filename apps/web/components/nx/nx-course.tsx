@@ -4,6 +4,7 @@ import { useState } from "react";
 import { NxTrack } from "@/components/nx/nx-track";
 import { NxTasks } from "@/components/nx/nx-tasks";
 import { NxShell } from "@/components/nx/nx-shell";
+import { useSlidingIndicator } from "@/hooks/use-sliding-indicator";
 
 type View = "modules" | "list";
 
@@ -20,6 +21,7 @@ interface ModuleView {
 /** Единый раздел «Курс» (`/tasks`): Граф модулей (по умолчанию) | Список всех задач. */
 export function NxCourse({ views }: { views: ModuleView[] }) {
   const [view, setView] = useState<View>("modules");
+  const { listRef, indicator } = useSlidingIndicator<HTMLDivElement>(view);
 
   return (
     <NxShell shellVariant="wide">
@@ -29,7 +31,8 @@ export function NxCourse({ views }: { views: ModuleView[] }) {
           <p className="nx-page-lede">Карта модулей M0–M7 и список всех 100 задач.</p>
         </header>
 
-        <div className="nx-view-toggle" role="tablist" aria-label="Представление курса">
+        <div ref={listRef} className="nx-view-toggle nx-tablist--sliding" role="tablist" aria-label="Представление курса">
+          <span className="nx-sliding-pill" aria-hidden="true" style={{ transform: `translateX(${indicator.left}px)`, width: indicator.width }} />
           <button type="button" role="tab" aria-selected={view === "modules"} className={`nx-view-tab${view === "modules" ? " active" : ""}`} onClick={() => setView("modules")}>Граф модулей</button>
           <button type="button" role="tab" aria-selected={view === "list"} className={`nx-view-tab${view === "list" ? " active" : ""}`} onClick={() => setView("list")}>Список всех задач</button>
         </div>

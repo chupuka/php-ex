@@ -12,6 +12,8 @@ interface Snippet {
   output: string;
   /** Подпись под карточкой, привязанная к активной вкладке. */
   foot: string;
+  /** Промежуточные значения конвейера: номер строки (1-based) → бейдж. */
+  pipeSteps?: Record<number, string>;
 }
 
 const SNIPPETS: Snippet[] = [
@@ -30,6 +32,7 @@ const SNIPPETS: Snippet[] = [
     ].join("\n"),
     output: "1840.5",
     foot: "PHP 8.6 · оператор конвейера |> (pipe) для цепочки трансформаций",
+    pipeSteps: { 4: "5 заказов", 5: "3 оплачено", 6: "[1200, 400, 240.5]", 8: "$ 1840.5" },
   },
   {
     id: "hooks",
@@ -70,8 +73,11 @@ export function HeroCodePreview() {
   const [running, setRunning] = useState(false);
   const [ran, setRan] = useState(true);
   const [flash, setFlash] = useState(0);
+  const [pipeStep, setPipeStep] = useState(0);
   const baseId = useId();
   const snippet = SNIPPETS[active];
+  const lines = snippet.html.split("\n");
+  const pipeLines = Object.keys(snippet.pipeSteps ?? {}).map(Number).sort((a, b) => a - b);
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     const last = SNIPPETS.length - 1;
@@ -93,8 +99,24 @@ export function HeroCodePreview() {
     setRunning(true);
     setRan(false);
     setFlash((n) => n + 1);
-    // 250 мс анимация выполнения: подсветка строки результата с циановым свечением.
-    window.setTimeout(() => { setRunning(false); setRan(true); }, 250);
+    setPipeStep(0);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const steps = pipeLines;
+    if (reduceMotion || steps.length === 0) {
+      // Без анимации: сразу показываем итог.
+      setPipeStep(steps.length);
+      window.setTimeout(() => { setRunning(false); setRan(true); }, 250);
+      return;
+    }
+    // Рентген конвейера: пошаговая подсветка строк |>, 180 мс на шаг.
+    steps.forEach((line, index) => {
+      window.setTimeout(() => setPipeStep(index + 1), (index + 1) * 180);
+    });
+    window.setTimeout(() => {
+      setPipeStep(0);
+      setRunning(false);
+      setRan(true);
+    }, (steps.length + 1) * 180);
   };
 
   return (
@@ -113,7 +135,7 @@ export function HeroCodePreview() {
                 aria-controls={`${baseId}-panel`}
                 tabIndex={selected ? 0 : -1}
                 className={`hero-preview__tab${selected ? " is-active" : ""}`}
-                onClick={() => { setActive(index); setRan(true); setFlash((n) => n + 1); }}
+                onClick={() => { setActive(index); setRan(true); setFlash((n) => n + 1); setPipeStep(0); }}
               >
                 {item.file}
               </button>
@@ -125,7 +147,19 @@ export function HeroCodePreview() {
         </button>
       </div>
       <pre role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${snippet.id}`} tabIndex={0}>
-        <code dangerouslySetInnerHTML={{ __html: snippet.html }} />
+        <code>
+          {lines.map((line, index) => {
+            const stepValue = snippet.pipeSteps?.[index + 1];
+            const activeLine = stepValue !== undefined && pipeStep > 0 && index + 1 === pipeLines[pipeStep - 1];
+            return (
+              <span key={index} className={`hero-preview__line${activeLine ? " is-pipe-active" : ""}`}>
+                <span dangerouslySetInnerHTML={{ __html: line || " " }} />
+                {activeLine ? <span className="hero-preview__pipe-badge">{stepValue}</span> : null}
+                {"\n"}
+              </span>
+            );
+          })}
+        </code>
       </pre>
       <div key={flash} className={`hero-preview__output${ran ? " is-shown" : ""}${running ? " is-running" : ""}${flash > 0 ? " is-flash" : ""}`} aria-live="polite">
         <span className="hero-preview__output-label">$</span> {snippet.output}

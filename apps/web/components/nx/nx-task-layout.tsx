@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   ArrowRight, Check, ChevronRight, Circle, Clock3, Code2,
-  Flame, Loader2, Menu, Play, RotateCcw,
+  Flame, Loader2, Menu, Play,
   Settings2, ShieldCheck, Sparkles, Terminal, Trophy, X, AlertTriangle, Cpu,
 } from "lucide-react";
 import type { TaskModuleNav } from "@/components/task/task-workspace";
@@ -15,6 +15,8 @@ import { ConditionTab } from "@/components/task/condition-tab";
 import { HintsTab, type HintView } from "@/components/task/hints-tab";
 import { TheoryTab } from "@/components/task/theory-tab";
 import { SolutionsTab, type SolutionView } from "@/components/task/solutions-tab";
+import { HoldToResetButton } from "@/components/task/hold-to-reset-button";
+import { useSlidingIndicator } from "@/hooks/use-sliding-indicator";
 
 export interface NxTaskLayoutProps {
   id: number;
@@ -92,6 +94,7 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
   const [compactRoute, setCompactRoute] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [leftTab, setLeftTab] = useState<LeftTab>("condition");
+  const { listRef: tabsRef, indicator: tabsIndicator } = useSlidingIndicator<HTMLDivElement>(leftTab);
 
   useEffect(() => {
     if (!sidebarOpen) return;
@@ -185,7 +188,8 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
           <div className="nx-lesson-grid">
             {/* ЛЕВАЯ ПАНЕЛЬ: независимый скролл + компактные табы. */}
             <section className="nx-card nx-lesson-card" aria-label="Условие задачи">
-              <div className="nx-panel-tabs nx-lesson-tabs" role="tablist" aria-label="Материалы задачи">
+              <div ref={tabsRef} className="nx-panel-tabs nx-lesson-tabs nx-tablist--sliding" role="tablist" aria-label="Материалы задачи">
+                <span className="nx-sliding-pill" aria-hidden="true" style={{ transform: `translateX(${tabsIndicator.left}px)`, width: tabsIndicator.width }} />
                 {[...LEFT_TABS, { id: "theory" as const, label: `Теория (${module})` }].map((tab) => {
                   const selected = leftTab === tab.id;
                   return (
@@ -275,7 +279,7 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
                 <div className="nx-editor-toolbar">
                   <span className="nx-editor-statusline">PHP 8.6 · UTF-8</span>
                   <div className="nx-editor-actions">
-                    <button className="nx-reset-button" type="button" onClick={onReset}><RotateCcw size={14} /> Сброс</button>
+                    <HoldToResetButton onReset={onReset} />
                     <button className="nx-run-button" type="button" onClick={onSubmit} disabled={running}>
                       {running ? <Loader2 size={15} className="nx-spin" /> : <Play size={15} fill="currentColor" />}
                       {guestBlocked ? "Нужен аккаунт" : running ? "Проверка…" : "Проверить"} <span className="nx-kbd">Ctrl+Enter</span>

@@ -6,15 +6,44 @@
  * Прогресс пользователей намеренно НЕ попадает в статику.
  */
 import { mkdir, writeFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 
-/** psql → массив строк, разделитель колонок — \u001f. */
+/**
+ * psql → массив строк, разделитель колонок — \u001f.
+ * Основной путь — Docker-контейнер БД; если демон Docker недоступен,
+ * используем локально установленный psql с DATABASE_URL из окружения/.env.
+ */
 function psql(sql) {
-  const out = execFileSync(
-    "docker",
-    ["exec", "php-ex-postgres-1", "psql", "-U", "php_ex", "-d", "php_ex", "-t", "-A", "-F", "\u001f", "-c", sql],
-    { encoding: "utf8", maxBuffer: 10_000_000 },
-  );
+  const args = ["-t", "-A", "-F", "\u001f", "-c", sql];
+  let out;
+  try {
+    out = execFileSync(
+      "docker",
+      ["exec", "php-ex-postgres-1", "psql", "-U", "php_ex", "-d", "php_ex", ...args],
+      { encoding: "utf8", maxBuffer: 10_000_000, stdio: ["ignore", "pipe", "pipe"] },
+    );
+  } catch {
+    // Локальный PostgreSQL (DATABASE_URL задаётся в .env / окружении).
+    const url = new URL(process.env.DATABASE_URL ?? readFileSync(new URL("../.env", import.meta.url), "utf8")
+      .split("\n").find((line) => line.startsWith("DATABASE_URL="))?.slice("DATABASE_URL=".length) ?? "");
+    const localArgs = ["-h", url.hostname, "-p", url.port || "5432", "-U", url.username, "-d", url.pathname.slice(1), ...args];
+    try {
+      out = execFileSync("psql", localArgs, {
+        encoding: "utf8",
+        maxBuffer: 10_000_000,
+        stdio: ["ignore", "pipe", "pipe"],
+        env: { ...process.env, PGPASSWORD: decodeURIComponent(url.password) },
+      });
+    } catch {
+      // Нет ни Docker, ни БД — пересобираем справочные данные из seed.
+      execFileSync("npx", ["tsx", "scripts/generate-catalog-from-seed.ts"], {
+        stdio: "inherit",
+        shell: process.platform === "win32",
+      });
+      process.exit(0);
+    }
+  }
   return out.trim().split("\n").filter(Boolean).map((line) => line.split("\u001f"));
 }
 
