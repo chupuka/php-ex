@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { NxCourse } from "@/components/nx/nx-course";
 import "../styles/app-catalog.css";
 import "../styles/tui-tasks.css";
@@ -37,5 +38,6 @@ export default function TasksPage() {
     else view.status = "ahead";
   }
 
-  return <NxCourse views={views} />;
+  // NxCourse читает ?view=list через useSearchParams — для SSG нужен Suspense.
+  return <Suspense fallback={<div className="nx-skeleton-grid" aria-hidden="true"><div /><div /><div /></div>}><NxCourse views={views} /></Suspense>;
 }

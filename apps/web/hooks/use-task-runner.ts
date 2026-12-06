@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sound } from "@/lib/sound";
-import { mockJudge, offlineSaveTask } from "@/lib/static-store";
+import { mockJudge, offlineSaveTask, offlineTask } from "@/lib/static-store";
 import { safeFetch, safeResponse } from "@/lib/api";
 
 /* =====================================================================
@@ -25,7 +25,10 @@ export interface TestResult {
   input?: unknown[];
   expected?: unknown;
   got?: unknown;
-  status: "pending" | "running" | "OK" | "FAIL" | "skipped";
+  /** Псевдонимы для демо-режима: UI и сервер используют OK/FAIL. */
+  actual?: unknown;
+  timeMs?: number;
+  status: "pending" | "running" | "OK" | "FAIL" | "passed" | "failed" | "skipped";
   ms?: number;
 }
 
@@ -283,9 +286,47 @@ export function useTaskRunner(input: TaskRunnerInput): TaskRunner {
       );
       const body = response.data;
       if (!body) {
-        // GitHub Pages: бэкенда нет — локальная имитация проверки.
-        const verdict = await mockJudge(code);
-        if (verdict.verdict === "AC") offlineSaveTask(id);
+        // GitHub Pages: бэкенда нет — локальная имитация проверки с полным
+        // каскадом тестов, звуком и видимым вердиктом (как у серверного SSE).
+        const task = offlineTask(id);
+        const verdict = await mockJudge(
+          task ?? {
+            id, title: `Задача ${id}`, module: "", difficulty: 1, description: "",
+            startedCount: 0, solvedCount: 0, signature: "", tests: [], solutions: [],
+          },
+          code,
+        );
+        const payload: SubmissionPayload = {
+          status: "done",
+          verdict: verdict.verdict,
+          ms: verdict.ms,
+          rating_delta: null,
+          msg: verdict.stderr || (verdict.verdict === "AC" ? "Решение принято" : "Проверка завершена"),
+          tests: verdict.tests.map((test, index) => ({
+            n: test.n,
+            is_open: test.is_open,
+            input: test.input,
+            expected: test.expected,
+            got: test.got ?? test.actual,
+            actual: test.actual,
+            timeMs: test.timeMs,
+            status: test.status,
+            ms: test.ms,
+          })),
+        };
+        setResult(payload);
+        for (const test of payload.tests) {
+          if (test.status === "OK" && !tickedRef.current.has(test.n)) {
+            tickedRef.current.add(test.n);
+            window.setTimeout(() => sound.testTick(), (test.n - 1) * 60);
+          }
+        }
+        if (verdict.verdict === "AC") {
+          offlineSaveTask(id);
+          sound.success();
+        } else if (verdict.verdict === "WA" || verdict.verdict === "CE") {
+          sound.failure();
+        }
         window.dispatchEvent(new Event("php-ex:auth-changed"));
         await finish(verdict.verdict);
         return;
@@ -308,7 +349,8 @@ export function useTaskRunner(input: TaskRunnerInput): TaskRunner {
   }, [code, id, running, finish, onGuestBlocked]);
 
   const reset = useCallback(() => {
-    if (!window.confirm("Сбросить решение к шаблону?")) return;
+    // Удержание 550 мс само является подтверждением — лишний confirm
+    // заставлял пользователя дважды подтверждать одно и то же действие.
     setCode(template);
     window.localStorage.removeItem(draftKey);
     if (authenticated) {
@@ -322,7 +364,7 @@ export function useTaskRunner(input: TaskRunnerInput): TaskRunner {
     setSubmissionId(null);
   }, [template, draftKey, authenticated, id]);
 
-  const okCount = (result?.tests ?? []).filter((test) => test.status === "OK").length;
+  const okCount = (result?.tests ?? []).filter((test) => test.status === "OK" || test.status === "passed").length;
 
   return {
     code,

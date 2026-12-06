@@ -527,10 +527,21 @@ body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
 }
 .nx-rating-page .nx-rating-table {
   width: 100%;
-  min-width: 560px;
+  min-width: 0;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
   font-size: 13px;
+}
+/* На узких экранах колонка «Последняя AC» обрезалась до «ПОСЛ» и гнала
+   таблицу в горизонтальный скролл — прячем её вместе с ячейками. */
+@media (max-width: 1024px) {
+  .nx-rating-page .nx-rating-table th:last-child,
+  .nx-rating-page .nx-rating-table td:last-child { display: none; }
+  .nx-rating-page .nx-rating-table th:nth-child(1) { width: 64px; }
+  .nx-rating-page .nx-rating-table th:nth-child(2) { width: auto; }
+  .nx-rating-page .nx-rating-table th:nth-child(3),
+  .nx-rating-page .nx-rating-table th:nth-child(4) { width: 92px; }
 }
 .nx-rating-page .nx-rating-table thead {
   position: sticky;
@@ -677,7 +688,7 @@ body:has(.nx-rating-page) .nx-mobile-nav a[aria-current="page"] {
 @media (max-width: 760px) {
   .nx-rating-page .nx-page-grid { grid-template-columns: minmax(0, 1fr); }
   .nx-rating-page .nx-aside-card { position: static; }
-  .nx-rating-page .nx-rating-table { min-width: 520px; }
+  .nx-rating-page .nx-rating-table { min-width: 0; }
 }
 @media (max-width: 620px) {
   .nx-learn-page .nx-paper { padding: 16px 14px 18px; }

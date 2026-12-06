@@ -78,6 +78,34 @@ test("каталог: сортировка difficulty в URL, порядок б�
   expect(await page.evaluate(() => (window as unknown as { __catalogAlive?: boolean }).__catalogAlive)).toBe(true);
 });
 
+test("прямой URL ?view=list&sort=difficulty сортирует список сразу после загрузки", async ({ page }) => {
+  // В демо/статическом режиме справочник берётся из локального снимка
+  // (без запроса к API), поэтому проверяем реальный порядок строк.
+  await page.goto("/tasks?view=list&sort=difficulty");
+  const rows = page.locator(".nx-table tbody tr");
+  await expect(rows.first()).toBeVisible();
+
+  const levels = await rows.evaluateAll((trs) =>
+    trs.map((tr) =>
+      Number(
+        (tr.querySelector('[aria-label^="Сложность"]')?.getAttribute("aria-label") ?? "").match(/\d+/)?.[0] ?? 0,
+      ),
+    ),
+  );
+  expect(levels.length).toBeGreaterThan(10);
+  expect(levels).toEqual([...levels].sort((a, b) => a - b));
+
+  await page.goto("/tasks?view=list&sort=difficulty&order=desc");
+  const descLevels = await rows.evaluateAll((trs) =>
+    trs.map((tr) =>
+      Number(
+        (tr.querySelector('[aria-label^="Сложность"]')?.getAttribute("aria-label") ?? "").match(/\d+/)?.[0] ?? 0,
+      ),
+    ),
+  );
+  expect(descLevels).toEqual([...descLevels].sort((a, b) => b - a));
+});
+
 test("серверные параметры сохраняются в URL, статус из лёгкого прогресса", async ({ page }) => {
   await installCatalogMock(
     page,

@@ -25,7 +25,7 @@ interface Props {
 }
 
 interface CheckResult {
-  verdict: "AC" | "WA" | "RE";
+  verdict: "AC" | "WA" | "CE" | "RE";
   stdout: string;
   stderr: string;
   ms: number;
@@ -89,7 +89,7 @@ export function NxLearn({ slug, title, screens, solvedCodes }: Props) {
         result = response.data;
       } else {
         // GitHub Pages: /api/theory/* отсутствует → локальная имитация.
-        result = await mockJudge(code);
+        result = await mockJudge(null, code);
         if (result.verdict === "AC") {
           offlineSaveTheory(screen.id, code);
           result = { ...result, saved: true };

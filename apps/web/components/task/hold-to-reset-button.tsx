@@ -9,14 +9,23 @@ const HOLD_MS = 550;
 export function HoldToResetButton({ onReset }: { onReset: () => void }) {
   const [progress, setProgress] = useState(0);
   const [pulse, setPulse] = useState(false);
+  /** Короткий клик не сбрасывает код — показываем, почему. */
+  const [hint, setHint] = useState(false);
   const startRef = useRef(0);
   const rafRef = useRef(0);
   const holdingRef = useRef(false);
+  const completedRef = useRef(false);
+  const hintTimerRef = useRef(0);
 
   const cancel = useCallback(() => {
     if (!holdingRef.current) return;
     holdingRef.current = false;
     window.cancelAnimationFrame(rafRef.current);
+    if (!completedRef.current) {
+      setHint(true);
+      window.clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = window.setTimeout(() => setHint(false), 1800);
+    }
     // Плавный откат прогресса.
     const from = progress;
     const started = performance.now();
@@ -32,6 +41,9 @@ export function HoldToResetButton({ onReset }: { onReset: () => void }) {
   const start = useCallback(() => {
     if (holdingRef.current) return;
     holdingRef.current = true;
+    completedRef.current = false;
+    setHint(false);
+    window.clearTimeout(hintTimerRef.current);
     startRef.current = performance.now();
     const tick = (now: number) => {
       const next = Math.min(1, (now - startRef.current) / HOLD_MS);
@@ -41,6 +53,8 @@ export function HoldToResetButton({ onReset }: { onReset: () => void }) {
         return;
       }
       holdingRef.current = false;
+      completedRef.current = true;
+      setHint(false);
       setProgress(0);
       setPulse(true);
       onReset();
@@ -49,7 +63,10 @@ export function HoldToResetButton({ onReset }: { onReset: () => void }) {
     rafRef.current = window.requestAnimationFrame(tick);
   }, [onReset]);
 
-  useEffect(() => () => window.cancelAnimationFrame(rafRef.current), []);
+  useEffect(() => () => {
+    window.cancelAnimationFrame(rafRef.current);
+    window.clearTimeout(hintTimerRef.current);
+  }, []);
 
   return (
     <button
@@ -79,6 +96,7 @@ export function HoldToResetButton({ onReset }: { onReset: () => void }) {
       <span className="nx-reset-button__fill" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
       <RotateCcw size={14} className="nx-reset-button__icon" />
       <span className="nx-reset-button__label">Сброс</span>
+      {hint ? <span className="nx-reset-hint" role="status">Удерживайте для сброса</span> : null}
       <span className="nx-sr-only">Удерживайте 550 миллисекунд, чтобы сбросить решение</span>
     </button>
   );

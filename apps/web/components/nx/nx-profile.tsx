@@ -6,7 +6,20 @@ import { useEffect, useState } from "react";
 import { NxShell } from "@/components/nx/nx-shell";
 import { NxTable } from "@/components/nx/nx-table";
 import { ActivityHeatmap } from "@/components/magic/activity-heatmap";
+import { LocalProfileSettings, readNick } from "@/components/auth/local-profile-settings";
 import { INDEX_TASKS } from "@/lib/catalog-index";
+import { KEY_TASKS } from "@/lib/local-progress";
+
+/** Читаем локальный прогресс строго после маунта: SSR и первый клиентский
+ *  рендер обязаны совпадать, иначе React падает с hydration mismatch. */
+function readOfflineStore(): Record<string, string> {
+  try {
+    const raw = window.localStorage.getItem(KEY_TASKS);
+    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
 
 interface HistoryItem {
   key: string;
@@ -85,31 +98,61 @@ export function NxProfile({ nick, rating, solved, streak, solvedTotal, mapCells,
   const fmtDate = (value: string) => new Date(value).toLocaleDateString("ru-RU", DATE_FORMAT);
   const fmtDelta = (delta: number) => (delta > 0 ? `+${delta}` : String(delta));
 
+  // Стартовые значения приходят с сервера и одинаковы в SSR/HTML. Реальный
+  // localStorage подключаем в useEffect — это убирает hydration mismatch и
+  // заодно заставляет карту/метрики обновляться сразу после решения задачи.
+  const [profile, setProfile] = useState({ nick, solved, solvedCells: mapCells });
+
+  useEffect(() => {
+    const refresh = () => {
+      const store = readOfflineStore();
+      const ids = new Set(Object.keys(store).map(Number).filter((id) => Number.isInteger(id) && id > 0));
+      const localNick = readNick();
+      setProfile({
+        nick: localNick || nick,
+        solved: ids.size,
+        solvedCells: mapCells.map((cell) => ({ ...cell, solved: ids.has(cell.id) })),
+      });
+    };
+    refresh();
+    window.addEventListener("php-ex:auth-changed", refresh);
+    window.addEventListener("storage", refresh);
+    return () => {
+      window.removeEventListener("php-ex:auth-changed", refresh);
+      window.removeEventListener("storage", refresh);
+    };
+  }, [nick, mapCells]);
+
+  const viewNick = profile.nick;
+  const viewSolved = profile.solved;
+  const viewCells = profile.solvedCells;
+  const viewProgress = solvedTotal ? Math.round((100 * viewSolved) / solvedTotal) : 0;
+
   return (
     <NxShell>
       <section className="nx-page nx-profile-page" aria-label="Профиль пользователя">
         {/* Секция 1: шапка профиля + 4 метрики */}
         <header className="nx-profile-section nx-profile-header nx-paper" aria-label="Шапка профиля">
           <div className="nx-profile-hero-main">
-            <span className="nx-profile-avatar" aria-hidden="true">{nick.slice(0, 1).toUpperCase()}</span>
+            <span className="nx-profile-avatar" aria-hidden="true">{viewNick.slice(0, 1).toUpperCase()}</span>
             <div>
-              <h1 className="nx-profile-nick">{nick}</h1>
+              <h1 className="nx-profile-nick">{viewNick}</h1>
               <span className="nx-profile-sub">Участник курса · PHP 8.6</span>
             </div>
           </div>
           <div className="nx-profile-stats" aria-label="Метрики">
             <div className="nx-profile-stat"><TrendingUp size={15} /><b className={rating > 0 ? "nx-rating-val pos" : ""}>{rating > 0 ? `+${rating}` : rating}</b><span>рейтинг</span></div>
-            <div className="nx-profile-stat"><Target size={15} /><b>{solved}<small>/{solvedTotal}</small></b><span>решено</span></div>
+            <div className="nx-profile-stat"><Target size={15} /><b>{viewSolved}<small>/{solvedTotal}</small></b><span>решено</span></div>
             <div className="nx-profile-stat"><Flame size={15} /><b>{streak}</b><span>серия</span></div>
-            <div className="nx-profile-stat"><Award size={15} /><b>{solvedTotal ? Math.round((100 * solved) / solvedTotal) : 0}%</b><span>прогресс</span></div>
+            <div className="nx-profile-stat"><Award size={15} /><b>{viewProgress}%</b><span>прогресс</span></div>
           </div>
         </header>
 
         {/* Секция 2: сетка 100 задач + тултипы названий */}
         <section className="nx-profile-section nx-paper nx-profile-map-paper" aria-label="Карта решённого">
-          <div className="nx-paper-head"><h2><BookOpen size={16} /> Карта решённого</h2><span className="nx-hint">{solved} из {mapCells.length} задач</span></div>
+          <div className="nx-paper-head"><h2><BookOpen size={16} /> Карта решённого</h2><span className="nx-hint">{viewSolved} из {viewCells.length} задач</span></div>
           <div className="nx-map-grid" aria-label="Карта решённых задач">
-            {mapCells.map((cell) => (
+            {viewCells.map((cell) => (
               <Link key={cell.id} href={`/tasks/${cell.id}`} className={`nx-map-cell ${cell.solved ? "nx-map-solved" : ""}`} title={`${cell.id} · ${cell.title}`}>
                 <span className="nx-map-num">{cell.id}</span>
                 <span className="nx-map-tip" role="tooltip">{cell.id} · {cell.title}</span>
@@ -118,6 +161,14 @@ export function NxProfile({ nick, rating, solved, streak, solvedTotal, mapCells,
           </div>
           <div className="nx-map-legend"><span><i className="nx-map-swatch solved" />Решено</span><span><i className="nx-map-swatch" />Не решено</span></div>
         </section>
+
+        {/* Настройки локального профиля: раньше были только на /auth/register */}
+        {nick === "guest" ? (
+          <section className="nx-profile-section" aria-label="Настройки локального профиля">
+            <div className="nx-paper-head"><h2>Локальный профиль</h2><span className="nx-hint">Никнейм и прогресс хранятся в этом браузере</span></div>
+            <LocalProfileSettings compact />
+          </section>
+        ) : null}
 
         {/* Секция 3: двухколоночный блок — heatmap 12 недель + лента событий рейтинга */}
         <section className="nx-profile-section nx-profile-bottom" aria-label="Активность и рейтинг">

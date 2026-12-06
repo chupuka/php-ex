@@ -57,8 +57,12 @@ export function NxTasks({ embedded = false }: { embedded?: boolean } = {}) {
   const module = searchParams.get("module") ?? "";
   const difficulty = searchParams.get("difficulty") ?? "";
   const status = searchParams.get("status") ?? "";
-  const sort = searchParams.get("sort") ?? "number";
-  const order = (searchParams.get("order") === "desc" ? "desc" : "asc") as "asc" | "desc";
+  // Параметры сортировки читаются напрямую из URL: прямой переход
+  // /tasks?view=list&sort=difficulty должен сразу выстроить задачи по сложности,
+  // а не в порядке по умолчанию (см. регрессионный тест в e2e/catalog.spec.ts).
+  const sortParam = searchParams.get("sort");
+  const sort = sortParam === "difficulty" || sortParam === "solved_percent" ? sortParam : "number";
+  const order = searchParams.get("order") === "desc" ? "desc" : "asc";
   const search = searchParams.get("q") ?? "";
 
   useEffect(() => {
@@ -100,6 +104,10 @@ export function NxTasks({ embedded = false }: { embedded?: boolean } = {}) {
       if (term && !(`${item.title} ${item.description}`.toLowerCase().includes(term))) return false;
       return true;
     });
+    // Сортировка применяется каждый раз, когда меняются данные ИЛИ параметры
+    // URL. Это гарантирует, что прямой переход по /tasks?sort=difficulty
+    // отсортирует список сразу после загрузки справочника, без дополнительного
+    // клика по кнопке порядка.
     const factor = order === "desc" ? -1 : 1;
     result = [...result].sort((a, b) => {
       if (sort === "difficulty") return (a.difficulty - b.difficulty || a.id - b.id) * factor;
@@ -112,6 +120,26 @@ export function NxTasks({ embedded = false }: { embedded?: boolean } = {}) {
   const setParam = (key: string, value: string) => {
     const next = new URLSearchParams(searchParams.toString());
     if (value) next.set(key, value); else next.delete(key);
+    const query = next.toString();
+    router.replace(query ? `/tasks?${query}` : "/tasks", { scroll: false });
+  };
+  /**
+   * Кнопка порядка: number → difficulty(asc) → difficulty(desc) → number.
+   * Направление хранится в `order`, поэтому сортировка по сложности
+   * действительно перестраивает список в обе стороны.
+   */
+  const toggleSort = () => {
+    const next = new URLSearchParams(searchParams.toString());
+    if (sort !== "difficulty") {
+      next.set("sort", "difficulty");
+      next.delete("order");
+    } else if (order !== "desc") {
+      next.set("sort", "difficulty");
+      next.set("order", "desc");
+    } else {
+      next.delete("sort");
+      next.delete("order");
+    }
     const query = next.toString();
     router.replace(query ? `/tasks?${query}` : "/tasks", { scroll: false });
   };
@@ -140,8 +168,8 @@ export function NxTasks({ embedded = false }: { embedded?: boolean } = {}) {
                 <select aria-label="Статус" value={status} onChange={(e) => setParam("status", e.target.value)}>
                   {STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                 </select>
-                <button type="button" className="nx-btn nx-icon-btn" aria-label="Переключить порядок" onClick={() => setParam("sort", sort === "number" ? "difficulty" : "number")}>
-                  {sort === "number" ? <ArrowDown size={15} /> : <ArrowUp size={15} />}
+                <button type="button" className="nx-btn nx-icon-btn" aria-label="Переключить порядок" title={sort === "difficulty" ? (order === "desc" ? "Сложность: по убыванию" : "Сложность: по возрастанию") : "Сортировать по сложности"} onClick={toggleSort}>
+                  {sort === "difficulty" && order === "desc" ? <ArrowUp size={15} /> : <ArrowDown size={15} />}
                 </button>
                 {(module || difficulty || status) && (
                   <button type="button" className="nx-btn nx-icon-btn nx-danger" aria-label="Сбросить фильтры" onClick={clear}><Filter size={15} /></button>

@@ -183,8 +183,13 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
   background: rgba(255,255,255,.10); color: var(--ink-2, #A1A1AA); font-size: 9px; line-height: 16px;
 }
 .tui-task .nx-panel-scroll {
-  min-height: 0; overflow-y: auto; overflow-x: hidden;
-  overscroll-behavior: contain; scrollbar-gutter: stable;
+  /* Текст условия должен занимать всё свободное место карточки, а не
+     прятаться за вечным внутренним скроллом при пустом пространстве снизу. */
+  min-height: 0; overflow: visible;
+}
+/* На низких/узких экранах возвращаем скролл, чтобы условие не вылезало за карточку. */
+@media (max-height: 760px), (max-width: 900px) {
+  .tui-task .nx-panel-scroll { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 }
 .tui-task .nx-panel-section { padding: 14px 16px; }
 .tui-task .nx-solutions .nx-solution { border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,.08)); padding: 8px 0; }
@@ -219,14 +224,15 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
 
 .tui-task .nx-editor { display: flex; flex-direction: column; min-height: 0; }
 .tui-task .nx-editor-pane {
-  flex: 0 0 70%; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+  flex: 0 0 auto; height: clamp(220px, 34vh, 320px); min-height: 0;
+  display: flex; flex-direction: column; overflow: hidden;
   border-bottom: 1px solid var(--border-subtle, rgba(255,255,255,.08));
 }
 .tui-task .nx-editor-pane .nx-editor-top { flex: 0 0 38px; }
 .tui-task .nx-editor-pane .nx-editor-body { flex: 1 1 auto; min-height: 0; }
 .tui-task .nx-editor-pane .nx-editor-status { flex: 0 0 24px; }
 .tui-task .nx-verdict-panel {
-  flex: 0 0 30%; min-height: 0; display: flex; flex-direction: column; gap: 8px;
+  flex: 1 1 auto; min-width: 0; min-height: 320px; display: flex; flex-direction: column; gap: 6px;
   padding: 8px 10px 10px; overflow: hidden;
   background: var(--surface-1, #17171A);
 }
@@ -241,9 +247,16 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
 .tui-task .nx-empty-cell { color: var(--ink-3, #6E6E77); text-align: center; padding: 10px; }
 
 
-.tui-task .nx-editor-actions { display: flex; gap: 8px; padding: 0; border: 0; background: transparent; }
-.tui-task .nx-editor-actions .nx-run-button { flex: 1 1 auto; min-height: 38px; }
+.tui-task .nx-editor-actions { display: flex; gap: 8px; padding: 0; border: 0; background: transparent; min-width: 0; }
+.tui-task .nx-editor-actions .nx-run-button {
+  flex: 1 1 auto; min-width: 0; min-height: 38px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 .tui-task .nx-editor-actions .nx-run-button span { opacity: .75; }
+/* Подсказка Ctrl+Enter прячется, когда место в панели совсем тесное. */
+@media (max-width: 1180px) {
+  .tui-task .nx-editor-actions .nx-run-button .nx-kbd { display: none; }
+}
 .tui-task .nx-reset-button {
   flex: 0 0 auto; min-height: 38px; padding: 0 14px;
   display: inline-flex; align-items: center; gap: 6px;
@@ -251,8 +264,18 @@ body:has(.nx-root) .track-current .track-link { box-shadow: none; }
   background: var(--surface-3, #26262B); color: var(--ink, #F2F2F5);
   font: 600 11px/1 var(--body-font, system-ui); cursor: pointer;
 }
+.tui-task .nx-reset-button { position: relative; }
 .tui-task .nx-reset-button:hover { border-color: var(--accent-edge, rgba(62,224,255,.35)); color: var(--accent-hi, #3EE0FF); }
 .tui-task .nx-reset-button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+/* Короткий клик объясняет, почему код не сбросился. */
+.tui-task .nx-reset-hint {
+  position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%);
+  z-index: 5; pointer-events: none; white-space: nowrap;
+  padding: 6px 9px; border: 1px solid var(--accent-edge, rgba(62,224,255,.35));
+  border-radius: 8px; background: var(--surface-3, #26262B); color: var(--ink, #F2F2F5);
+  font: 500 11px/1.3 var(--mono-font, ui-monospace, monospace);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .35);
+}
 
 
 @media (min-width: 1080px) {
@@ -502,7 +525,9 @@ body:has(.tui-task) .nx-sidebar { display: none; }
 body:has(.tui-task) .nx-workspace { grid-template-columns: 1fr; gap: 0; }
 body:has(.tui-task) .nx-lesson { grid-column: 1; }
 body:has(.tui-task) .nx-lesson-grid {
-  grid-template-columns: minmax(380px, 44%) 1fr;
+  /* Обе колонки должны ужиматься: жёсткий minmax(380px, 44%) выдавливал
+     таблицу тестов за правый край на ширине 870–1280px. */
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   gap: 16px;
   padding: 16px;
 }

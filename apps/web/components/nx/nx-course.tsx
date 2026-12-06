@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { NxTrack } from "@/components/nx/nx-track";
 import { NxTasks } from "@/components/nx/nx-tasks";
 import { NxShell } from "@/components/nx/nx-shell";
@@ -20,8 +21,19 @@ interface ModuleView {
 
 /** Единый раздел «Курс» (`/tasks`): Граф модулей (по умолчанию) | Список всех задач. */
 export function NxCourse({ views }: { views: ModuleView[] }) {
-  const [view, setView] = useState<View>("modules");
+  const searchParams = useSearchParams();
+  // Режим отображения приходит из URL (?view=list), чтобы ссылки и
+  // кнопки «Все задачи» открывали нужный вид без дополнительного клика.
+  const initialView: View = searchParams.get("view") === "list" ? "list" : "modules";
+  const [view, setView] = useState<View>(initialView);
   const { listRef, indicator } = useSlidingIndicator<HTMLDivElement>(view);
+  const router = useRouter();
+  const syncView = (next: View) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (next === "list") params.set("view", "list"); else params.delete("view");
+    const query = params.toString();
+    router.replace(query ? `/tasks?${query}` : "/tasks", { scroll: false });
+  };
 
   return (
     <NxShell shellVariant="wide">
@@ -33,8 +45,8 @@ export function NxCourse({ views }: { views: ModuleView[] }) {
 
         <div ref={listRef} className="nx-view-toggle nx-tablist--sliding" role="tablist" aria-label="Представление курса">
           <span className="nx-sliding-pill" aria-hidden="true" style={{ transform: `translateX(${indicator.left}px)`, width: indicator.width }} />
-          <button type="button" role="tab" aria-selected={view === "modules"} className={`nx-view-tab${view === "modules" ? " active" : ""}`} onClick={() => setView("modules")}>Граф модулей</button>
-          <button type="button" role="tab" aria-selected={view === "list"} className={`nx-view-tab${view === "list" ? " active" : ""}`} onClick={() => setView("list")}>Список всех задач</button>
+          <button type="button" role="tab" aria-selected={view === "modules"} className={`nx-view-tab${view === "modules" ? " active" : ""}`} onClick={() => { setView("modules"); syncView("modules"); }}>Граф модулей</button>
+          <button type="button" role="tab" aria-selected={view === "list"} className={`nx-view-tab${view === "list" ? " active" : ""}`} onClick={() => { setView("list"); syncView("list"); }}>Список всех задач</button>
         </div>
 
         {view === "modules" ? <NxTrack views={views} embedded /> : <NxTasks embedded />}

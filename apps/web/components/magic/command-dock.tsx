@@ -33,6 +33,11 @@ export function CommandDock() {
   const [error, setError] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
+  // Локальный прогресс читаем только после маунта: на сервере localStorage
+  // недоступен, и чтение во время рендера ломает гидратацию рекомендаций.
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => { setMounted(true); }, []);
 
   const loadTasks = useCallback(async () => {
     if (loadedRef.current || loadingRef.current) return;
@@ -97,7 +102,8 @@ export function CommandDock() {
 
   const term = query.trim().toLowerCase();
   const matrixMode = term === "php86" || term === "matrix";
-  const solvedIds = offlineSolved();
+  // SSR и первый клиентский рендер видят пустой набор — как на сервере.
+  const solvedIds = mounted ? offlineSolved() : new Set<number>();
   const isUnsolved = (task: TaskItem) => task.status !== "solved" && !solvedIds.has(task.id);
   // Пока задачи грузятся / API недоступен — оффлайн-снимок, не «Ничего не найдено».
   const pool: TaskItem[] = tasks.length > 0

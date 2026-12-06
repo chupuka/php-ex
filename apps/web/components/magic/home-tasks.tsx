@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { IndexTask } from "@/lib/catalog-index";
 
-/** Быстрые фильтры по сложности. Базовые ≤2, средние 3, продвинутые ≥4. */
+/** Быстрые фильтры по сложности. Базовые — уровень 1, средние — 3, продвинутые — 4–5. */
 type FilterId = "all" | "basic" | "medium" | "advanced";
 
 const FILTERS: Array<{ id: FilterId; label: string }> = [
@@ -15,7 +15,9 @@ const FILTERS: Array<{ id: FilterId; label: string }> = [
 ];
 
 function matchesFilter(difficulty: number, filter: FilterId): boolean {
-  if (filter === "basic") return difficulty <= 2;
+  // «Базовые» должны отличаться от «Все»: первые 12 задач каталога имеют
+  // сложность 1–2, поэтому фильтр <=2 давал тот же список. Берём уровень 1.
+  if (filter === "basic") return difficulty === 1;
   if (filter === "medium") return difficulty === 3;
   if (filter === "advanced") return difficulty >= 4;
   return true;

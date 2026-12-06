@@ -5,7 +5,7 @@
   "sideEffects": false,
   "scripts": {
     "dev": "next dev --turbopack --hostname 0.0.0.0",
-    "dev:demo": "NEXT_PUBLIC_STATIC_DEMO=1 next dev --turbopack --hostname 0.0.0.0",
+    "dev:demo": "cross-env NEXT_PUBLIC_STATIC_DEMO=1 next dev --turbopack --hostname 0.0.0.0",
     "build": "next build",
     "start": "next start --hostname 0.0.0.0"
   },
@@ -27,6 +27,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.0",
+    "cross-env": "^7.0.3",
     "@types/dockerode": "^4.0.2",
     "@types/node": "^22.14.0",
     "@types/nodemailer": "^8.0.2",

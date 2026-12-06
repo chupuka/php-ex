@@ -116,7 +116,6 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
   const inputExample = openTest ? formatValue(openTest.input) : null;
   const outputExample = openTest ? formatValue(openTest.expected) : null;
 
-  const verdictTone = error ? "danger" : verdict === "AC" ? "success" : verdict ? bannerTone : "idle";
 
   return (
     <div className={`nx-root nx-mesh-shell nx-task${sidebarOpen ? " sidebar-is-open" : ""}`}>
@@ -289,25 +288,19 @@ export function NxTaskLayout(props: NxTaskLayoutProps) {
               </div>
 
               <div className="nx-verdict-panel" aria-live="polite">
-                {(verdict || error || running) ? (
-                  <div className={`nx-verdict nx-tone-${bannerTone}${verdict === "AC" ? " is-celebrating" : ""}`} role="status">
-                    <BannerIcon aria-hidden="true" className={running ? "nx-spin" : ""} />
-                    <div>
-                      <strong>{bannerTitle}{verdict ? ` · ${verdict}` : ""}</strong>
-                      <span>{bannerText}</span>
-                      {verdict === "AC" && rating > 0 ? (
-                        <span className="nx-rating-gain" aria-label={`Начислено ${rating} очков рейтинга`}>+{rating} рейтинга</span>
-                      ) : null}
-                    </div>
-                  </div>
-                ) : (
-                  <div className={`nx-verdict nx-tone-idle`} role="status">
-                    <Play aria-hidden="true" />
-                    <div><strong>Готово к проверке</strong><span>Отправьте решение: Ctrl+Enter или кнопка.</span></div>
-                  </div>
-                )}
-
-                <TestResultsPanel tests={tests} formatValue={formatValue} />
+                <TestResultsPanel
+                  tests={tests}
+                  formatValue={formatValue}
+                  status={{
+                    text: running ? "Проверка…" : verdict ? `${bannerTitle} · ${verdict}` : error ? bannerTitle : "Готово к проверке",
+                    tone: running ? "running" : verdict ? bannerTone : error ? "danger" : "idle",
+                    detail: bannerText,
+                    Icon: BannerIcon,
+                  }}
+                />
+                {verdict === "AC" && rating > 0 ? (
+                  <span className="nx-rating-gain" aria-label={`Начислено ${rating} очков рейтинга`}>+{rating} рейтинга</span>
+                ) : null}
               </div>
             </section>
           </div>
